@@ -35,11 +35,18 @@ def main():
     hist = forecast.hourly_scores(score.score(features.build(raw), ref))
 
     w = open_meteo.forecast(days=9)[open_meteo.weather_columns()]
+    from gridstress.sources import esios
+    cap = esios.installed_capacity((today - pd.Timedelta(days=95)).strftime("%Y-%m-%d"), today.strftime("%Y-%m-%d"))
+    nuc = esios.nuclear_available((today - pd.Timedelta(days=2)).strftime("%Y-%m-%d"),
+                                  (today + pd.Timedelta(days=9)).strftime("%Y-%m-%d"))
+    idx = w.index.union(nuc.index).union(cap.index)
+    extra = pd.concat([cap.reindex(idx).ffill(), nuc.reindex(idx)], axis=1).ffill().bfill()
+    extra = extra[~extra.index.duplicated()]
     by_lead = {}
     for k in open_meteo.LEADS:
         day = today + pd.Timedelta(days=k)
         by_lead[k] = w[(w.index >= day) & (w.index < day + pd.Timedelta(days=1))]
-    X = forecast.build_rows(hist, by_lead)[bundle["columns"]]
+    X = forecast.build_rows(hist, by_lead, extra=extra)[bundle["columns"]]
     p = forecast.predict(bundle["models"], X)
     p["lead"] = X["lead"].values
     p["level"] = np.select([p["score"] >= STRESSED, p["score"] >= BUSY], ["stressed", "busy"], "calm")

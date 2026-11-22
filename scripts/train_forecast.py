@@ -25,7 +25,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 CACHE = os.path.join(ROOT, ".cache")
 START = "2024-01-01"
 TEST_START = "2025-11-01"
-VALID_START = "2025-08-01"  # last 3 months of training: tune the alarm threshold
+FOLDS = ["2025-11-01", "2026-02-01", "2026-05-01", "2026-08-01"]  # rolling test quarters
 STRESSED = 70
 
 
@@ -48,8 +48,24 @@ def grid_history(end):
     return h[~h.index.duplicated()].sort_index()
 
 
-def dataset(hist, past):
-    X = forecast.build_rows(hist, {k: forecast.weather_for_lead(past, k) for k in open_meteo.LEADS})
+def load_extras(start, end, refresh=False):
+    """Installed solar/wind (monthly) + available nuclear (hourly, incl. plan ahead) from ESIOS."""
+    from gridstress.sources import esios
+    path = os.path.join(CACHE, f"extras_{start}_{end}.pkl")
+    if os.path.exists(path) and not refresh:
+        return pd.read_pickle(path)
+    cap = esios.installed_capacity(start, end)
+    nuc = esios.nuclear_available(start, end)
+    idx = nuc.index.union(cap.index)
+    ex = pd.concat([cap.reindex(idx).ffill(), nuc.reindex(idx)], axis=1).ffill().bfill()
+    ex = ex[~ex.index.duplicated()]
+    ex.to_pickle(path)
+    return ex
+
+
+def dataset(hist, past, extra=None, use_extras=True):
+    X = forecast.build_rows(hist, {k: forecast.weather_for_lead(past, k) for k in open_meteo.LEADS},
+                            extra=extra, use_extras=use_extras)
     y = pd.concat([hist[forecast.TARGETS + ["score"]].reindex(X.index[X["lead"] == k]) for k in open_meteo.LEADS])
     y.index = X.index
     ok = y["score"].notna().values
@@ -96,37 +112,50 @@ def evaluate(X, y, pred):
 
 
 def main():
-    yesterday = (pd.Timestamp.now(tz="Europe/Madrid") - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    tz = "Europe/Madrid"
+    yesterday = (pd.Timestamp.now(tz=tz) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     print("Grid history...")
     hist = grid_history(yesterday)
     print("Past weather forecasts (slow the first time, then cached)...")
     past = open_meteo.past_forecasts(START, yesterday)
-    X, y = dataset(hist, past)
+    print("Installed capacity + nuclear availability (ESIOS)...")
+    extra = load_extras(START, yesterday)
+    X, y = dataset(hist, past, extra=extra)
     cols = list(X.columns)
     print(f"Rows: {len(X)}  features: {len(cols)}")
 
-    train = X.index < pd.Timestamp(TEST_START, tz="Europe/Madrid")
-    valid = X.index >= pd.Timestamp(VALID_START, tz="Europe/Madrid")
-    models = forecast.fit(X[train], y[train])
-    models["alarm"], models["alarm_threshold"] = forecast.fit_alarm(X[train], y[train], valid[train])
-    pred = forecast.predict(models, X[~train])
-    results = evaluate(X[~train], y[~train], pred)
+    # Rolling test: for each quarter, train on everything before it, test on it.
+    parts, test = [], np.zeros(len(X), dtype=bool)
+    end_ts = pd.Timestamp(yesterday, tz=tz) + pd.Timedelta(days=1)
+    for i, fs in enumerate(FOLDS):
+        f_start = pd.Timestamp(fs, tz=tz)
+        f_end = pd.Timestamp(FOLDS[i + 1], tz=tz) if i + 1 < len(FOLDS) else end_ts
+        tr = X.index < f_start
+        te = (X.index >= f_start) & (X.index < f_end)
+        m = forecast.fit_all(X[tr], y[tr], X.index[tr] >= f_start - pd.Timedelta(days=92))
+        p = forecast.predict(m, X[te])
+        p["_pos"] = np.flatnonzero(te)  # keep row positions: the index repeats across leads
+        parts.append(p)
+        test |= te
+        print(f"  fold {fs}: tested {int(te.sum())} rows", flush=True)
+    pred = pd.concat(parts).sort_values("_pos")
+    Xt, yt = X.iloc[pred["_pos"].values], y.iloc[pred["_pos"].values]
+    results = evaluate(Xt, yt, pred)
     for r in results:
         print(r["lead_days"], "MAE model", r["model"]["mae"], "| today", r["same_as_today"]["mae"],
               "| 7d", r["last_7_days"]["mae"], "| F1 alarm", r["alarm"]["f1"], "today",
               r["same_as_today"]["stressed"]["f1"], "7d", r["last_7_days"]["stressed"]["f1"],
               "| rank", r["model"]["within_day_rank"], r["last_7_days"]["within_day_rank"])
 
-    final = forecast.fit(X, y)
-    final["alarm"], final["alarm_threshold"] = forecast.fit_alarm(
-        X, y, X.index >= pd.Timestamp(TEST_START, tz="Europe/Madrid") - pd.Timedelta(days=92))
+    final = forecast.fit_all(X, y, X.index >= end_ts - pd.Timedelta(days=92))
     os.makedirs(os.path.join(ROOT, "models"), exist_ok=True)
     joblib.dump({"models": final, "columns": cols, "trained_until": yesterday},
                 os.path.join(ROOT, "models", "forecast.joblib"), compress=3)
 
-    out = {"train": {"start": START, "end": TEST_START, "rows": int(train.sum())},
-           "test": {"start": TEST_START, "end": yesterday, "rows": int((~train).sum())},
+    out = {"train": {"start": START, "end": FOLDS[0], "rows": int((X.index < pd.Timestamp(FOLDS[0], tz=tz)).sum())},
+           "test": {"start": FOLDS[0], "end": yesterday, "rows": int(test.sum()), "method": "rolling, retrained every quarter"},
            "stressed_threshold": STRESSED, "by_lead": results,
+           "inputs": {"score_models": final["reg_cols"], "alarm_model": final["alarm_cols"]},
            "note": "Test on hours the model never saw. Weather = forecasts really issued k days before."}
     with open(os.path.join(ROOT, "public", "data", "forecast_eval.json"), "w") as f:
         json.dump(out, f, indent=1)

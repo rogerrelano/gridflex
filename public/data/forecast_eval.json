@@ -7,7 +7,8 @@
  "test": {
   "start": "2025-11-01",
   "end": "2026-11-21",
-  "rows": 64834
+  "rows": 64834,
+  "method": "rolling, retrained every quarter"
  },
  "stressed_threshold": 70,
  "by_lead": [
@@ -16,18 +17,18 @@
    "hours": 9262,
    "actual_stressed_pct": 16.1,
    "alarm": {
-    "precision": 0.522,
-    "recall": 0.521,
-    "f1": 0.522
+    "precision": 0.526,
+    "recall": 0.67,
+    "f1": 0.589
    },
    "model": {
-    "mae": 10.62,
+    "mae": 10.04,
     "stressed": {
-     "precision": 0.717,
-     "recall": 0.33,
-     "f1": 0.452
+     "precision": 0.739,
+     "recall": 0.36,
+     "f1": 0.484
     },
-    "within_day_rank": 0.645
+    "within_day_rank": 0.672
    },
    "same_as_today": {
     "mae": 11.42,
@@ -54,17 +55,17 @@
    "actual_stressed_pct": 16.1,
    "alarm": {
     "precision": 0.527,
-    "recall": 0.538,
-    "f1": 0.532
+    "recall": 0.667,
+    "f1": 0.588
    },
    "model": {
-    "mae": 10.82,
+    "mae": 10.39,
     "stressed": {
-     "precision": 0.714,
-     "recall": 0.306,
-     "f1": 0.429
+     "precision": 0.732,
+     "recall": 0.353,
+     "f1": 0.476
     },
-    "within_day_rank": 0.637
+    "within_day_rank": 0.65
    },
    "same_as_today": {
     "mae": 13.81,
@@ -90,18 +91,18 @@
    "hours": 9262,
    "actual_stressed_pct": 16.1,
    "alarm": {
-    "precision": 0.519,
-    "recall": 0.508,
-    "f1": 0.513
+    "precision": 0.514,
+    "recall": 0.649,
+    "f1": 0.574
    },
    "model": {
-    "mae": 11.25,
+    "mae": 10.89,
     "stressed": {
-     "precision": 0.694,
-     "recall": 0.285,
-     "f1": 0.404
+     "precision": 0.716,
+     "recall": 0.326,
+     "f1": 0.448
     },
-    "within_day_rank": 0.626
+    "within_day_rank": 0.634
    },
    "same_as_today": {
     "mae": 14.68,
@@ -127,18 +128,18 @@
    "hours": 9262,
    "actual_stressed_pct": 16.1,
    "alarm": {
-    "precision": 0.493,
-    "recall": 0.502,
-    "f1": 0.498
+    "precision": 0.499,
+    "recall": 0.648,
+    "f1": 0.564
    },
    "model": {
-    "mae": 11.62,
+    "mae": 11.26,
     "stressed": {
-     "precision": 0.641,
-     "recall": 0.267,
-     "f1": 0.377
+     "precision": 0.67,
+     "recall": 0.308,
+     "f1": 0.422
     },
-    "within_day_rank": 0.6
+    "within_day_rank": 0.608
    },
    "same_as_today": {
     "mae": 15.39,
@@ -164,18 +165,18 @@
    "hours": 9262,
    "actual_stressed_pct": 16.1,
    "alarm": {
-    "precision": 0.477,
-    "recall": 0.494,
-    "f1": 0.485
+    "precision": 0.484,
+    "recall": 0.624,
+    "f1": 0.545
    },
    "model": {
-    "mae": 12.21,
+    "mae": 11.92,
     "stressed": {
-     "precision": 0.639,
-     "recall": 0.26,
-     "f1": 0.369
+     "precision": 0.634,
+     "recall": 0.271,
+     "f1": 0.38
     },
-    "within_day_rank": 0.567
+    "within_day_rank": 0.573
    },
    "same_as_today": {
     "mae": 16.12,
@@ -201,18 +202,18 @@
    "hours": 9262,
    "actual_stressed_pct": 16.1,
    "alarm": {
-    "precision": 0.487,
-    "recall": 0.49,
-    "f1": 0.489
+    "precision": 0.485,
+    "recall": 0.621,
+    "f1": 0.544
    },
    "model": {
-    "mae": 12.45,
+    "mae": 12.13,
     "stressed": {
-     "precision": 0.662,
-     "recall": 0.245,
-     "f1": 0.358
+     "precision": 0.652,
+     "recall": 0.276,
+     "f1": 0.388
     },
-    "within_day_rank": 0.534
+    "within_day_rank": 0.547
    },
    "same_as_today": {
     "mae": 16.07,
@@ -238,18 +239,18 @@
    "hours": 9262,
    "actual_stressed_pct": 16.1,
    "alarm": {
-    "precision": 0.44,
-    "recall": 0.454,
-    "f1": 0.447
+    "precision": 0.449,
+    "recall": 0.586,
+    "f1": 0.509
    },
    "model": {
-    "mae": 13.12,
+    "mae": 12.92,
     "stressed": {
-     "precision": 0.586,
-     "recall": 0.212,
-     "f1": 0.312
+     "precision": 0.602,
+     "recall": 0.231,
+     "f1": 0.334
     },
-    "within_day_rank": 0.483
+    "within_day_rank": 0.486
    },
    "same_as_today": {
     "mae": 15.58,
@@ -271,5 +272,59 @@
    }
   }
  ],
+ "inputs": {
+  "score_models": [
+   "hour",
+   "dow",
+   "holiday",
+   "doy_sin",
+   "doy_cos",
+   "rad_badajoz",
+   "rad_sevilla",
+   "temp_sevilla",
+   "rad_madrid",
+   "temp_madrid",
+   "rad_albacete",
+   "wind_albacete",
+   "wind_zaragoza",
+   "wind_burgos",
+   "wind_coruna",
+   "temp_barcelona",
+   "surplus_score_yday",
+   "surplus_score_7d_mean",
+   "surplus_score_7d_samehour",
+   "shortage_score_yday",
+   "shortage_score_7d_mean",
+   "shortage_score_7d_samehour",
+   "lead",
+   "exp_solar_gw",
+   "exp_wind_gw"
+  ],
+  "alarm_model": [
+   "hour",
+   "dow",
+   "holiday",
+   "doy_sin",
+   "doy_cos",
+   "rad_badajoz",
+   "rad_sevilla",
+   "temp_sevilla",
+   "rad_madrid",
+   "temp_madrid",
+   "rad_albacete",
+   "wind_albacete",
+   "wind_zaragoza",
+   "wind_burgos",
+   "wind_coruna",
+   "temp_barcelona",
+   "surplus_score_yday",
+   "surplus_score_7d_mean",
+   "surplus_score_7d_samehour",
+   "shortage_score_yday",
+   "shortage_score_7d_mean",
+   "shortage_score_7d_samehour",
+   "lead"
+  ]
+ },
  "note": "Test on hours the model never saw. Weather = forecasts really issued k days before."
 }

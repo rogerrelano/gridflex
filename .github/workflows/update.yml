@@ -37,6 +37,8 @@ jobs:
           python scripts/stress_trend.py
       - name: 7-day forecast (evening)
         if: github.event.schedule == '41 20 * * *' || github.event_name == 'workflow_dispatch'
+        env:
+          ESIOS_TOKEN: ${{ secrets.ESIOS_TOKEN }}
         run: python scripts/forecast_live.py
       - name: Commit new data
         run: |

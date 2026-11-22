@@ -20,21 +20,39 @@ Coming next: forecast of tomorrow's score (ML + weather).
 
 Every evening the model forecasts the score for each hour of the next 7 days.
 
-- **Inputs:** weather forecasts for 8 places (sun, wind, heat) from Open-Meteo, calendar, last week's scores.
+- **Inputs:** weather forecasts for 8 places (sun, wind, heat) from Open-Meteo, calendar with all national
+  holidays, last week's scores. The score models also get **expected solar and wind GW**
+  (forecast sun/wind × installed capacity from ESIOS), because Spain's solar grew from 30 to 57 GW since 2024.
 - **Models:** gradient-boosted trees (scikit-learn): two for the score, one "alarm" classifier for stressed hours.
-- **Honest test:** trained on Jan 2024 – Oct 2025, tested on Nov 2025 – Nov 2026.
+- **Honest test:** rolling. For each quarter from Nov 2025 to Nov 2026, train on everything before it, test on it.
   Weather inputs are the forecasts Open-Meteo really issued k days before (no peeking at real weather).
+- **Retrained every month** (`.github/workflows/retrain.yml`).
 
 | Days ahead | Error: model | Error: best simple guess | Within-day ranking* model / simple | Stressed hours caught: model / simple |
 |---|---|---|---|---|
-| 1 | 10.6 | 11.4 | 0.65 / 0.49 | 52% / 55% |
-| 3 | 11.3 | 13.4 | 0.63 / 0.42 | 51% / 44% |
-| 5 | 12.2 | 14.0 | 0.57 / 0.39 | 49% / 35% |
-| 7 | 13.1 | 14.2 | 0.48 / 0.38 | 45% / 38% |
+| 1 | 10.0 | 11.4 | 0.67 / 0.49 | 67% / 55% |
+| 3 | 10.9 | 13.4 | 0.63 / 0.42 | 65% / 44% |
+| 5 | 11.9 | 14.0 | 0.57 / 0.39 | 62% / 35% |
+| 7 | 12.9 | 14.2 | 0.49 / 0.38 | 59% / 38% |
 
 Error = mean absolute error in score points. Simple guesses = "same as today" or "average of last 7 days, same hour".
 \*Ranking = how well it orders the hours of a day (Spearman), which is what a scheduler needs.
-Day 1 alarms are no better than "same as today"; the gain is on days 2–7.
+About half of the alarms are right (precision 45–53%).
+
+### What helped and what did not (`scripts/compare_features.py`, same rolling test, all leads)
+
+| Variant | Error | Alarm F1 | Ranking |
+|---|---|---|---|
+| A: weather + calendar + past scores | 11.54 | 0.559 | 0.582 |
+| A + expected solar/wind GW | **11.36** | 0.525 | **0.588** |
+| A + available nuclear (planned outages) | 11.53 | 0.543 | 0.586 |
+| A + post-blackout flag | 11.59 | 0.519 | 0.583 |
+| A + all of the above | 12.24 | 0.493 | 0.516 |
+
+Lessons: the biggest gain came from **retraining every quarter** (vs. one model trained once),
+not from new inputs. Past scores already carry most of the trend. Expected solar/wind GW helps the score
+a little, so the score models use it; the alarm works best without extras. Nuclear outages and a
+post-blackout flag did not help. Adding everything made it worse (too many trend-like inputs).
 
 Retrain by hand (about 15 min the first time, data is cached in `.cache/`):
 

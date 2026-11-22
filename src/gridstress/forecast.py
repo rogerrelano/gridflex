@@ -28,13 +28,41 @@ def hourly_scores(scored):
 
 def _calendar(idx):
     doy = idx.dayofyear
+    try:
+        import holidays as hol
+        es = hol.Spain(years=range(idx.min().year, idx.max().year + 1))  # national incl. Good Friday
+        is_hol = [int(t.date() in es) for t in idx]
+    except ImportError:
+        is_hol = [int((t.month, t.day) in HOLIDAYS) for t in idx]
     return pd.DataFrame({
         "hour": idx.hour,
         "dow": idx.dayofweek,
-        "holiday": [int((t.month, t.day) in HOLIDAYS) for t in idx],
+        "holiday": is_hol,
         "doy_sin": np.sin(2 * np.pi * doy / 365.25),
         "doy_cos": np.cos(2 * np.pi * doy / 365.25),
     }, index=idx)
+
+
+SOLAR_PTS = ["badajoz", "sevilla", "madrid", "albacete"]
+WIND_PTS = ["albacete", "zaragoza", "burgos", "coruna"]
+BLACKOUT = pd.Timestamp("2025-04-28 12:33", tz="Europe/Madrid")
+
+
+def _extras(w, extra, idx):
+    """Capacity-aware inputs: expected solar/wind GW, nuclear available, post-blackout flag."""
+    e = extra.reindex(idx, method="ffill") if extra is not None else pd.DataFrame(index=idx)
+    out = pd.DataFrame(index=idx)
+    out["post_blackout"] = (idx >= BLACKOUT).astype(int)
+    if "solar_cap_gw" in e:
+        rad = w[[f"rad_{p}" for p in SOLAR_PTS]].mean(axis=1)
+        wind = (w[[f"wind_{p}" for p in WIND_PTS]].clip(0, 45) ** 3).mean(axis=1) / 45 ** 3
+        out["solar_cap_gw"] = e["solar_cap_gw"].values
+        out["wind_cap_gw"] = e["wind_cap_gw"].values
+        out["exp_solar_gw"] = rad.values / 1000 * e["solar_cap_gw"].values
+        out["exp_wind_gw"] = wind.values * e["wind_cap_gw"].values
+    if "nuclear_avail_gw" in e:
+        out["nuclear_avail_gw"] = e["nuclear_avail_gw"].values
+    return out
 
 
 def _history_feats(hist, target_idx, lead):
@@ -52,13 +80,17 @@ def _history_feats(hist, target_idx, lead):
     return pd.DataFrame(out, index=target_idx)
 
 
-def build_rows(hist, weather_by_lead, leads=range(1, 8)):
-    """One row per (target hour, lead). weather_by_lead[lead] has columns like 'rad_madrid'."""
+def build_rows(hist, weather_by_lead, leads=range(1, 8), extra=None, use_extras=True):
+    """One row per (target hour, lead). weather_by_lead[lead] has columns like 'rad_madrid'.
+    extra: hourly/monthly table with solar_cap_gw, wind_cap_gw, nuclear_avail_gw (optional)."""
     rows = []
     for lead in leads:
         w = weather_by_lead[lead]
         idx = w.index
-        X = pd.concat([_calendar(idx), w, _history_feats(hist, idx, lead)], axis=1)
+        blocks = [_calendar(idx), w, _history_feats(hist, idx, lead)]
+        if use_extras:
+            blocks.append(_extras(w, extra, idx))
+        X = pd.concat(blocks, axis=1)
         X["lead"] = lead
         rows.append(X)
     return pd.concat(rows)
@@ -82,12 +114,32 @@ def fit(X, y):
     return models
 
 
+EXTRA_REG = ["exp_solar_gw", "exp_wind_gw"]  # helped the score models in scripts/compare_features.py
+ALL_EXTRAS = ["post_blackout", "solar_cap_gw", "wind_cap_gw", "exp_solar_gw", "exp_wind_gw", "nuclear_avail_gw"]
+
+
+def split_columns(columns):
+    """Score models: base + expected solar/wind GW. Alarm: base only (extras made it worse)."""
+    base = [c for c in columns if c not in ALL_EXTRAS]
+    return base + [c for c in EXTRA_REG if c in columns], base
+
+
+def fit_all(X, y, valid_mask):
+    reg_cols, alarm_cols = split_columns(list(X.columns))
+    m = fit(X[reg_cols], y)
+    m["alarm"], m["alarm_threshold"] = fit_alarm(X[alarm_cols], y, valid_mask)
+    m["reg_cols"], m["alarm_cols"] = reg_cols, alarm_cols
+    return m
+
+
 def predict(models, X):
-    p = pd.DataFrame({t: np.clip(models[t].predict(X), 0, 100) for t in TARGETS}, index=X.index)
+    rc = models.get("reg_cols", list(X.columns))
+    p = pd.DataFrame({t: np.clip(models[t].predict(X[rc]), 0, 100) for t in TARGETS}, index=X.index)
     p["score"] = p[TARGETS].max(axis=1)
     p["kind"] = np.where(p["surplus_score"] >= p["shortage_score"], "surplus", "shortage")
     if "alarm" in models:
-        p["p_stressed"] = models["alarm"].predict_proba(X)[:, 1]
+        ac = models.get("alarm_cols", list(X.columns))
+        p["p_stressed"] = models["alarm"].predict_proba(X[ac])[:, 1]
         p["alarm"] = p["p_stressed"] >= models["alarm_threshold"]
     return p
 

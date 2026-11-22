@@ -93,6 +93,57 @@ GRID = {
     1293: "Load",                               # real demand, Peninsula
 }
 PRICE_ES = 600  # day-ahead (SPOT) price, filter geo "España"
+CAP_SOLAR = [1486]         # installed PV, MW per region, monthly (solar thermal is flat ~2.3 GW, skipped)
+CAP_WIND = [1485]          # installed wind
+NUCLEAR_AVAIL = 474        # available nuclear power per plant, hourly; includes the plan ahead
+
+
+def _values(ind_id, start, end):
+    js = get(f"indicators/{ind_id}", {"start_date": start, "end_date": end})
+    v = pd.DataFrame(js["indicator"]["values"])
+    if v.empty:
+        return v
+    v["t"] = pd.to_datetime(v["datetime_utc"], utc=True).dt.tz_convert(TZ)
+    return v
+
+
+def installed_capacity(start, end):
+    """Monthly installed solar and wind (GW, all regions summed), month start index."""
+    out = {}
+    for name, ids in (("solar_cap_gw", CAP_SOLAR), ("wind_cap_gw", CAP_WIND)):
+        total = None
+        for i in ids:
+            parts = []
+            s, e = pd.Timestamp(start), pd.Timestamp(end)
+            while s <= e:  # ESIOS errors on long ranges for these series: ask 2 months at a time
+                ce = min(s + pd.DateOffset(months=2) - pd.Timedelta(days=1), e)
+                try:
+                    v = _values(i, s.strftime("%Y-%m-%dT00:00"), ce.strftime("%Y-%m-%dT23:59"))
+                    if not v.empty:
+                        parts.append(v)
+                except requests.HTTPError:
+                    pass
+                s = ce + pd.Timedelta(days=1)
+            v = pd.concat(parts)
+            s = v.groupby("t")["value"].sum() / 1000
+            total = s if total is None else total.add(s, fill_value=0)
+        out[name] = total
+    return pd.DataFrame(out).sort_index()
+
+
+def nuclear_available(start, end):
+    """Hourly available nuclear power (GW), summed over plants. Future hours = the plan."""
+    parts = []
+    s, e = pd.Timestamp(start), pd.Timestamp(end)
+    while s <= e:
+        ce = min(s + pd.DateOffset(months=3), e)
+        v = _values(NUCLEAR_AVAIL, s.strftime("%Y-%m-%dT00:00"), ce.strftime("%Y-%m-%dT23:59"))
+        if not v.empty:
+            parts.append(v)
+        s = ce + pd.Timedelta(days=1)
+    v = pd.concat(parts)
+    per_plant = v.pivot_table(index="t", columns="geo_name", values="value", aggfunc="last").sort_index()
+    return (per_plant.ffill().sum(axis=1) / 1000).rename("nuclear_avail_gw")
 
 
 def fetch_grid(start, end):

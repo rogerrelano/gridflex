@@ -1,0 +1,48 @@
+name: Retrain forecast model
+
+# Retraining often matters more than new inputs: in the rolling test, retraining every
+# quarter gave most of the gain. Run monthly. Downloaded data is cached between runs.
+on:
+  schedule:
+    - cron: "13 2 2 * *"   # 2nd of each month, 02:13 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-score
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+      - name: Train and test
+        env:
+          ESIOS_TOKEN: ${{ secrets.ESIOS_TOKEN }}
+        run: python scripts/train_forecast.py
+      - name: Commit new model
+        run: |
+          git config user.name "rogerrelano"
+          git config user.email "339037579+rogerrelano@users.noreply.github.com"
+          git pull --rebase origin main
+          git add models public/data/forecast_eval.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "model: monthly retrain $(date -u +%Y-%m-%d)"
+            git push origin HEAD:main
+          fi
