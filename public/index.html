@@ -60,6 +60,12 @@
     <canvas id="backtest"></canvas>
     <div class="note" id="btnote"></div>
   </section>
+  <section class="card wide">
+    <h2>500 MW AI data center: flat plan vs. smart plan (last 12 months)</h2>
+    <div class="grid" id="dckpis"></div>
+    <canvas id="dcweek" style="margin-top:16px"></canvas>
+    <div class="note" id="dcnote"></div>
+  </section>
 </main>
 <footer>
   Side project, not an official source. Data: <a href="https://energy-charts.info">Energy-Charts.info, Fraunhofer ISE</a> (CC BY 4.0).
@@ -98,6 +104,32 @@ async function load(){
   document.getElementById('btnote').textContent =
     `At 12:30 on 28 April 2025 the surplus score was ${fmt(s.surplus_score,0)} (${s.level}); only ${fmt(s.share_of_april_slots_as_high_or_higher*100,0)}% of April slots were as high. ` +
     `But the score was also high on many other April days (28 April ranked ${s.rank_of_28_april_daily_max_in_april} of ${s.days_in_april}): it flags risky conditions, it cannot predict the exact day.`;
+
+  const dc = await (await fetch('data/scheduler.json',{cache:'no-store'})).json();
+  const sv = dc.savings, b = dc.baseline, sm = dc.smart;
+  document.getElementById('dckpis').innerHTML = [
+    kpi('Power cost saved / year', '€' + fmt(sv.cost_eur_m,1) + 'M (' + fmt(sv.cost_pct*100,0) + '%)'),
+    kpi('CO₂ avoided / year', fmt(sv.co2_kt,1) + ' kt (' + fmt(sv.co2_pct*100,0) + '%)'),
+    kpi('Renewable share', fmt(b.renewable_share*100,1) + '% → ' + fmt(sm.renewable_share*100,1) + '%'),
+    kpi('Use in grid-short hours', fmt(b.gwh_in_shortage_stress,0) + ' → ' + fmt(sm.gwh_in_shortage_stress,0) + ' GWh'),
+    kpi('Spare solar soaked up', fmt(b.gwh_soaking_surplus,0) + ' → ' + fmt(sm.gwh_soaking_surplus,0) + ' GWh'),
+    kpi('Average price paid', '€' + fmt(b.avg_price_eur_mwh,0) + ' → €' + fmt(sm.avg_price_eur_mwh,0) + '/MWh'),
+    kpi('Energy used / year', fmt(sm.energy_gwh,0) + ' GWh (same)'),
+    kpi('Flexible load', fmt(dc.data_center.flex_max_mw,0) + ' of ' + fmt(dc.data_center.connection_mw,0) + ' MW'),
+  ].join('');
+  const w = dc.sample_week, d = (label,key,color,axis,dash=[]) => ({label, data:w.map(r=>({x:r.t,y:r[key]})),
+    borderColor:color, backgroundColor:color, yAxisID:axis, pointRadius:0, borderWidth:2, borderDash:dash, stepped:true});
+  new Chart(document.getElementById('dcweek'), { type:'line',
+    data:{ datasets:[ d('Flat plan (MW)','base_mw','#94a3b8','y'), d('Smart plan (MW)','smart_mw','#22c55e','y'),
+                      d('Price (€/MWh)','price','#f59e0b','y2',[4,3]) ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{color:'#e2e8f0'}}},
+      scales:{ x:{type:'time',time:{tooltipFormat:'dd MMM HH:mm'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y:{min:0,max:550,title:{display:true,text:'Data center load (MW)',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y2:{position:'right',title:{display:true,text:'€/MWh',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{display:false}} } }
+  });
+  document.getElementById('dcnote').textContent =
+    `Made-up data center: ${dc.data_center.firm_mw} MW always on + up to ${dc.data_center.flex_max_mw} MW of AI training that can move within each day. ` +
+    `Same energy in both plans. Real Spanish grid prices and mix, ${dc.period.start.slice(0,10)} to ${dc.period.end.slice(0,10)}. CO₂ uses direct combustion factors.`;
 }
 
 function lineChart(id, rows){

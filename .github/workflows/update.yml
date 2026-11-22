@@ -2,7 +2,8 @@ name: Update grid stress score
 
 on:
   schedule:
-    - cron: "17 * * * *"   # every hour at :17 (UTC)
+    - cron: "17 * * * *"   # every hour at :17 (UTC): live score
+    - cron: "47 3 * * *"   # daily at 03:47 UTC: data center simulation
   workflow_dispatch: {}
 
 permissions:
@@ -28,6 +29,9 @@ jobs:
           ESIOS_TOKEN: ${{ secrets.ESIOS_TOKEN }}
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: python scripts/update_live.py
+      - name: Data center simulation (daily)
+        if: github.event.schedule == '47 3 * * *' || github.event_name == 'workflow_dispatch'
+        run: python scripts/simulate_datacenter.py
       - name: Commit new data
         run: |
           git config user.name "rogerrelano"

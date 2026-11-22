@@ -14,7 +14,22 @@ How stressed is Spain's power grid right now, and what should an AI data center 
 | 4 | Test | Runs the score on the days before the 28 April 2025 blackout |
 | 5 | Show | Publishes a dashboard on Vercel |
 
-Coming next: forecast of tomorrow's score (ML + weather) and the 500 MW data center scheduler.
+Coming next: forecast of tomorrow's score (ML + weather).
+
+## Data center scheduler (first result, last 12 months)
+
+Made-up 500 MW AI data center: 250 MW always on + up to 250 MW of AI training that can move within each day.
+Same energy in both plans. The smart plan fills spare-solar, low-price hours first and avoids grid-short hours.
+
+| | Flat plan | Smart plan | Change |
+|---|---|---|---|
+| Power cost / year | €305M | €270M | **−€35M (−11%)** |
+| CO₂ / year | 243 kt | 223 kt | **−21 kt (−8%)** |
+| Renewable share | 55.8% | 58.2% | +2.4 pts |
+| Use in grid-short hours | 1,084 GWh | 804 GWh | −280 GWh |
+| Spare solar soaked up | 854 GWh | 1,060 GWh | +207 GWh |
+
+Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/scheduler.py`).
 
 ## How the score works
 
