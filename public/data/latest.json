@@ -1,0 +1,22 @@
+{
+ "score": 97.8,
+ "surplus_score": 97.8,
+ "shortage_score": 0.7,
+ "kind": "surplus",
+ "level": "stressed",
+ "top_driver": "sync_gw",
+ "advice": "Spare solar, weak grid control: run heavy AI jobs now to soak up surplus.",
+ "solar_gw": 14.392,
+ "wind_gw": 9.672,
+ "load_gw": 23.648,
+ "nuclear_gw": 6.092,
+ "gas_gw": 3.02,
+ "sync_gw": 10.664,
+ "inverter_share": 0.692,
+ "export_gw": 6.405,
+ "import_gw": 0.0,
+ "price": -0.01,
+ "time": "2026-11-22T13:15:00+01:00",
+ "updated_at": "2026-11-22T15:58:34.677497Z",
+ "source": "Energy-Charts.info, Fraunhofer ISE (CC BY 4.0)"
+}
