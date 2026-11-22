@@ -101,4 +101,5 @@ Tokens (ESIOS, ENTSO-E) go in `.env` locally and in GitHub **Settings → Secret
 ## Data sources
 
 - [Energy-Charts.info](https://energy-charts.info), Fraunhofer ISE – generation, load, cross-border trade, day-ahead price (CC BY 4.0)
-- Planned: ESIOS (Red Eléctrica), ENTSO-E Transparency, OMIE, Open-Meteo
+- [ESIOS](https://www.esios.ree.es), Red Eléctrica – live 5-min data, used first when `ESIOS_TOKEN` is set (falls back to Energy-Charts)
+- Planned: ENTSO-E Transparency, Open-Meteo

@@ -76,8 +76,8 @@ def advice(score, kind):
     if lv == "calm":
         return "Grid calm: run any workload."
     if kind == "surplus":
-        return "Spare solar, weak grid control: run heavy AI jobs now to soak up surplus." if lv == "stressed" \
-            else "Solar surplus building: good time for flexible jobs."
+        return "Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus." if lv == "stressed" \
+            else "Spare power building up: good time for flexible jobs."
     return "Grid short of power: pause heavy AI jobs." if lv == "stressed" \
         else "Demand high: run normal work only."
 

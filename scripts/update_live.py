@@ -17,7 +17,7 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from gridstress import features, score  # noqa: E402
-from gridstress.sources import energy_charts  # noqa: E402
+from gridstress.sources import energy_charts, esios  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 TZ = "Europe/Madrid"
@@ -34,20 +34,30 @@ def _clean(v):
 
 def main():
     now = pd.Timestamp.now(tz=TZ)
-    start = (now - timedelta(days=7)).strftime("%Y-%m-%d")
-    end = now.strftime("%Y-%m-%d")
     ref = score.load_reference(os.path.join(ROOT, "data", "reference", "thresholds.json"))
 
-    raw = energy_charts.fetch(start, end)
-    # keep only slots with real data (the API returns empty future slots)
-    raw = raw[raw["Solar"].notna() & raw["Load"].notna()]
-    scored = score.score(features.build(raw), ref)[COLS].round(3)
+    raw, source = None, None
+    if esios.available():
+        try:
+            raw = esios.fetch_grid((now - timedelta(days=7)).floor("D").isoformat(), now.isoformat())
+            source = "ESIOS, Red Eléctrica (real time, 5 min)"
+        except Exception as e:  # fall back to Energy-Charts
+            print(f"ESIOS failed ({type(e).__name__}), using Energy-Charts")
+    if raw is None or raw.empty:
+        raw = energy_charts.fetch((now - timedelta(days=7)).strftime("%Y-%m-%d"), now.strftime("%Y-%m-%d"))
+        raw = raw[raw["Solar"].notna() & raw["Load"].notna()]
+        source = "Energy-Charts.info, Fraunhofer ISE (CC BY 4.0)"
 
-    last_t = scored.index[-1]
-    latest = {k: _clean(v) for k, v in scored.iloc[-1].to_dict().items()}
+    # latest = newest 5-min (or 15-min) slot; series + history on a 15-min grid
+    latest_row = score.score(features.build(raw.iloc[-3:]), ref)[COLS].round(3).iloc[-1]
+    raw15 = raw.resample("15min").mean().dropna(subset=["Load", "Solar"])
+    scored = score.score(features.build(raw15), ref)[COLS].round(3)
+
+    last_t = latest_row.name
+    latest = {k: _clean(v) for k, v in latest_row.to_dict().items()}
     latest["time"] = last_t.isoformat()
     latest["updated_at"] = datetime.utcnow().isoformat() + "Z"
-    latest["source"] = "Energy-Charts.info, Fraunhofer ISE (CC BY 4.0)"
+    latest["source"] = source
 
     os.makedirs(os.path.join(ROOT, "public", "data"), exist_ok=True)
     with open(os.path.join(ROOT, "public", "data", "latest.json"), "w") as f:
