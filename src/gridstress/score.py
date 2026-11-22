@@ -3,19 +3,26 @@
 Two kinds of stress:
 - SURPLUS: lots of solar/wind, few spinning plants, big exports, very low prices.
   This is the 28 April 2025 pattern (overvoltage). Data centers should ADD flexible
-  load here (soak up spare solar).
+  load here (soak up spare power).
 - SHORTAGE: high demand not covered by solar/wind, high prices, imports.
   Data centers should PAUSE heavy jobs here.
 
-Each feature is turned into a 0-1 value by its percentile in a reference year
-(default 2024). The score is the weighted sum x 100. Score = max(surplus, shortage).
+How it is computed:
+1. Each signal -> its percentile (0-1) in the reference year (2024).
+2. Weighted sum of the signals = raw side score.
+3. Raw side score -> its percentile in the reference year (p), then mapped to 0-100
+   so the levels mean the same thing every time:
+       calm      0-40   = the usual 80% of 2024 hours
+       busy     40-70   = the next 15% (top 20% to top 5%)
+       stressed 70-100  = the most extreme 5% of 2024 hours
+4. Score = the higher of the two sides.
 """
 import json
 
 import numpy as np
 import pandas as pd
 
-# feature: (weight, direction) direction +1 = high value means stress, -1 = low value means stress
+# feature: (weight, direction) +1 = high value means stress, -1 = low value means stress
 SURPLUS = {
     "sync_gw": (0.35, -1),
     "inverter_share": (0.30, +1),
@@ -29,13 +36,36 @@ SHORTAGE = {
     "import_gw": (0.20, +1),
 }
 LEVELS = [(40, "calm"), (70, "busy"), (101, "stressed")]
+# reference percentile -> score. 80th pct = 40, 95th pct = 70, max = 100
+CALIBRATION = ([0.0, 0.80, 0.95, 1.0], [0.0, 40.0, 70.0, 100.0])
 QUANTILES = np.linspace(0, 1, 101)
+SIDE_QUANTILES = np.linspace(0, 1, 1001)
+
+
+def _rank(values, qvals, grid=QUANTILES):
+    """Percentile (0..1) of each value within a reference distribution."""
+    q = np.asarray(qvals, dtype=float)
+    q = q + np.arange(len(q)) * 1e-9  # strictly increasing for interp
+    return pd.Series(np.interp(values, q, grid), index=values.index)
+
+
+def _raw_side(features, ref, spec):
+    parts = {}
+    for name, (w, direction) in spec.items():
+        r = _rank(features[name].fillna(features[name].median()), ref[name])
+        parts[name] = w * (r if direction > 0 else 1 - r)
+    parts = pd.DataFrame(parts)
+    return parts.sum(axis=1), parts
 
 
 def build_reference(features):
-    """Percentile table (0..100) for every feature, from a reference period."""
+    """Percentile tables from a reference period: each signal + each raw side score."""
     names = sorted(set(SURPLUS) | set(SHORTAGE))
-    return {n: features[n].dropna().quantile(QUANTILES).round(4).tolist() for n in names}
+    ref = {n: features[n].dropna().quantile(QUANTILES).round(4).tolist() for n in names}
+    for side, spec in (("_surplus_raw", SURPLUS), ("_shortage_raw", SHORTAGE)):
+        raw, _ = _raw_side(features, ref, spec)
+        ref[side] = raw.quantile(SIDE_QUANTILES).round(5).tolist()
+    return ref
 
 
 def save_reference(ref, path, meta):
@@ -48,20 +78,9 @@ def load_reference(path):
         return json.load(f)["quantiles"]
 
 
-def _rank(values, qvals):
-    # percentile of each value within the reference distribution, 0..1
-    q = np.asarray(qvals)
-    q = q + np.arange(len(q)) * 1e-9  # make strictly increasing for interp
-    return pd.Series(np.interp(values, q, QUANTILES), index=values.index)
-
-
-def _side(features, ref, spec):
-    parts = {}
-    for name, (w, direction) in spec.items():
-        r = _rank(features[name].fillna(features[name].median()), ref[name])
-        parts[name] = w * (r if direction > 0 else 1 - r)
-    parts = pd.DataFrame(parts)
-    return parts.sum(axis=1) * 100, parts * 100
+def _calibrate(raw, ref_raw):
+    p = _rank(raw, ref_raw, SIDE_QUANTILES)
+    return pd.Series(np.interp(p, *CALIBRATION), index=raw.index), p
 
 
 def level(score):
@@ -84,16 +103,19 @@ def advice(score, kind):
 
 def score(features, ref):
     """Add score columns to the feature table."""
-    surplus, s_parts = _side(features, ref, SURPLUS)
-    shortage, h_parts = _side(features, ref, SHORTAGE)
+    s_raw, s_parts = _raw_side(features, ref, SURPLUS)
+    h_raw, h_parts = _raw_side(features, ref, SHORTAGE)
+    surplus, s_pct = _calibrate(s_raw, ref["_surplus_raw"])
+    shortage, h_pct = _calibrate(h_raw, ref["_shortage_raw"])
     out = features.copy()
     out["surplus_score"] = surplus.round(1)
     out["shortage_score"] = shortage.round(1)
+    out["surplus_pct"] = s_pct.round(4)    # share of 2024 hours with a lower surplus raw score
+    out["shortage_pct"] = h_pct.round(4)
     out["score"] = np.maximum(surplus, shortage).round(1)
     out["kind"] = np.where(surplus >= shortage, "surplus", "shortage")
     out["level"] = out["score"].map(level)
     out["advice"] = [advice(s, k) for s, k in zip(out["score"], out["kind"])]
-    # top driver = feature adding the most to the winning side
     top = []
     for t in out.index:
         parts = s_parts.loc[t] if out.at[t, "kind"] == "surplus" else h_parts.loc[t]

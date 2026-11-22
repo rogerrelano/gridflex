@@ -61,6 +61,11 @@
     <div class="note" id="btnote"></div>
   </section>
   <section class="card wide">
+    <h2>Is it getting worse? Share of time the grid hits "stressed" (surplus side)</h2>
+    <canvas id="trend"></canvas>
+    <div class="note" id="trendnote"></div>
+  </section>
+  <section class="card wide">
     <h2>500 MW AI data center: flat plan vs. smart plan (last 12 months)</h2>
     <div class="grid" id="dckpis"></div>
     <canvas id="dcweek" style="margin-top:16px"></canvas>
@@ -102,11 +107,27 @@ async function load(){
   lineChart('backtest', bt.series, true);
   const s = bt.summary;
   document.getElementById('btnote').textContent =
-    `At 12:30 on 28 April 2025 the surplus score was ${fmt(s.surplus_score,0)} (${s.level}); only ${fmt(s.share_of_april_slots_as_high_or_higher*100,0)}% of April slots were as high. ` +
-    `But the score was also high on many other April days (28 April ranked ${s.rank_of_28_april_daily_max_in_april} of ${s.days_in_april}): it flags risky conditions, it cannot predict the exact day.`;
+    `At 12:30 on 28 April 2025 the surplus score was ${fmt(s.surplus_score,0)} (${s.level}). ` +
+    `From ${s.stressed_streak_start.slice(5)} the grid hit "stressed" every day (${s.stressed_streak_days} days in a row) — a two-week warning. ` +
+    `But the score cannot say which day: 28 April ranked ${s.rank_of_28_april_daily_max_in_april} of ${s.days_in_april} April days.`;
 
-  const dc = await (await fetch('data/scheduler.json',{cache:'no-store'})).json();
-  const sv = dc.savings, b = dc.baseline, sm = dc.smart;
+  const tr = await (await fetch('data/trend.json',{cache:'no-store'})).json();
+  const ys = tr.years;
+  new Chart(document.getElementById('trend'), { type:'bar',
+    data:{ labels: ys.map(y => y.year + (y.partial ? '*' : '')), datasets:[
+      { label:'Surplus-stressed time (%)', data: ys.map(y=>y.surplus_stressed_pct), backgroundColor:'#ef4444', yAxisID:'y' },
+      { label:'Negative-price hours', data: ys.map(y=>y.negative_price_hours), type:'line', borderColor:'#f59e0b',
+        backgroundColor:'#f59e0b', yAxisID:'y2', tension:.2 } ]},
+    options:{ responsive:true, plugins:{legend:{labels:{color:'#e2e8f0'}}},
+      scales:{ x:{ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y:{beginAtZero:true,title:{display:true,text:'% of time',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y2:{position:'right',beginAtZero:true,title:{display:true,text:'hours',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{display:false}} } }
+  });
+  document.getElementById('trendnote').textContent =
+    'Levels are fixed on 2024, so 2024 = 5% by design. * = year to date. ' +
+    'The 2025 dip matches the months after the blackout, when Red Eléctrica kept more gas plants running.';
+
+  const dc = await (await fetch('data/scheduler.json',{cache:'no-store'})).json();  const sv = dc.savings, b = dc.baseline, sm = dc.smart;
   document.getElementById('dckpis').innerHTML = [
     kpi('Power cost saved / year', '€' + fmt(sv.cost_eur_m,1) + 'M (' + fmt(sv.cost_pct*100,0) + '%)'),
     kpi('CO₂ avoided / year', fmt(sv.co2_kt,1) + ' kt (' + fmt(sv.co2_pct*100,0) + '%)'),

@@ -28,6 +28,12 @@ def main():
     share_higher = float((month["surplus_score"] >= at["surplus_score"]).mean())
     daily_max = pre["surplus_score"].resample("D").max()
     rank = int((daily_max >= daily_max.loc["2025-04-28"]).sum())
+    stressed_days = daily_max >= 70
+    streak_start = daily_max.index[-1]
+    for d in reversed(daily_max.index):
+        if not stressed_days.loc[d]:
+            break
+        streak_start = d
 
     summary = {
         "moment": BLACKOUT,
@@ -40,6 +46,9 @@ def main():
         "share_of_april_slots_as_high_or_higher": round(share_higher, 4),
         "rank_of_28_april_daily_max_in_april": rank,
         "days_in_april": int(len(daily_max)),
+        "stressed_days_in_april": int(stressed_days.sum()),
+        "stressed_streak_start": streak_start.strftime("%Y-%m-%d"),
+        "stressed_streak_days": int(stressed_days.loc[streak_start:].sum()),
     }
     cols = ["score", "surplus_score", "shortage_score", "kind", "level", "solar_gw", "sync_gw",
             "export_gw", "price", "load_gw"]

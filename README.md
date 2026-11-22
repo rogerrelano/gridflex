@@ -16,18 +16,17 @@ How stressed is Spain's power grid right now, and what should an AI data center 
 
 Coming next: forecast of tomorrow's score (ML + weather).
 
-## Data center scheduler (first result, last 12 months)
+## Data center scheduler (last 12 months)
 
 Made-up 500 MW AI data center: 250 MW always on + up to 250 MW of AI training that can move within each day.
-Same energy in both plans. The smart plan fills spare-solar, low-price hours first and avoids grid-short hours.
+Same energy in both plans. The smart plan fills spare-power, low-price hours first and avoids grid-short hours.
 
 | | Flat plan | Smart plan | Change |
 |---|---|---|---|
-| Power cost / year | €305M | €270M | **−€35M (−11%)** |
-| CO₂ / year | 243 kt | 223 kt | **−21 kt (−8%)** |
+| Power cost / year | €305M | €270M | **−€35M (−11.5%)** |
+| CO₂ / year | 243 kt | 223 kt | **−20 kt (−8%)** |
 | Renewable share | 55.8% | 58.2% | +2.4 pts |
-| Use in grid-short hours | 1,084 GWh | 804 GWh | −280 GWh |
-| Spare solar soaked up | 854 GWh | 1,060 GWh | +207 GWh |
+| Use in grid-short (stressed) hours | 256 GWh | 165 GWh | −92 GWh (−36%) |
 
 Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/scheduler.py`).
 
@@ -37,27 +36,40 @@ Two kinds of stress:
 
 | Kind | Pattern | Signals | Data center should |
 |---|---|---|---|
-| **Surplus** | Lots of solar, few spinning plants (the 28 April pattern) | Low synchronous generation, high solar+wind share, big exports, very low prices, heavy pumping | Run flexible jobs to soak up spare solar |
+| **Surplus** | Lots of solar, few spinning plants (the 28 April pattern) | Low synchronous generation, high solar+wind share, big exports, very low prices, heavy pumping | Run flexible jobs to soak up spare power |
 | **Shortage** | Demand not covered by solar/wind | High residual load, high prices, imports | Pause heavy jobs |
 
-Each signal is turned into a 0–1 value using its percentile in a reference year (2024).
-Weighted sum × 100 = side score. **Score = the higher of the two sides.**
+1. Each signal → its percentile in the reference year (2024).
+2. Weighted sum → raw side score.
+3. Raw side score → its percentile in 2024 → mapped to 0–100:
 
-| Score | Level |
-|---|---|
-| 0–40 | Calm |
-| 40–70 | Busy |
-| 70–100 | Stressed |
+| Score | Level | Meaning |
+|---|---|---|
+| 0–40 | Calm | The usual 80% of 2024 |
+| 40–70 | Busy | Top 20% to top 5% of 2024 |
+| 70–100 | Stressed | The most extreme 5% of 2024 |
 
-Weights are in `src/gridstress/score.py`. Reference percentiles are in `data/reference/thresholds.json`.
+**Score = the higher of the two sides.** Weights are in `src/gridstress/score.py`. Reference in `data/reference/thresholds.json`.
 
 **Limit:** voltage data (the real cause of the blackout) is not public. The score uses stand-ins.
 
-## Blackout test (first result)
+## Is it getting worse? (`scripts/stress_trend.py`)
 
-At 12:30 on 28 April 2025 the surplus score was **95** (stressed). Only **5%** of April 2025 slots were as high.
-But many April days scored just as high (28 April ranked 4th of 28), including 16, 22 and 24 April,
-the days with voltage swings named in later reports. The score flags risky conditions. It cannot pick the exact day.
+| Year | Surplus-stressed time | Negative-price hours | Avg solar+wind share |
+|---|---|---|---|
+| 2019–2022 | 0–0.1% | 0 | 27–33% |
+| 2023 | 1.9% | 109 | 39% |
+| 2024 (reference) | 5.0% | 784 | 41% |
+| 2025 | 3.0% | 790 | 40% |
+| 2026 (to 21 Nov) | **9.7%** | **1,068** | 42% |
+
+The 2025 dip matches the months after the blackout, when Red Eléctrica ran more gas plants (avg spinning plants 16.3 → 17.2 GW).
+
+## Blackout test (`scripts/backtest_blackout.py`)
+
+- 12:30 on 28 April 2025: surplus score **92, stressed**.
+- 1–14 April: no stressed days. **From 15 April: stressed every day, 14 days in a row** until the blackout.
+- The score gives a two-week warning, but it cannot pick the day: 28 April ranked 4th of 28 April days.
 
 ## Project structure
 

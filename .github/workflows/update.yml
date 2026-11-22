@@ -31,7 +31,9 @@ jobs:
         run: python scripts/update_live.py
       - name: Data center simulation (daily)
         if: github.event.schedule == '47 3 * * *' || github.event_name == 'workflow_dispatch'
-        run: python scripts/simulate_datacenter.py
+        run: |
+          python scripts/simulate_datacenter.py
+          python scripts/stress_trend.py
       - name: Commit new data
         run: |
           git config user.name "rogerrelano"
