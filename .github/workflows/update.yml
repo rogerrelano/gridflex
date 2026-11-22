@@ -5,7 +5,13 @@ on:
     - cron: "23 * * * *"   # every hour at :23 (UTC): live score
     - cron: "47 3 * * *"   # daily 03:47 UTC: data center simulation + trend
     - cron: "41 20 * * *"  # daily 20:41 UTC (evening in Spain): 7-day forecast
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "live = score only, daily = + simulation and trend, forecast = + 7-day forecast, all = everything"
+        type: choice
+        options: [all, live, daily, forecast]
+        default: all
 
 permissions:
   contents: write
@@ -31,12 +37,12 @@ jobs:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: python scripts/update_live.py
       - name: Data center simulation and trend (daily)
-        if: github.event.schedule == '47 3 * * *' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '47 3 * * *' || inputs.task == 'daily' || inputs.task == 'all'
         run: |
           python scripts/simulate_datacenter.py
           python scripts/stress_trend.py
       - name: 7-day forecast (evening)
-        if: github.event.schedule == '41 20 * * *' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '41 20 * * *' || inputs.task == 'forecast' || inputs.task == 'all'
         env:
           ESIOS_TOKEN: ${{ secrets.ESIOS_TOKEN }}
         run: python scripts/forecast_live.py
