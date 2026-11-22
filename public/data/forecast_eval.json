@@ -1,0 +1,275 @@
+{
+ "train": {
+  "start": "2024-01-01",
+  "end": "2025-11-01",
+  "rows": 112287
+ },
+ "test": {
+  "start": "2025-11-01",
+  "end": "2026-11-21",
+  "rows": 64834
+ },
+ "stressed_threshold": 70,
+ "by_lead": [
+  {
+   "lead_days": 1,
+   "hours": 9262,
+   "actual_stressed_pct": 16.1,
+   "alarm": {
+    "precision": 0.522,
+    "recall": 0.521,
+    "f1": 0.522
+   },
+   "model": {
+    "mae": 10.62,
+    "stressed": {
+     "precision": 0.717,
+     "recall": 0.33,
+     "f1": 0.452
+    },
+    "within_day_rank": 0.645
+   },
+   "same_as_today": {
+    "mae": 11.42,
+    "stressed": {
+     "precision": 0.549,
+     "recall": 0.549,
+     "f1": 0.549
+    },
+    "within_day_rank": 0.505
+   },
+   "last_7_days": {
+    "mae": 12.13,
+    "stressed": {
+     "precision": 0.559,
+     "recall": 0.405,
+     "f1": 0.47
+    },
+    "within_day_rank": 0.485
+   }
+  },
+  {
+   "lead_days": 2,
+   "hours": 9262,
+   "actual_stressed_pct": 16.1,
+   "alarm": {
+    "precision": 0.527,
+    "recall": 0.538,
+    "f1": 0.532
+   },
+   "model": {
+    "mae": 10.82,
+    "stressed": {
+     "precision": 0.714,
+     "recall": 0.306,
+     "f1": 0.429
+    },
+    "within_day_rank": 0.637
+   },
+   "same_as_today": {
+    "mae": 13.81,
+    "stressed": {
+     "precision": 0.449,
+     "recall": 0.447,
+     "f1": 0.448
+    },
+    "within_day_rank": 0.383
+   },
+   "last_7_days": {
+    "mae": 12.93,
+    "stressed": {
+     "precision": 0.51,
+     "recall": 0.369,
+     "f1": 0.429
+    },
+    "within_day_rank": 0.444
+   }
+  },
+  {
+   "lead_days": 3,
+   "hours": 9262,
+   "actual_stressed_pct": 16.1,
+   "alarm": {
+    "precision": 0.519,
+    "recall": 0.508,
+    "f1": 0.513
+   },
+   "model": {
+    "mae": 11.25,
+    "stressed": {
+     "precision": 0.694,
+     "recall": 0.285,
+     "f1": 0.404
+    },
+    "within_day_rank": 0.626
+   },
+   "same_as_today": {
+    "mae": 14.68,
+    "stressed": {
+     "precision": 0.439,
+     "recall": 0.436,
+     "f1": 0.437
+    },
+    "within_day_rank": 0.338
+   },
+   "last_7_days": {
+    "mae": 13.4,
+    "stressed": {
+     "precision": 0.479,
+     "recall": 0.347,
+     "f1": 0.402
+    },
+    "within_day_rank": 0.419
+   }
+  },
+  {
+   "lead_days": 4,
+   "hours": 9262,
+   "actual_stressed_pct": 16.1,
+   "alarm": {
+    "precision": 0.493,
+    "recall": 0.502,
+    "f1": 0.498
+   },
+   "model": {
+    "mae": 11.62,
+    "stressed": {
+     "precision": 0.641,
+     "recall": 0.267,
+     "f1": 0.377
+    },
+    "within_day_rank": 0.6
+   },
+   "same_as_today": {
+    "mae": 15.39,
+    "stressed": {
+     "precision": 0.403,
+     "recall": 0.4,
+     "f1": 0.402
+    },
+    "within_day_rank": 0.304
+   },
+   "last_7_days": {
+    "mae": 13.7,
+    "stressed": {
+     "precision": 0.458,
+     "recall": 0.331,
+     "f1": 0.384
+    },
+    "within_day_rank": 0.403
+   }
+  },
+  {
+   "lead_days": 5,
+   "hours": 9262,
+   "actual_stressed_pct": 16.1,
+   "alarm": {
+    "precision": 0.477,
+    "recall": 0.494,
+    "f1": 0.485
+   },
+   "model": {
+    "mae": 12.21,
+    "stressed": {
+     "precision": 0.639,
+     "recall": 0.26,
+     "f1": 0.369
+    },
+    "within_day_rank": 0.567
+   },
+   "same_as_today": {
+    "mae": 16.12,
+    "stressed": {
+     "precision": 0.353,
+     "recall": 0.353,
+     "f1": 0.353
+    },
+    "within_day_rank": 0.271
+   },
+   "last_7_days": {
+    "mae": 14.0,
+    "stressed": {
+     "precision": 0.448,
+     "recall": 0.325,
+     "f1": 0.377
+    },
+    "within_day_rank": 0.39
+   }
+  },
+  {
+   "lead_days": 6,
+   "hours": 9262,
+   "actual_stressed_pct": 16.1,
+   "alarm": {
+    "precision": 0.487,
+    "recall": 0.49,
+    "f1": 0.489
+   },
+   "model": {
+    "mae": 12.45,
+    "stressed": {
+     "precision": 0.662,
+     "recall": 0.245,
+     "f1": 0.358
+    },
+    "within_day_rank": 0.534
+   },
+   "same_as_today": {
+    "mae": 16.07,
+    "stressed": {
+     "precision": 0.355,
+     "recall": 0.356,
+     "f1": 0.355
+    },
+    "within_day_rank": 0.297
+   },
+   "last_7_days": {
+    "mae": 14.17,
+    "stressed": {
+     "precision": 0.438,
+     "recall": 0.319,
+     "f1": 0.369
+    },
+    "within_day_rank": 0.387
+   }
+  },
+  {
+   "lead_days": 7,
+   "hours": 9262,
+   "actual_stressed_pct": 16.1,
+   "alarm": {
+    "precision": 0.44,
+    "recall": 0.454,
+    "f1": 0.447
+   },
+   "model": {
+    "mae": 13.12,
+    "stressed": {
+     "precision": 0.586,
+     "recall": 0.212,
+     "f1": 0.312
+    },
+    "within_day_rank": 0.483
+   },
+   "same_as_today": {
+    "mae": 15.58,
+    "stressed": {
+     "precision": 0.384,
+     "recall": 0.384,
+     "f1": 0.384
+    },
+    "within_day_rank": 0.329
+   },
+   "last_7_days": {
+    "mae": 14.23,
+    "stressed": {
+     "precision": 0.424,
+     "recall": 0.31,
+     "f1": 0.358
+    },
+    "within_day_rank": 0.383
+   }
+  }
+ ],
+ "note": "Test on hours the model never saw. Weather = forecasts really issued k days before."
+}

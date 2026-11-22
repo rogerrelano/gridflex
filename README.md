@@ -16,6 +16,32 @@ How stressed is Spain's power grid right now, and what should an AI data center 
 
 Coming next: forecast of tomorrow's score (ML + weather).
 
+## 7-day forecast (`scripts/train_forecast.py`, `scripts/forecast_live.py`)
+
+Every evening the model forecasts the score for each hour of the next 7 days.
+
+- **Inputs:** weather forecasts for 8 places (sun, wind, heat) from Open-Meteo, calendar, last week's scores.
+- **Models:** gradient-boosted trees (scikit-learn): two for the score, one "alarm" classifier for stressed hours.
+- **Honest test:** trained on Jan 2024 – Oct 2025, tested on Nov 2025 – Nov 2026.
+  Weather inputs are the forecasts Open-Meteo really issued k days before (no peeking at real weather).
+
+| Days ahead | Error: model | Error: best simple guess | Within-day ranking* model / simple | Stressed hours caught: model / simple |
+|---|---|---|---|---|
+| 1 | 10.6 | 11.4 | 0.65 / 0.49 | 52% / 55% |
+| 3 | 11.3 | 13.4 | 0.63 / 0.42 | 51% / 44% |
+| 5 | 12.2 | 14.0 | 0.57 / 0.39 | 49% / 35% |
+| 7 | 13.1 | 14.2 | 0.48 / 0.38 | 45% / 38% |
+
+Error = mean absolute error in score points. Simple guesses = "same as today" or "average of last 7 days, same hour".
+\*Ranking = how well it orders the hours of a day (Spearman), which is what a scheduler needs.
+Day 1 alarms are no better than "same as today"; the gain is on days 2–7.
+
+Retrain by hand (about 15 min the first time, data is cached in `.cache/`):
+
+```bash
+python scripts/train_forecast.py   # writes models/forecast.joblib + public/data/forecast_eval.json
+```
+
 ## Data center scheduler (last 12 months)
 
 Made-up 500 MW AI data center: 250 MW always on + up to 250 MW of AI training that can move within each day.

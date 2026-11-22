@@ -52,6 +52,12 @@
     <div class="note">Spinning plants (nuclear, gas, hydro) keep voltage and frequency steady. Few of them + lots of solar = the 28 April 2025 pattern.</div>
   </section>
   <section class="card wide">
+    <h2>Next 7 days: forecast (AI model + weather forecasts)</h2>
+    <div class="grid" id="fcdays" style="grid-template-columns:repeat(7,1fr)"></div>
+    <canvas id="fcchart" style="margin-top:16px"></canvas>
+    <div class="note" id="fcnote"></div>
+  </section>
+  <section class="card wide">
     <h2>Last 7 days</h2>
     <canvas id="week"></canvas>
   </section>
@@ -102,6 +108,35 @@ async function load(){
 
   const week = await (await fetch('data/last7d.json',{cache:'no-store'})).json();
   lineChart('week', week);
+
+  try {
+    const fc = await (await fetch('data/forecast.json',{cache:'no-store'})).json();
+    const ev = await (await fetch('data/forecast_eval.json',{cache:'no-store'})).json();
+    const dayName = d => new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
+    document.getElementById('fcdays').innerHTML = fc.daily.map(d => {
+      const lv = d.max_score>=70 ? 'stressed' : d.max_score>=40 ? 'busy' : 'calm';
+      return `<div class="kpi" style="border-top:4px solid ${COLORS[lv]}"><span>${dayName(d.date)}</span>` +
+        `<b style="color:${COLORS[lv]}">${fmt(d.max_score,0)}</b><span>peak score</span><br>` +
+        `<span>⚠ ${d.alarm_hours} h risk of stress</span><br><span>Run jobs: ${d.best_hours_to_run[0]}–${d.best_hours_to_run[d.best_hours_to_run.length-1]+1}h</span>` +
+        (d.hours_to_avoid.length ? `<br><span>Avoid: ${d.hours_to_avoid.join(', ')}h</span>` : '') + `</div>`;
+    }).join('');
+    const h = fc.hourly;
+    new Chart(document.getElementById('fcchart'), { type:'bar',
+      data:{ datasets:[
+        { label:'Forecast score', data:h.map(r=>({x:r.t,y:r.score})), backgroundColor:h.map(r=>COLORS[r.score>=70?'stressed':r.score>=40?'busy':'calm']), yAxisID:'y' },
+        { label:'Chance of stress', type:'line', data:h.map(r=>({x:r.t,y:r.p_stressed*100})), borderColor:'#e2e8f0', pointRadius:0, borderWidth:1.5, borderDash:[4,3], yAxisID:'y' } ]},
+      options:{ responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{color:'#e2e8f0'}}},
+        scales:{ x:{type:'time',time:{tooltipFormat:'EEE dd MMM HH:mm'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+          y:{min:0,max:100,title:{display:true,text:'Score / chance %',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}} } }
+    });
+    const l1 = ev.by_lead[0], l5 = ev.by_lead[4];
+    const gain = r => Math.round((1 - r.model.mae / Math.min(r.same_as_today.mae, r.last_7_days.mae)) * 100);
+    document.getElementById('fcnote').textContent =
+      `Tested on ${ev.test.start} to ${ev.test.end} (hours the model never saw). Error vs. best simple guess: ` +
+      `${gain(l1)}% lower 1 day ahead, ${gain(l5)}% lower 5 days ahead. ` +
+      `It catches about ${Math.round(l5.alarm.recall*100)}% of stressed hours 5 days ahead (simple guesses: ${Math.round(Math.max(l5.last_7_days.stressed.recall, l5.same_as_today.stressed.recall)*100)}%). ` +
+      `Issued ${new Date(fc.issued_at).toLocaleString('en-GB',{timeZone:'Europe/Madrid'})}.`;
+  } catch (e) { document.getElementById('fcnote').textContent = 'Forecast not available yet.'; }
 
   const bt = await (await fetch('data/backtest_2025-04.json')).json();
   lineChart('backtest', bt.series, true);
