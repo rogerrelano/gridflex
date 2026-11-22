@@ -47,7 +47,7 @@ the days with voltage swings named in later reports. The score flags risky condi
 ## Project structure
 
 ```
-grid-stress-score/
+spanish-electricity-grid-stress/
 ├── src/gridstress/
 │   ├── sources/energy_charts.py   # data download (no key needed)
 │   ├── features.py                # raw MW -> score signals
