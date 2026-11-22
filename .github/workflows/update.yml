@@ -55,5 +55,9 @@ jobs:
             echo "No changes"
           else
             git commit -m "data: update score $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push origin HEAD:main
+            # another run may have pushed meanwhile: rebase, keep this run's (newer) data, retry
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push origin HEAD:main && break
+              sleep 5
+            done
           fi
