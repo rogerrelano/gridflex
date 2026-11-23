@@ -82,6 +82,21 @@ Portugal leans on Spain (it went dark with it). Net flows understate Germany's g
 Limit: some rooftop solar is missing in the Netherlands data. Source: Energy-Charts (based on ENTSO-E);
 switches to the ENTSO-E API when `ENTSOE_TOKEN` is set.
 
+## Planning a week ahead with the forecast (`scripts/simulate_week.py`)
+
+Same data center, test period Nov 2025 – Nov 2026 (forecast never trained on it). Forecast plans see only
+forecast scores, not prices; costs use real prices.
+
+| Plan | Cost saving vs flat | CO₂ saving | Use in grid-short hours |
+|---|---|---|---|
+| Plan tomorrow with the 1-day forecast | 11.3% | 8.0% | −34% |
+| **Plan Mon–Sun with the 7-day forecast** | **12.0% (≈ €38M/yr)** | **9.2%** | **−36%** |
+| Plan each day knowing the future (upper bound) | 11.4% | 8.3% | −36% |
+| Plan each week knowing the future (upper bound) | 12.9% | 10.1% | −38% |
+
+Reading: the 1-day forecast gets almost all of the value a perfect forecast would. Planning a whole week adds
+about €2M/yr more, a small gain: most of the value is moving jobs into the sunny midday hours, which repeats every day.
+
 ## Data center scheduler (last 12 months)
 
 Made-up 500 MW AI data center: 250 MW always on + up to 250 MW of AI training that can move within each day.

@@ -140,6 +140,10 @@ def main():
         print(f"  fold {fs}: tested {int(te.sum())} rows", flush=True)
     pred = pd.concat(parts).sort_values("_pos")
     Xt, yt = X.iloc[pred["_pos"].values], y.iloc[pred["_pos"].values]
+    # keep the out-of-sample predictions for the data center simulation
+    pd.DataFrame({"lead": Xt["lead"].values, "surplus_pred": pred["surplus_score"].values,
+                  "shortage_pred": pred["shortage_score"].values, "score_pred": pred["score"].values},
+                 index=Xt.index).to_pickle(os.path.join(CACHE, "rolling_preds.pkl"))
     results = evaluate(Xt, yt, pred)
     for r in results:
         print(r["lead_days"], "MAE model", r["model"]["mae"], "| today", r["same_as_today"]["mae"],

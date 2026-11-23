@@ -1,0 +1,81 @@
+{
+ "period": {
+  "start": "2025-11-03T00:00:00+01:00",
+  "end": "2026-11-22T23:00:00+01:00",
+  "hours": 9240
+ },
+ "data_center": {
+  "connection_mw": 500.0,
+  "firm_mw": 250.0,
+  "flex_max_mw": 250.0,
+  "flex_utilisation": 0.6,
+  "shortage_block": 70.0
+ },
+ "plans": {
+  "flat": {
+   "energy_gwh": 3696.0,
+   "cost_eur_m": 316.21,
+   "avg_price_eur_mwh": 85.6,
+   "co2_kt": 258.7,
+   "renewable_share": 0.56,
+   "gwh_in_shortage_stress": 266.0,
+   "gwh_soaking_surplus": 330.0,
+   "saving_vs_flat_eur_m": 0.0,
+   "saving_vs_flat_pct": 0.0,
+   "co2_saving_pct": 0.0,
+   "shortage_use_cut_pct": 0.0
+  },
+  "day_forecast": {
+   "energy_gwh": 3696.0,
+   "cost_eur_m": 280.62,
+   "avg_price_eur_mwh": 75.9,
+   "co2_kt": 238.1,
+   "renewable_share": 0.583,
+   "gwh_in_shortage_stress": 175.9,
+   "gwh_soaking_surplus": 412.4,
+   "saving_vs_flat_eur_m": 35.59,
+   "saving_vs_flat_pct": 0.113,
+   "co2_saving_pct": 0.08,
+   "shortage_use_cut_pct": 0.339
+  },
+  "week_forecast": {
+   "energy_gwh": 3696.0,
+   "cost_eur_m": 278.3,
+   "avg_price_eur_mwh": 75.3,
+   "co2_kt": 234.8,
+   "renewable_share": 0.586,
+   "gwh_in_shortage_stress": 170.75,
+   "gwh_soaking_surplus": 412.4,
+   "saving_vs_flat_eur_m": 37.91,
+   "saving_vs_flat_pct": 0.12,
+   "co2_saving_pct": 0.092,
+   "shortage_use_cut_pct": 0.358
+  },
+  "day_perfect": {
+   "energy_gwh": 3696.0,
+   "cost_eur_m": 280.16,
+   "avg_price_eur_mwh": 75.8,
+   "co2_kt": 237.2,
+   "renewable_share": 0.584,
+   "gwh_in_shortage_stress": 170.9,
+   "gwh_soaking_surplus": 412.5,
+   "saving_vs_flat_eur_m": 36.05,
+   "saving_vs_flat_pct": 0.114,
+   "co2_saving_pct": 0.083,
+   "shortage_use_cut_pct": 0.358
+  },
+  "week_perfect": {
+   "energy_gwh": 3696.0,
+   "cost_eur_m": 275.48,
+   "avg_price_eur_mwh": 74.5,
+   "co2_kt": 232.6,
+   "renewable_share": 0.588,
+   "gwh_in_shortage_stress": 166.25,
+   "gwh_soaking_surplus": 412.5,
+   "saving_vs_flat_eur_m": 40.73,
+   "saving_vs_flat_pct": 0.129,
+   "co2_saving_pct": 0.101,
+   "shortage_use_cut_pct": 0.375
+  }
+ }
+}
