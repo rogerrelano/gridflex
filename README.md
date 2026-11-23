@@ -79,8 +79,10 @@ import/export as a share of demand.
 Reading: Spain is not the most extreme on solar/wind alone (Germany and Portugal have more such hours),
 but its blackout-like hours grew 12× in one year and it has the **weakest help from neighbours**.
 Portugal leans on Spain (it went dark with it). Net flows understate Germany's gross border capacity.
-Limit: some rooftop solar is missing in the Netherlands data. Source: Energy-Charts (based on ENTSO-E);
-switches to the ENTSO-E API when `ENTSOE_TOKEN` is set.
+Limit: some rooftop solar is missing in the Netherlands data. Source: Energy-Charts (based on ENTSO-E).
+**Cross-checked** for Spain 2024–2026 against the official ENTSO-E API (`--source entsoe`): same values
+(e.g. 2025 blackout-like hours 31 vs 32, negative-price hours 783 vs 783). ENTSO-E is much slower
+(~7 min per country-year), so Energy-Charts stays the default.
 
 ## Planning a week ahead with the forecast (`scripts/simulate_week.py`)
 

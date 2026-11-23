@@ -1,7 +1,7 @@
 """Peer benchmark: does Spain face the 28-April grid pattern more than its neighbours?
 
-    python scripts/peer_benchmark.py                 # ENTSO-E if ENTSOE_TOKEN is set, else Energy-Charts
-    python scripts/peer_benchmark.py --source ec     # force Energy-Charts
+    python scripts/peer_benchmark.py                          # Energy-Charts (fast, based on ENTSO-E)
+    python scripts/peer_benchmark.py --source entsoe --countries es   # official ENTSO-E API (slow)
 
 The stress score is calibrated on Spain in GW, so it is not fair across countries of different size.
 Here we use size-free measures, the same for every country (hourly):
@@ -93,13 +93,18 @@ def measures(df):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--source", choices=["auto", "entsoe", "ec"], default="auto")
+    a.add_argument("--source", choices=["entsoe", "ec"], default="ec")
     a.add_argument("--start", type=int, default=2023)
+    a.add_argument("--countries", default=",".join(COUNTRIES))
     args = a.parse_args()
-    source = "entsoe" if (args.source == "entsoe" or (args.source == "auto" and entsoe_src.available())) else "ec"
+    source = args.source
+    if source == "entsoe" and not entsoe_src.available():
+        sys.exit("Set ENTSOE_TOKEN in .env first")
     end = (pd.Timestamp.now(tz="Europe/Madrid") - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     rows = []
     for c, name in COUNTRIES.items():
+        if c not in args.countries.split(","):
+            continue
         for y in range(args.start, int(end[:4]) + 1):
             try:
                 m = measures(fetch(c, y, end, source))
