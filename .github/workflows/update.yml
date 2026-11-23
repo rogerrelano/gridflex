@@ -37,12 +37,12 @@ jobs:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: python scripts/update_live.py
       - name: Data center simulation and trend (daily)
-        if: github.event.schedule == '47 3 * * *' || inputs.task == 'daily' || inputs.task == 'all'
+        if: github.event.schedule == '47 3 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.task == 'daily' || inputs.task == 'all'))
         run: |
           python scripts/simulate_datacenter.py
           python scripts/stress_trend.py
       - name: 7-day forecast (evening)
-        if: github.event.schedule == '41 20 * * *' || inputs.task == 'forecast' || inputs.task == 'all'
+        if: github.event.schedule == '41 20 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.task == 'forecast' || inputs.task == 'all'))
         env:
           ESIOS_TOKEN: ${{ secrets.ESIOS_TOKEN }}
         run: python scripts/forecast_live.py

@@ -12,10 +12,15 @@ BASE = "https://api.energy-charts.info"
 TZ = "Europe/Madrid"
 
 
-def _get(path, params, retries=3):
+def _get(path, params, retries=5):
     for attempt in range(retries):
         try:
             r = requests.get(f"{BASE}/{path}", params=params, timeout=180)
+            if r.status_code == 429:
+                retry_after = r.headers.get("Retry-After")
+                wait = int(retry_after) if retry_after and retry_after.isdigit() else 10 * (attempt + 1)
+                time.sleep(wait)
+                continue
             r.raise_for_status()
             return r.json()
         except requests.RequestException:
