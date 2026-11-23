@@ -848,4 +848,8 @@
 2026-11-23 19:30:00+01:00,91.2,0.3,91.2,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.183,3.319,34.21,6.097,11.761,29.504,0.106,0.0,1.053,295.34
 2026-11-23 19:45:00+01:00,93.6,0.3,93.6,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.184,3.312,34.457,6.098,11.89,29.507,0.106,0.0,1.278,292.31
 2026-11-23 20:00:00+01:00,93.2,0.3,93.2,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.183,3.49,34.524,6.099,11.762,29.47,0.111,0.0,1.233,295.32
-2026-11-23 20:15:00+01:00,94.6,0.3,94.6,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.182,3.592,34.689,6.1,11.664,29.355,0.114,0.0,1.411,286.39
+2026-11-23 20:15:00+01:00,93.7,0.3,93.7,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.182,3.602,34.678,6.097,11.746,29.454,0.114,0.0,1.293,286.39
+2026-11-23 20:30:00+01:00,95.2,0.4,95.2,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.173,3.679,34.957,6.098,11.967,29.51,0.115,0.0,1.501,277.9
+2026-11-23 20:45:00+01:00,95.3,0.4,95.3,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.167,3.864,34.898,6.096,11.574,29.246,0.121,0.0,1.521,263.7
+2026-11-23 21:00:00+01:00,96.1,0.5,96.1,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.154,4.052,34.758,6.099,11.248,28.858,0.127,0.0,1.635,273.01
+2026-11-23 21:15:00+01:00,91.9,0.5,91.9,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.141,4.179,34.537,6.087,11.325,29.02,0.13,0.0,1.131,263.43
