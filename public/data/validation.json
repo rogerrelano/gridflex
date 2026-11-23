@@ -1,0 +1,140 @@
+{
+ "period": {
+  "start": "2024-01-01T00:00:00+01:00",
+  "end": "2026-11-22T23:00:00+01:00"
+ },
+ "all": {
+  "hours": 24799,
+  "voltage_fix_mw": {
+   "spearman_vs_surplus": 0.192,
+   "within_hour_spearman": 0.265,
+   "mean_by_level": {
+    "calm": 358.0,
+    "busy": 341.6,
+    "stressed": 276.9
+   }
+  },
+  "all_fixes_mw": {
+   "spearman_vs_surplus": 0.144,
+   "within_hour_spearman": 0.153,
+   "mean_by_level": {
+    "calm": 643.9,
+    "busy": 685.0,
+    "stressed": 680.6
+   }
+  },
+  "daily_spearman_max_surplus_vs_voltage_fix": 0.002
+ },
+ "before_blackout": {
+  "hours": 11214,
+  "voltage_fix_mw": {
+   "spearman_vs_surplus": 0.089,
+   "within_hour_spearman": 0.209,
+   "mean_by_level": {
+    "calm": 302.0,
+    "busy": 246.0,
+    "stressed": 207.9
+   }
+  },
+  "all_fixes_mw": {
+   "spearman_vs_surplus": 0.325,
+   "within_hour_spearman": 0.371,
+   "mean_by_level": {
+    "calm": 471.7,
+    "busy": 582.3,
+    "stressed": 615.4
+   }
+  },
+  "daily_spearman_max_surplus_vs_voltage_fix": 0.12
+ },
+ "after_blackout": {
+  "hours": 13585,
+  "voltage_fix_mw": {
+   "spearman_vs_surplus": 0.274,
+   "within_hour_spearman": 0.243,
+   "mean_by_level": {
+    "calm": 405.6,
+    "busy": 421.2,
+    "stressed": 315.5
+   }
+  },
+  "all_fixes_mw": {
+   "spearman_vs_surplus": 0.009,
+   "within_hour_spearman": -0.052,
+   "mean_by_level": {
+    "calm": 790.1,
+    "busy": 770.4,
+    "stressed": 717.0
+   }
+  },
+  "daily_spearman_max_surplus_vs_voltage_fix": -0.139
+ },
+ "on_market_schedule": {
+  "all": {
+   "hours": 24799,
+   "voltage_fix_mw": {
+    "spearman_vs_surplus": 0.192,
+    "within_hour_spearman": 0.313,
+    "mean_by_level": {
+     "calm": 341.5,
+     "busy": 379.8,
+     "stressed": 327.3
+    }
+   },
+   "all_fixes_mw": {
+    "spearman_vs_surplus": 0.329,
+    "within_hour_spearman": 0.405,
+    "mean_by_level": {
+     "calm": 608.3,
+     "busy": 740.4,
+     "stressed": 763.5
+    }
+   },
+   "daily_spearman_max_surplus_vs_voltage_fix": 0.213
+  },
+  "before_blackout": {
+   "hours": 11214,
+   "voltage_fix_mw": {
+    "spearman_vs_surplus": 0.081,
+    "within_hour_spearman": 0.203,
+    "mean_by_level": {
+     "calm": 295.5,
+     "busy": 291.8,
+     "stressed": 226.5
+    }
+   },
+   "all_fixes_mw": {
+    "spearman_vs_surplus": 0.369,
+    "within_hour_spearman": 0.44,
+    "mean_by_level": {
+     "calm": 453.8,
+     "busy": 551.6,
+     "stressed": 746.7
+    }
+   },
+   "daily_spearman_max_surplus_vs_voltage_fix": 0.201
+  },
+  "after_blackout": {
+   "hours": 13585,
+   "voltage_fix_mw": {
+    "spearman_vs_surplus": 0.196,
+    "within_hour_spearman": 0.24,
+    "mean_by_level": {
+     "calm": 386.4,
+     "busy": 418.9,
+     "stressed": 488.0
+    }
+   },
+   "all_fixes_mw": {
+    "spearman_vs_surplus": 0.168,
+    "within_hour_spearman": 0.165,
+    "mean_by_level": {
+     "calm": 759.2,
+     "busy": 824.3,
+     "stressed": 790.1
+    }
+   },
+   "daily_spearman_max_surplus_vs_voltage_fix": 0.168
+  }
+ }
+}

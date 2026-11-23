@@ -60,6 +60,28 @@ Retrain by hand (about 15 min the first time, data is cached in `.cache/`):
 python scripts/train_forecast.py   # writes models/forecast.joblib + public/data/forecast_eval.json
 ```
 
+## Does the score match real grid trouble? (`scripts/validate_voltage.py`)
+
+Outside check against Red Eléctrica's own actions: the energy it orders up day-ahead to fix
+grid-security problems ("technical constraints, phase I", ESIOS 701), and the part for
+**voltage control** (ESIOS 1794). The score is computed on the **market schedule (PBF)**, the mix *before*
+those fixes. (On the real mix the test is circular: when Red Eléctrica adds many plants, the hour no
+longer looks stressed. That version is in the JSON too and shows exactly this effect.)
+
+| Period | Fixes ordered, calm hours | Fixes ordered, stressed hours | Rank correlation |
+|---|---|---|---|
+| All fixes, before blackout | 454 MW | **747 MW (+65%)** | 0.37 |
+| All fixes, after blackout | 759 MW | 790 MW (+4%) | 0.17 |
+| Voltage-control fixes, before blackout | 296 MW | 227 MW (−23%) | 0.08 |
+| Voltage-control fixes, after blackout | 386 MW | **488 MW (+26%)** | 0.20 |
+
+Reading:
+1. When our score says "surplus stress", Red Eléctrica does order more fixes: the score points at real trouble.
+2. Before the blackout, voltage-control orders did **not** rise in those hours. After it, they do (+26%).
+   This matches the official finding that voltage control was the weak point.
+3. After the blackout Red Eléctrica runs a reinforced mode with many fixes in all hours, so the gap shrinks.
+4. Correlations are moderate (0.2–0.4): the score is a stand-in for voltage risk, not a measurement of it.
+
 ## Peer benchmark (`scripts/peer_benchmark.py`)
 
 The stress score is in GW and calibrated on Spain, so other countries get size-free measures (hourly):
