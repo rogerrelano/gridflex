@@ -60,6 +60,28 @@ Retrain by hand (about 15 min the first time, data is cached in `.cache/`):
 python scripts/train_forecast.py   # writes models/forecast.joblib + public/data/forecast_eval.json
 ```
 
+## Peer benchmark (`scripts/peer_benchmark.py`)
+
+The stress score is in GW and calibrated on Spain, so other countries get size-free measures (hourly):
+"blackout-like hours" = solar+wind ≥ 70% of generation **and** spinning plants < 40% of demand
+(Spain at 12:30 on 28 April 2025: 70% and ~38%). Border support = 95th percentile of net
+import/export as a share of demand.
+
+| 2026 (to 21 Nov) | Solar+wind share | Blackout-like hours | Negative-price hours | Border support |
+|---|---|---|---|---|
+| **Spain** | 42% | **380** (2025: 32) | 955 | **0.20 (lowest)** |
+| Portugal | 43% | 1,320 | 923 | 0.71 |
+| Germany | 47% | 1,524 | 497 | 0.25 |
+| Italy | 26% | 207 | 14 | 0.32 |
+| France | 16% | 0 | 677 | 0.43 |
+| Netherlands | 19% | 0 | 415 | 0.43 |
+
+Reading: Spain is not the most extreme on solar/wind alone (Germany and Portugal have more such hours),
+but its blackout-like hours grew 12× in one year and it has the **weakest help from neighbours**.
+Portugal leans on Spain (it went dark with it). Net flows understate Germany's gross border capacity.
+Limit: some rooftop solar is missing in the Netherlands data. Source: Energy-Charts (based on ENTSO-E);
+switches to the ENTSO-E API when `ENTSOE_TOKEN` is set.
+
 ## Data center scheduler (last 12 months)
 
 Made-up 500 MW AI data center: 250 MW always on + up to 250 MW of AI training that can move within each day.
