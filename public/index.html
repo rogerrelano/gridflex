@@ -3,211 +3,325 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grid Stress Score – Spain</title>
+<title>GridFlex · AI workload planner for the Spanish grid</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <style>
-  :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8;
-          --calm:#22c55e; --busy:#f59e0b; --stressed:#ef4444; --accent:#38bdf8; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Arial,sans-serif; background:var(--bg); color:var(--text); }
-  header { padding:24px 32px 8px; }
-  h1 { margin:0; font-size:24px; } h2 { font-size:16px; margin:0 0 12px; color:var(--muted); font-weight:600; }
-  .sub { color:var(--muted); font-size:14px; margin-top:4px; }
-  main { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; padding:16px 32px 32px; }
-  .card { background:var(--card); border-radius:12px; padding:20px; }
-  .now { grid-column:span 4; text-align:center; }
-  .facts { grid-column:span 8; }
-  .wide { grid-column:span 12; }
-  .score { font-size:72px; font-weight:800; line-height:1; margin:8px 0; }
-  .pill { display:inline-block; padding:4px 12px; border-radius:999px; font-weight:700; text-transform:uppercase; font-size:13px; }
-  .advice { margin-top:14px; font-size:15px; }
-  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
-  .kpi { background:#0b1222; border-radius:8px; padding:12px; }
-  .kpi b { display:block; font-size:22px; } .kpi span { color:var(--muted); font-size:12px; }
-  .note { color:var(--muted); font-size:12px; margin-top:10px; }
-  canvas { max-height:320px; }
-  footer { color:var(--muted); font-size:12px; padding:0 32px 32px; }
-  a { color:var(--accent); }
-  @media (max-width:900px){ .now,.facts{grid-column:span 12;} .grid{grid-template-columns:repeat(2,1fr);} }
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#1d2a36; --muted:#6b7a89; --line:#e3e8ee; --brand:#00796b;
+    --run:#1e9e6a; --normal:#cfd8dc; --limit:#f2a33a; --pause:#d64545;
+    --solar:#f5b800; --wind:#6cc3e6; --nuclear:#8e5ea2; --gas:#e07b39; --hydro:#2f6fb5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Inter",system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+  .logo{font-weight:800;font-size:18px;color:var(--brand);letter-spacing:-.3px}
+  .logo span{color:var(--ink);font-weight:500}
+  nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:600}
+  nav a.on{color:var(--brand);border-bottom:2px solid var(--brand);padding-bottom:4px}
+  .upd{margin-left:auto;color:var(--muted);font-size:12px}
+  main{max-width:1280px;margin:0 auto;padding:20px 28px 40px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:span 12}.c6{grid-column:span 6}
+  h2{margin:0 0 4px;font-size:15px}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  /* now panel */
+  .now{display:flex;flex-direction:column;gap:10px}
+  .action{border-radius:10px;padding:16px;color:#fff}
+  .action .big{font-size:26px;font-weight:800;letter-spacing:-.4px}
+  .action .why{opacity:.92;margin-top:4px}
+  .gauge{display:flex;align-items:center;gap:12px}
+  .gauge b{font-size:34px}
+  .bar{flex:1;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--run) 0 40%,var(--limit) 40% 70%,var(--pause) 70% 100%);position:relative}
+  .bar i{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px}
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kv div{background:var(--bg);border-radius:8px;padding:8px 10px}
+  .kv b{display:block;font-size:16px}.kv span{color:var(--muted);font-size:11px}
+  .next{font-size:13px;background:#eef6f5;border-radius:8px;padding:10px 12px}
+  /* heatmap */
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  .hm{display:grid;grid-template-columns:84px repeat(24,1fr);gap:2px;font-size:11px}
+  .hm .h{color:var(--muted);text-align:center}
+  .hm .d{color:var(--ink);font-weight:600;display:flex;align-items:center}
+  .hm .cell{height:26px;border-radius:3px;position:relative;cursor:default}
+  .hm .cell.sel::after{content:"";position:absolute;inset:3px;border:2px solid #0b3d36;border-radius:2px}
+  .hm .cell.alarm::before{content:"!";position:absolute;right:3px;top:2px;color:#fff;font-weight:800;font-size:10px}
+  .tip{position:fixed;pointer-events:none;background:#1d2a36;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;display:none;z-index:9}
+  /* planner */
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+  button{font:inherit;font-weight:700;border:0;border-radius:7px;padding:9px 14px;cursor:pointer}
+  .primary{background:var(--brand);color:#fff}.ghost{background:var(--bg);color:var(--ink)}
+  .res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .res div{border:1px solid var(--line);border-radius:8px;padding:10px}
+  .res b{display:block;font-size:20px}.res span{color:var(--muted);font-size:11px}
+  .blocks{margin-top:12px;max-height:380px;overflow:auto;font-size:13px}
+  .blocks div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+  .tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff}
+  /* alerts */
+  .alerts div{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+  .alerts .dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none}
+  .alerts small{color:var(--muted)}
+  canvas{max-height:300px}
+  code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  pre{background:#0f1b26;color:#d7e3ee;border-radius:8px;padding:12px;overflow:auto;margin:8px 0 0}
+  .muted{color:var(--muted)}
+  footer{max-width:1280px;margin:0 auto;padding:0 28px 30px;color:var(--muted);font-size:12px}
+  @media(max-width:980px){.c4,.c8,.c6{grid-column:span 12}.hm{grid-template-columns:60px repeat(24,1fr)}}
 </style>
 </head>
 <body>
 <header>
-  <h1>⚡ Grid Stress Score – Spain</h1>
-  <div class="sub">How stressed is Spain's power grid right now, and what should an AI data center do?</div>
+  <div class="logo">GridFlex <span>· AI workload planner</span></div>
+  <nav><a class="on" href="index.html">Planner</a><a href="evidence.html">Evidence</a><a href="#api">API</a></nav>
+  <div class="upd" id="upd">Loading…</div>
 </header>
+
 <main>
-  <section class="card now">
-    <h2>Right now</h2>
-    <div class="score" id="score">–</div>
-    <span class="pill" id="level">–</span>
-    <div class="sub" id="kind"></div>
-    <div class="advice" id="advice"></div>
-    <div class="note" id="time"></div>
+  <!-- NOW -->
+  <section class="card c4 now">
+    <div><h2>Right now · Spanish peninsular grid</h2><div class="sub" id="nowtime"></div></div>
+    <div class="action" id="action"><div class="big" id="actbig">–</div><div class="why" id="actwhy"></div></div>
+    <div class="gauge"><b id="score">–</b><div class="bar"><i id="needle" style="left:0"></i></div></div>
+    <div class="kv" id="kv"></div>
+    <div class="next" id="next"></div>
   </section>
-  <section class="card facts">
-    <h2>What drives the score</h2>
-    <div class="grid" id="kpis"></div>
-    <div class="note">Spinning plants (nuclear, gas, hydro) keep voltage and frequency steady. Few of them + lots of solar = the 28 April 2025 pattern.</div>
+
+  <!-- MIX (ESIOS-style) -->
+  <section class="card c8">
+    <h2>Generation mix and grid stress · last 48 h</h2>
+    <div class="sub">Like ESIOS: what is producing power, and how stressed the grid is. Source: Red Eléctrica (ESIOS), 15 min.</div>
+    <canvas id="mix"></canvas>
   </section>
-  <section class="card wide">
-    <h2>Next 7 days: forecast (AI model + weather forecasts)</h2>
-    <div class="grid" id="fcdays" style="grid-template-columns:repeat(7,1fr)"></div>
-    <canvas id="fcchart" style="margin-top:16px"></canvas>
-    <div class="note" id="fcnote"></div>
+
+  <!-- WEEK PLAN HEATMAP -->
+  <section class="card c12">
+    <h2>When to run AI workloads · next 7 days</h2>
+    <div class="sub">Hourly advice from the forecast (AI model + weather forecasts). Outlined hours = your plan from the planner below.</div>
+    <div class="legend">
+      <span><i style="background:var(--run)"></i>Run heavy jobs (spare power)</span>
+      <span><i style="background:var(--normal)"></i>Normal</span>
+      <span><i style="background:var(--limit)"></i>Limit flexible load</span>
+      <span><i style="background:var(--pause)"></i>Pause flexible load</span>
+      <span>! = high chance of grid stress</span>
+    </div>
+    <div class="hm" id="hm"></div>
   </section>
-  <section class="card wide">
-    <h2>Last 7 days</h2>
-    <canvas id="week"></canvas>
+
+  <!-- PLANNER -->
+  <section class="card c6">
+    <h2>Plan a training run</h2>
+    <div class="sub">Tell the tool what your data center must run. It picks the best hours in the next 7 days.</div>
+    <form id="plan" onsubmit="return false">
+      <label>Flexible load you can move (MW)<input id="p_mw" type="number" value="250" min="1"></label>
+      <label>Energy the job needs (MWh)<input id="p_mwh" type="number" value="10000" min="1"></label>
+      <label>Earliest start<select id="p_from"></select></label>
+      <label>Must finish by<select id="p_to"></select></label>
+      <label>Avoid stressed-shortage hours<select id="p_avoid"><option value="1">Yes (grid-friendly)</option><option value="0">No</option></select></label>
+      <label>&nbsp;<span style="display:flex;gap:8px"><button class="primary" id="go">Make plan</button><button class="ghost" id="csv">Download CSV</button></span></label>
+    </form>
+    <div class="res" id="res"></div>
+    <div class="blocks" id="blocks"></div>
   </section>
-  <section class="card wide">
-    <h2>Blackout test: week before 28 April 2025, 12:33</h2>
-    <canvas id="backtest"></canvas>
-    <div class="note" id="btnote"></div>
+
+  <!-- ALERTS -->
+  <section class="card c6">
+    <h2>Grid alerts · next 7 days</h2>
+    <div class="sub">Windows to act on. Shortage = pause. Surplus = absorb spare power (helps the grid and the 80% renewable rule).</div>
+    <div class="alerts" id="alerts"></div>
   </section>
-  <section class="card wide">
-    <h2>Is it getting worse? Share of time the grid hits "stressed" (surplus side)</h2>
-    <canvas id="trend"></canvas>
-    <div class="note" id="trendnote"></div>
-  </section>
-  <section class="card wide">
-    <h2>500 MW AI data center: flat plan vs. smart plan (last 12 months)</h2>
-    <div class="grid" id="dckpis"></div>
-    <canvas id="dcweek" style="margin-top:16px"></canvas>
-    <div class="note" id="dcnote"></div>
+
+  <!-- API -->
+  <section class="card c12" id="api">
+    <h2>Connect your scheduler (API)</h2>
+    <div class="sub">Free JSON files, updated every hour (now) and every evening (forecast). Use them from Kubernetes, Slurm or any job queue.</div>
+    <div class="kv" style="grid-template-columns:1fr 1fr 1fr">
+      <div><b><code>/data/latest.json</code></b><span>score, advice and mix right now</span></div>
+      <div><b><code>/data/forecast.json</code></b><span>hourly score + chance of stress, next 7 days</span></div>
+      <div><b><code>/data/forecast_eval.json</code></b><span>how accurate the forecast has been</span></div>
+    </div>
+<pre>import requests
+f = requests.get("https://spanish-electricity-grid-stress.vercel.app/data/forecast.json").json()
+# hours where the grid has spare power and no shortage risk: good for training
+good = [h["t"] for h in f["hourly"] if h["surplus"] - h["shortage"] &gt; 20 and h["shortage"] &lt; 40]</pre>
   </section>
 </main>
 <footer>
-  Side project, not an official source. Data: <a href="https://energy-charts.info">Energy-Charts.info, Fraunhofer ISE</a> (CC BY 4.0).
-  Score = percentile of each signal vs. 2024. Voltage data is not public, so the score uses stand-ins.
+  Side project · Data: Red Eléctrica (ESIOS), Energy-Charts / ENTSO-E, Open-Meteo.
+  Voltage data is not public, so the score uses stand-ins. Advice is support for a decision, not an order from the grid operator.
 </footer>
+<div class="tip" id="tip"></div>
+
 <script>
-const COLORS = { calm:'#22c55e', busy:'#f59e0b', stressed:'#ef4444' };
-const fmt = (v,d=1) => v==null ? '–' : Number(v).toFixed(d);
-const DRIVER = { sync_gw:'few spinning plants', inverter_share:'high solar/wind share', export_gw:'big exports',
-  price:'price', pumping_gw:'pumping spare power', residual_load_gw:'demand not covered by solar/wind', import_gw:'imports' };
+const C = {run:'#1e9e6a', normal:'#cfd8dc', limit:'#f2a33a', pause:'#d64545'};
+const LABEL = {run:'Run heavy jobs', normal:'Normal operation', limit:'Limit flexible load', pause:'Pause flexible load'};
+const fmt = (v,d=1)=> v==null||isNaN(v) ? '–' : Number(v).toFixed(d);
+const tz = {timeZone:'Europe/Madrid'};
+const hh = t => new Date(t).toLocaleTimeString('en-GB',{...tz,hour:'2-digit',minute:'2-digit'});
+const dd = t => new Date(t).toLocaleDateString('en-GB',{...tz,weekday:'short',day:'numeric',month:'short'});
 
-function kpi(label, value){ return `<div class="kpi"><b>${value}</b><span>${label}</span></div>`; }
-
-async function load(){
-  const latest = await (await fetch('data/latest.json',{cache:'no-store'})).json();
-  document.getElementById('score').textContent = fmt(latest.score,0);
-  document.getElementById('score').style.color = COLORS[latest.level];
-  const lv = document.getElementById('level'); lv.textContent = latest.level;
-  lv.style.background = COLORS[latest.level]; lv.style.color = '#0f172a';
-  document.getElementById('kind').textContent = `${latest.kind} stress · main driver: ${DRIVER[latest.top_driver]||latest.top_driver}`;
-  document.getElementById('advice').textContent = latest.advice;
-  document.getElementById('time').textContent = 'Data for ' + new Date(latest.time).toLocaleString('en-GB',{timeZone:'Europe/Madrid'}) + ' (Madrid time)';
-  document.getElementById('kpis').innerHTML = [
-    kpi('Solar (GW)', fmt(latest.solar_gw)), kpi('Wind (GW)', fmt(latest.wind_gw)),
-    kpi('Spinning plants (GW)', fmt(latest.sync_gw)), kpi('Solar + wind share', fmt(latest.inverter_share*100,0)+'%'),
-    kpi('Demand (GW)', fmt(latest.load_gw)), kpi('Exports (GW)', fmt(latest.export_gw)),
-    kpi('Price (€/MWh)', fmt(latest.price)), kpi('Nuclear (GW)', fmt(latest.nuclear_gw)),
-  ].join('');
-
-  const week = await (await fetch('data/last7d.json',{cache:'no-store'})).json();
-  lineChart('week', week);
-
-  try {
-    const fc = await (await fetch('data/forecast.json',{cache:'no-store'})).json();
-    const ev = await (await fetch('data/forecast_eval.json',{cache:'no-store'})).json();
-    const dayName = d => new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
-    document.getElementById('fcdays').innerHTML = fc.daily.map(d => {
-      const lv = d.max_score>=70 ? 'stressed' : d.max_score>=40 ? 'busy' : 'calm';
-      return `<div class="kpi" style="border-top:4px solid ${COLORS[lv]}"><span>${dayName(d.date)}</span>` +
-        `<b style="color:${COLORS[lv]}">${fmt(d.max_score,0)}</b><span>peak score</span><br>` +
-        `<span>⚠ ${d.alarm_hours} h risk of stress</span><br><span>Run jobs: ${d.best_hours_to_run[0]}–${d.best_hours_to_run[d.best_hours_to_run.length-1]+1}h</span>` +
-        (d.hours_to_avoid.length ? `<br><span>Avoid: ${d.hours_to_avoid.join(', ')}h</span>` : '') + `</div>`;
-    }).join('');
-    const h = fc.hourly;
-    new Chart(document.getElementById('fcchart'), { type:'bar',
-      data:{ datasets:[
-        { label:'Forecast score', data:h.map(r=>({x:r.t,y:r.score})), backgroundColor:h.map(r=>COLORS[r.score>=70?'stressed':r.score>=40?'busy':'calm']), yAxisID:'y' },
-        { label:'Chance of stress', type:'line', data:h.map(r=>({x:r.t,y:r.p_stressed*100})), borderColor:'#e2e8f0', pointRadius:0, borderWidth:1.5, borderDash:[4,3], yAxisID:'y' } ]},
-      options:{ responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{color:'#e2e8f0'}}},
-        scales:{ x:{type:'time',time:{tooltipFormat:'EEE dd MMM HH:mm'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
-          y:{min:0,max:100,title:{display:true,text:'Score / chance %',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}} } }
-    });
-    const l1 = ev.by_lead[0], l5 = ev.by_lead[4];
-    const gain = r => Math.round((1 - r.model.mae / Math.min(r.same_as_today.mae, r.last_7_days.mae)) * 100);
-    document.getElementById('fcnote').textContent =
-      `Tested on ${ev.test.start} to ${ev.test.end} (hours the model never saw). Error vs. best simple guess: ` +
-      `${gain(l1)}% lower 1 day ahead, ${gain(l5)}% lower 5 days ahead. ` +
-      `It catches about ${Math.round(l5.alarm.recall*100)}% of stressed hours 5 days ahead (simple guesses: ${Math.round(Math.max(l5.last_7_days.stressed.recall, l5.same_as_today.stressed.recall)*100)}%). ` +
-      `Issued ${new Date(fc.issued_at).toLocaleString('en-GB',{timeZone:'Europe/Madrid'})}.`;
-  } catch (e) { document.getElementById('fcnote').textContent = 'Forecast not available yet.'; }
-
-  const bt = await (await fetch('data/backtest_2025-04.json')).json();
-  lineChart('backtest', bt.series, true);
-  const s = bt.summary;
-  document.getElementById('btnote').textContent =
-    `At 12:30 on 28 April 2025 the surplus score was ${fmt(s.surplus_score,0)} (${s.level}). ` +
-    `From ${s.stressed_streak_start.slice(5)} the grid hit "stressed" every day (${s.stressed_streak_days} days in a row) — a two-week warning. ` +
-    `But the score cannot say which day: 28 April ranked ${s.rank_of_28_april_daily_max_in_april} of ${s.days_in_april} April days.`;
-
-  const tr = await (await fetch('data/trend.json',{cache:'no-store'})).json();
-  const ys = tr.years;
-  new Chart(document.getElementById('trend'), { type:'bar',
-    data:{ labels: ys.map(y => y.year + (y.partial ? '*' : '')), datasets:[
-      { label:'Surplus-stressed time (%)', data: ys.map(y=>y.surplus_stressed_pct), backgroundColor:'#ef4444', yAxisID:'y' },
-      { label:'Negative-price hours', data: ys.map(y=>y.negative_price_hours), type:'line', borderColor:'#f59e0b',
-        backgroundColor:'#f59e0b', yAxisID:'y2', tension:.2 } ]},
-    options:{ responsive:true, plugins:{legend:{labels:{color:'#e2e8f0'}}},
-      scales:{ x:{ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
-        y:{beginAtZero:true,title:{display:true,text:'% of time',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
-        y2:{position:'right',beginAtZero:true,title:{display:true,text:'hours',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{display:false}} } }
-  });
-  document.getElementById('trendnote').textContent =
-    'Levels are fixed on 2024, so 2024 = 5% by design. * = year to date. ' +
-    'The 2025 dip matches the months after the blackout, when Red Eléctrica kept more gas plants running.';
-
-  const dc = await (await fetch('data/scheduler.json',{cache:'no-store'})).json();  const sv = dc.savings, b = dc.baseline, sm = dc.smart;
-  document.getElementById('dckpis').innerHTML = [
-    kpi('Power cost saved / year', '€' + fmt(sv.cost_eur_m,1) + 'M (' + fmt(sv.cost_pct*100,0) + '%)'),
-    kpi('CO₂ avoided / year', fmt(sv.co2_kt,1) + ' kt (' + fmt(sv.co2_pct*100,0) + '%)'),
-    kpi('Renewable share', fmt(b.renewable_share*100,1) + '% → ' + fmt(sm.renewable_share*100,1) + '%'),
-    kpi('Use in grid-short hours', fmt(b.gwh_in_shortage_stress,0) + ' → ' + fmt(sm.gwh_in_shortage_stress,0) + ' GWh'),
-    kpi('Spare solar soaked up', fmt(b.gwh_soaking_surplus,0) + ' → ' + fmt(sm.gwh_soaking_surplus,0) + ' GWh'),
-    kpi('Average price paid', '€' + fmt(b.avg_price_eur_mwh,0) + ' → €' + fmt(sm.avg_price_eur_mwh,0) + '/MWh'),
-    kpi('Energy used / year', fmt(sm.energy_gwh,0) + ' GWh (same)'),
-    kpi('Flexible load', fmt(dc.data_center.flex_max_mw,0) + ' of ' + fmt(dc.data_center.connection_mw,0) + ' MW'),
-  ].join('');
-  const w = dc.sample_week, d = (label,key,color,axis,dash=[]) => ({label, data:w.map(r=>({x:r.t,y:r[key]})),
-    borderColor:color, backgroundColor:color, yAxisID:axis, pointRadius:0, borderWidth:2, borderDash:dash, stepped:true});
-  new Chart(document.getElementById('dcweek'), { type:'line',
-    data:{ datasets:[ d('Flat plan (MW)','base_mw','#94a3b8','y'), d('Smart plan (MW)','smart_mw','#22c55e','y'),
-                      d('Price (€/MWh)','price','#f59e0b','y2',[4,3]) ]},
-    options:{ responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{color:'#e2e8f0'}}},
-      scales:{ x:{type:'time',time:{tooltipFormat:'dd MMM HH:mm'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
-        y:{min:0,max:550,title:{display:true,text:'Data center load (MW)',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
-        y2:{position:'right',title:{display:true,text:'€/MWh',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{display:false}} } }
-  });
-  document.getElementById('dcnote').textContent =
-    `Made-up data center: ${dc.data_center.firm_mw} MW always on + up to ${dc.data_center.flex_max_mw} MW of AI training that can move within each day. ` +
-    `Same energy in both plans. Real Spanish grid prices and mix, ${dc.period.start.slice(0,10)} to ${dc.period.end.slice(0,10)}. CO₂ uses direct combustion factors.`;
+// one rule for "now" and the forecast
+function action(sur, sho, pStress){
+  if (sho >= 70) return 'pause';
+  if (sho >= 40 || (pStress >= 0.5 && sho > sur)) return 'limit';
+  if (sur >= 40 && sho < 40) return 'run';
+  return 'normal';
 }
+const WHY = {
+  run:'Spare solar/wind and few spinning plants. Soaking up this power helps the grid and is cheap.',
+  normal:'Grid in normal shape. Run as planned.',
+  limit:'Demand is high versus solar/wind. Shift what you can.',
+  pause:'Grid short of power. Pause flexible jobs; keep only critical load.'
+};
 
-function lineChart(id, rows){
-  const ds = (label, key, color, axis='y', dash=[]) => ({ label, data: rows.map(r=>({x:r.t, y:r[key]})),
-    borderColor:color, backgroundColor:color, yAxisID:axis, pointRadius:0, borderWidth:2, borderDash:dash, tension:.2 });
-  new Chart(document.getElementById(id), {
-    type:'line',
-    data:{ datasets:[
-      ds('Stress score','score','#ef4444'),
-      ds('Solar (GW)','solar_gw','#facc15','y2',[4,3]),
-      ds('Spinning plants (GW)','sync_gw','#38bdf8','y2',[4,3]),
+let FC = null, PLAN = new Set(), PLANROWS = [];
+
+async function j(u){ const r = await fetch(u,{cache:'no-store'}); if(!r.ok) throw new Error(u); return r.json(); }
+
+async function main(){
+  const [now, week, fc] = await Promise.all([j('data/latest.json'), j('data/last7d.json'), j('data/forecast.json').catch(()=>null)]);
+  FC = fc;
+  // --- now
+  const a = action(now.surplus_score, now.shortage_score, 0);
+  document.getElementById('upd').textContent = 'Live data ' + hh(now.time) + ' · forecast ' + (fc ? dd(fc.issued_at)+' '+hh(fc.issued_at) : 'n/a');
+  document.getElementById('nowtime').textContent = dd(now.time) + ', ' + hh(now.time) + ' (Madrid)';
+  const box = document.getElementById('action'); box.style.background = C[a];
+  if (a === 'normal') box.style.color = '#1d2a36';
+  document.getElementById('actbig').textContent = LABEL[a];
+  document.getElementById('actwhy').textContent = WHY[a];
+  document.getElementById('score').textContent = fmt(now.score,0);
+  document.getElementById('needle').style.left = Math.min(98, now.score) + '%';
+  document.getElementById('kv').innerHTML = [
+    ['Solar + wind', fmt(now.inverter_share*100,0)+'%'], ['Spinning plants', fmt(now.sync_gw)+' GW'],
+    ['Demand', fmt(now.load_gw)+' GW'], ['Exports', fmt(now.export_gw)+' GW'],
+    ['Price', fmt(now.price,0)+' €/MWh'], ['Stress type', now.kind]
+  ].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+
+  // --- mix chart (last 48 h)
+  const last = week.filter(r => new Date(r.t) >= new Date(new Date(week[week.length-1].t) - 48*3600e3));
+  const S = (key,f=(r)=>r[key]) => last.map(r=>({x:r.t, y: f(r)}));
+  const area = (label,data,color)=>({label,data,backgroundColor:color,borderColor:color,fill:true,pointRadius:0,borderWidth:0,stack:'g',yAxisID:'y',tension:.25});
+  new Chart(document.getElementById('mix'),{type:'line',
+    data:{datasets:[
+      area('Nuclear', S('nuclear_gw'), '#8e5ea2'),
+      area('Hydro & other spinning', S('x', r=>Math.max(0,r.sync_gw-r.nuclear_gw-r.gas_gw)), '#2f6fb5'),
+      area('Gas', S('gas_gw'), '#e07b39'),
+      area('Wind', S('wind_gw'), '#6cc3e6'),
+      area('Solar', S('solar_gw'), '#f5b800'),
+      {label:'Demand', data:S('load_gw'), borderColor:'#1d2a36', borderWidth:2, pointRadius:0, fill:false, yAxisID:'y', tension:.25, order:-2},
+      {label:'Stress score', data:S('score'), borderColor:'#d64545', borderDash:[5,3], borderWidth:2.5, pointRadius:0, fill:false, yAxisID:'y2', tension:.25, order:-3},
     ]},
-    options:{ responsive:true, interaction:{mode:'index',intersect:false},
-      plugins:{ legend:{labels:{color:'#e2e8f0'}} },
-      scales:{
-        x:{ type:'time', time:{tooltipFormat:'dd MMM HH:mm'}, ticks:{color:'#94a3b8'}, grid:{color:'#334155'} },
-        y:{ min:0, max:100, title:{display:true,text:'Score',color:'#94a3b8'}, ticks:{color:'#94a3b8'}, grid:{color:'#334155'} },
-        y2:{ position:'right', title:{display:true,text:'GW',color:'#94a3b8'}, ticks:{color:'#94a3b8'}, grid:{display:false} },
-      } }
+    options:{responsive:true,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,color:'#1d2a36'}},
+        tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y, c.dataset.yAxisID==='y2'?0:1)}${c.dataset.yAxisID==='y2'?'':' GW'}`}}},
+      scales:{x:{type:'time',time:{tooltipFormat:'EEE dd MMM HH:mm',displayFormats:{hour:'HH:mm',day:'EEE dd'}},grid:{color:'#eef1f4'}},
+        y:{stacked:true,title:{display:true,text:'GW'},grid:{color:'#eef1f4'}},
+        y2:{position:'right',min:0,max:100,title:{display:true,text:'Score'},grid:{display:false}}}}
   });
+
+  if (!fc) { document.getElementById('hm').textContent = 'Forecast not available yet.'; return; }
+  fc.hourly.forEach(h => h.act = action(h.surplus, h.shortage, h.p_stressed));
+
+  // --- next change
+  const up = fc.hourly.filter(h => new Date(h.t) > new Date());
+  const nextRun = up.find(h=>h.act==='run'), nextPause = up.find(h=>h.act==='pause'||h.act==='limit');
+  document.getElementById('next').innerHTML =
+    (nextRun ? `▶ Next good window for training: <b>${dd(nextRun.t)} ${hh(nextRun.t)}</b><br>` : '') +
+    (nextPause ? `⏸ Next time to cut flexible load: <b>${dd(nextPause.t)} ${hh(nextPause.t)}</b>` : 'No shortage risk forecast this week.');
+
+  // --- planner selects
+  const opts = fc.hourly.map(h=>`<option value="${h.t}">${dd(h.t)} ${hh(h.t)}</option>`).join('');
+  const from = document.getElementById('p_from'), to = document.getElementById('p_to');
+  from.innerHTML = opts; to.innerHTML = opts; to.selectedIndex = fc.hourly.length-1;
+  document.getElementById('go').onclick = plan;
+  document.getElementById('csv').onclick = csv;
+  plan();
+  alerts();
 }
-load();
+
+function heatmap(){
+  const el = document.getElementById('hm'); const tip = document.getElementById('tip');
+  let html = '<div></div>' + Array.from({length:24},(_,i)=>`<div class="h">${i}</div>`).join('');
+  const days = {};
+  FC.hourly.forEach(h => { const k = dd(h.t); (days[k] = days[k] || []).push(h); });
+  for (const [day, hrs] of Object.entries(days)) {
+    html += `<div class="d">${day}</div>`;
+    const byHour = {}; hrs.forEach(h => byHour[+new Date(h.t).toLocaleString('en-GB',{...tz,hour:'2-digit',hourCycle:'h23'})] = h);
+    for (let i=0;i<24;i++){
+      const h = byHour[i];
+      if (!h) { html += '<div></div>'; continue; }
+      const cls = 'cell' + (PLAN.has(h.t)?' sel':'') + (h.p_stressed>=0.5?' alarm':'');
+      html += `<div class="${cls}" style="background:${C[h.act]}" data-t="${h.t}"></div>`;
+    }
+  }
+  el.innerHTML = html;
+  const idx = Object.fromEntries(FC.hourly.map(h=>[h.t,h]));
+  el.onmousemove = e => {
+    const t = e.target.dataset && e.target.dataset.t; if (!t) { tip.style.display='none'; return; }
+    const h = idx[t];
+    tip.innerHTML = `<b>${dd(t)} ${hh(t)}</b><br>${LABEL[h.act]}<br>Score ${fmt(h.score,0)} · spare ${fmt(h.surplus,0)} · short ${fmt(h.shortage,0)}<br>Chance of stress ${fmt(h.p_stressed*100,0)}%`;
+    tip.style.display='block'; tip.style.left = (e.clientX+12)+'px'; tip.style.top = (e.clientY+12)+'px';
+  };
+  el.onmouseleave = () => tip.style.display='none';
+}
+
+function plan(){
+  const mw = +document.getElementById('p_mw').value, need0 = +document.getElementById('p_mwh').value;
+  const t0 = new Date(document.getElementById('p_from').value), t1 = new Date(document.getElementById('p_to').value);
+  const avoid = document.getElementById('p_avoid').value === '1';
+  const win = FC.hourly.filter(h => new Date(h.t) >= t0 && new Date(h.t) <= t1);
+  const want = h => (h.surplus - h.shortage) - (avoid && h.shortage >= 70 ? 1000 : 0) - (avoid && h.act==='limit' ? 30 : 0);
+  const sorted = [...win].sort((a,b)=>want(b)-want(a));
+  let need = need0; PLAN = new Set(); PLANROWS = [];
+  for (const h of sorted){ if (need <= 0) break; const m = Math.min(mw, need); PLAN.add(h.t); PLANROWS.push({...h, mw:m}); need -= m; }
+  PLANROWS.sort((a,b)=> new Date(a.t)-new Date(b.t));
+  const flatShare = act => win.filter(h=>h.act===act).length / Math.max(win.length,1);
+  const share = act => PLANROWS.filter(h=>h.act===act).reduce((s,h)=>s+h.mw,0) / Math.max(need0-Math.max(need,0),1);
+  const avgScore = PLANROWS.reduce((s,h)=>s+h.surplus-h.shortage,0)/Math.max(PLANROWS.length,1);
+  document.getElementById('res').innerHTML = need > 0
+    ? `<div style="grid-column:span 3;color:#d64545"><b>Not enough hours</b><span>${fmt(need,0)} MWh do not fit. Widen the window or raise the MW.</span></div>`
+    : [[fmt(share('run')*100,0)+'%', `of energy in spare-power hours (flat: ${fmt(flatShare('run')*100,0)}%)`],
+       [fmt((share('pause')+share('limit'))*100,0)+'%', `in hours to cut (flat: ${fmt((flatShare('pause')+flatShare('limit'))*100,0)}%)`],
+       [PLANROWS.length+' h', `of ${win.length} h in the window`]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  // merge consecutive hours into blocks
+  const blocks = [];
+  PLANROWS.forEach(h => { const b = blocks[blocks.length-1];
+    if (b && new Date(h.t) - new Date(b.end) === 3600e3 && b.mw === h.mw) { b.end = h.t; b.acts.add(h.act); }
+    else blocks.push({start:h.t, end:h.t, mw:h.mw, acts:new Set([h.act])}); });
+  document.getElementById('blocks').innerHTML = blocks.map(b => {
+    const best = [...b.acts].includes('run') ? 'run' : [...b.acts][0];
+    return `<div><span>${dd(b.start)} ${hh(b.start)}–${hh(new Date(new Date(b.end).getTime()+3600e3))}</span>` +
+      `<span>${fmt(b.mw,0)} MW <span class="tag" style="background:${C[best]};${best==='normal'?'color:#1d2a36':''}">${LABEL[best]}</span></span></div>`;
+  }).join('');
+  heatmap();
+}
+
+function csv(){
+  const rows = [['start_madrid','mw','advice','forecast_score','chance_of_stress']]
+    .concat(PLANROWS.map(h=>[new Date(h.t).toLocaleString('sv-SE',tz), h.mw, h.act, h.score, h.p_stressed]));
+  const blob = new Blob([rows.map(r=>r.join(',')).join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gridflex_plan.csv'; a.click();
+}
+
+function alerts(){
+  const out = []; let cur = null;
+  FC.hourly.forEach(h => {
+    const type = (h.act==='pause'||h.act==='limit') && h.score>=50 ? 'cut' : h.act==='run' && h.surplus>=70 ? 'absorb' : null;
+    if (cur && cur.type===type && new Date(h.t)-new Date(cur.end)===3600e3) { cur.end=h.t; cur.max=Math.max(cur.max,h.score); cur.p=Math.max(cur.p,h.p_stressed); }
+    else { if (cur && cur.type) out.push(cur); cur = {type, start:h.t, end:h.t, max:h.score, p:h.p_stressed}; }
+  });
+  if (cur && cur.type) out.push(cur);
+  const el = document.getElementById('alerts');
+  el.innerHTML = out.length ? out.slice(0,10).map(a => {
+    const cut = a.type==='cut';
+    return `<div><span class="dot" style="background:${cut?C.pause:C.run}"></span><span><b>${cut?'Cut flexible load':'Absorb spare power'}</b> · ${dd(a.start)} ${hh(a.start)}–${hh(new Date(new Date(a.end).getTime()+3600e3))}<br>` +
+      `<small>Peak score ${fmt(a.max,0)} · chance of stress up to ${fmt(a.p*100,0)}%</small></span></div>`;
+  }).join('') : '<div class="muted">No alerts this week.</div>';
+}
+
+main().catch(e => { document.getElementById('upd').textContent = 'Data error: ' + e.message; });
 </script>
 </body>
 </html>

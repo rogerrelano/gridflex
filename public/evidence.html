@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Stress Score – Spain</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8;
+          --calm:#22c55e; --busy:#f59e0b; --stressed:#ef4444; --accent:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:24px 32px 8px; }
+  h1 { margin:0; font-size:24px; } h2 { font-size:16px; margin:0 0 12px; color:var(--muted); font-weight:600; }
+  .sub { color:var(--muted); font-size:14px; margin-top:4px; }
+  main { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; padding:16px 32px 32px; }
+  .card { background:var(--card); border-radius:12px; padding:20px; }
+  .now { grid-column:span 4; text-align:center; }
+  .facts { grid-column:span 8; }
+  .wide { grid-column:span 12; }
+  .score { font-size:72px; font-weight:800; line-height:1; margin:8px 0; }
+  .pill { display:inline-block; padding:4px 12px; border-radius:999px; font-weight:700; text-transform:uppercase; font-size:13px; }
+  .advice { margin-top:14px; font-size:15px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .kpi { background:#0b1222; border-radius:8px; padding:12px; }
+  .kpi b { display:block; font-size:22px; } .kpi span { color:var(--muted); font-size:12px; }
+  .note { color:var(--muted); font-size:12px; margin-top:10px; }
+  canvas { max-height:320px; }
+  footer { color:var(--muted); font-size:12px; padding:0 32px 32px; }
+  a { color:var(--accent); }
+  @media (max-width:900px){ .now,.facts{grid-column:span 12;} .grid{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ Grid Stress Score – Spain · Evidence</h1>
+  <div class="sub">How the score was built and tested. <a href="index.html">← Back to the planner</a></div>
+</header>
+<main>
+  <section class="card now">
+    <h2>Right now</h2>
+    <div class="score" id="score">–</div>
+    <span class="pill" id="level">–</span>
+    <div class="sub" id="kind"></div>
+    <div class="advice" id="advice"></div>
+    <div class="note" id="time"></div>
+  </section>
+  <section class="card facts">
+    <h2>What drives the score</h2>
+    <div class="grid" id="kpis"></div>
+    <div class="note">Spinning plants (nuclear, gas, hydro) keep voltage and frequency steady. Few of them + lots of solar = the 28 April 2025 pattern.</div>
+  </section>
+  <section class="card wide">
+    <h2>Next 7 days: forecast (AI model + weather forecasts)</h2>
+    <div class="grid" id="fcdays" style="grid-template-columns:repeat(7,1fr)"></div>
+    <canvas id="fcchart" style="margin-top:16px"></canvas>
+    <div class="note" id="fcnote"></div>
+  </section>
+  <section class="card wide">
+    <h2>Last 7 days</h2>
+    <canvas id="week"></canvas>
+  </section>
+  <section class="card wide">
+    <h2>Blackout test: week before 28 April 2025, 12:33</h2>
+    <canvas id="backtest"></canvas>
+    <div class="note" id="btnote"></div>
+  </section>
+  <section class="card wide">
+    <h2>Is it getting worse? Share of time the grid hits "stressed" (surplus side)</h2>
+    <canvas id="trend"></canvas>
+    <div class="note" id="trendnote"></div>
+  </section>
+  <section class="card wide">
+    <h2>500 MW AI data center: flat plan vs. smart plan (last 12 months)</h2>
+    <div class="grid" id="dckpis"></div>
+    <canvas id="dcweek" style="margin-top:16px"></canvas>
+    <div class="note" id="dcnote"></div>
+  </section>
+</main>
+<footer>
+  Side project, not an official source. Data: <a href="https://energy-charts.info">Energy-Charts.info, Fraunhofer ISE</a> (CC BY 4.0).
+  Score = percentile of each signal vs. 2024. Voltage data is not public, so the score uses stand-ins.
+</footer>
+<script>
+const COLORS = { calm:'#22c55e', busy:'#f59e0b', stressed:'#ef4444' };
+const fmt = (v,d=1) => v==null ? '–' : Number(v).toFixed(d);
+const DRIVER = { sync_gw:'few spinning plants', inverter_share:'high solar/wind share', export_gw:'big exports',
+  price:'price', pumping_gw:'pumping spare power', residual_load_gw:'demand not covered by solar/wind', import_gw:'imports' };
+
+function kpi(label, value){ return `<div class="kpi"><b>${value}</b><span>${label}</span></div>`; }
+
+async function load(){
+  const latest = await (await fetch('data/latest.json',{cache:'no-store'})).json();
+  document.getElementById('score').textContent = fmt(latest.score,0);
+  document.getElementById('score').style.color = COLORS[latest.level];
+  const lv = document.getElementById('level'); lv.textContent = latest.level;
+  lv.style.background = COLORS[latest.level]; lv.style.color = '#0f172a';
+  document.getElementById('kind').textContent = `${latest.kind} stress · main driver: ${DRIVER[latest.top_driver]||latest.top_driver}`;
+  document.getElementById('advice').textContent = latest.advice;
+  document.getElementById('time').textContent = 'Data for ' + new Date(latest.time).toLocaleString('en-GB',{timeZone:'Europe/Madrid'}) + ' (Madrid time)';
+  document.getElementById('kpis').innerHTML = [
+    kpi('Solar (GW)', fmt(latest.solar_gw)), kpi('Wind (GW)', fmt(latest.wind_gw)),
+    kpi('Spinning plants (GW)', fmt(latest.sync_gw)), kpi('Solar + wind share', fmt(latest.inverter_share*100,0)+'%'),
+    kpi('Demand (GW)', fmt(latest.load_gw)), kpi('Exports (GW)', fmt(latest.export_gw)),
+    kpi('Price (€/MWh)', fmt(latest.price)), kpi('Nuclear (GW)', fmt(latest.nuclear_gw)),
+  ].join('');
+
+  const week = await (await fetch('data/last7d.json',{cache:'no-store'})).json();
+  lineChart('week', week);
+
+  try {
+    const fc = await (await fetch('data/forecast.json',{cache:'no-store'})).json();
+    const ev = await (await fetch('data/forecast_eval.json',{cache:'no-store'})).json();
+    const dayName = d => new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
+    document.getElementById('fcdays').innerHTML = fc.daily.map(d => {
+      const lv = d.max_score>=70 ? 'stressed' : d.max_score>=40 ? 'busy' : 'calm';
+      return `<div class="kpi" style="border-top:4px solid ${COLORS[lv]}"><span>${dayName(d.date)}</span>` +
+        `<b style="color:${COLORS[lv]}">${fmt(d.max_score,0)}</b><span>peak score</span><br>` +
+        `<span>⚠ ${d.alarm_hours} h risk of stress</span><br><span>Run jobs: ${d.best_hours_to_run[0]}–${d.best_hours_to_run[d.best_hours_to_run.length-1]+1}h</span>` +
+        (d.hours_to_avoid.length ? `<br><span>Avoid: ${d.hours_to_avoid.join(', ')}h</span>` : '') + `</div>`;
+    }).join('');
+    const h = fc.hourly;
+    new Chart(document.getElementById('fcchart'), { type:'bar',
+      data:{ datasets:[
+        { label:'Forecast score', data:h.map(r=>({x:r.t,y:r.score})), backgroundColor:h.map(r=>COLORS[r.score>=70?'stressed':r.score>=40?'busy':'calm']), yAxisID:'y' },
+        { label:'Chance of stress', type:'line', data:h.map(r=>({x:r.t,y:r.p_stressed*100})), borderColor:'#e2e8f0', pointRadius:0, borderWidth:1.5, borderDash:[4,3], yAxisID:'y' } ]},
+      options:{ responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{color:'#e2e8f0'}}},
+        scales:{ x:{type:'time',time:{tooltipFormat:'EEE dd MMM HH:mm'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+          y:{min:0,max:100,title:{display:true,text:'Score / chance %',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}} } }
+    });
+    const l1 = ev.by_lead[0], l5 = ev.by_lead[4];
+    const gain = r => Math.round((1 - r.model.mae / Math.min(r.same_as_today.mae, r.last_7_days.mae)) * 100);
+    document.getElementById('fcnote').textContent =
+      `Tested on ${ev.test.start} to ${ev.test.end} (hours the model never saw). Error vs. best simple guess: ` +
+      `${gain(l1)}% lower 1 day ahead, ${gain(l5)}% lower 5 days ahead. ` +
+      `It catches about ${Math.round(l5.alarm.recall*100)}% of stressed hours 5 days ahead (simple guesses: ${Math.round(Math.max(l5.last_7_days.stressed.recall, l5.same_as_today.stressed.recall)*100)}%). ` +
+      `Issued ${new Date(fc.issued_at).toLocaleString('en-GB',{timeZone:'Europe/Madrid'})}.`;
+  } catch (e) { document.getElementById('fcnote').textContent = 'Forecast not available yet.'; }
+
+  const bt = await (await fetch('data/backtest_2025-04.json')).json();
+  lineChart('backtest', bt.series, true);
+  const s = bt.summary;
+  document.getElementById('btnote').textContent =
+    `At 12:30 on 28 April 2025 the surplus score was ${fmt(s.surplus_score,0)} (${s.level}). ` +
+    `From ${s.stressed_streak_start.slice(5)} the grid hit "stressed" every day (${s.stressed_streak_days} days in a row) — a two-week warning. ` +
+    `But the score cannot say which day: 28 April ranked ${s.rank_of_28_april_daily_max_in_april} of ${s.days_in_april} April days.`;
+
+  const tr = await (await fetch('data/trend.json',{cache:'no-store'})).json();
+  const ys = tr.years;
+  new Chart(document.getElementById('trend'), { type:'bar',
+    data:{ labels: ys.map(y => y.year + (y.partial ? '*' : '')), datasets:[
+      { label:'Surplus-stressed time (%)', data: ys.map(y=>y.surplus_stressed_pct), backgroundColor:'#ef4444', yAxisID:'y' },
+      { label:'Negative-price hours', data: ys.map(y=>y.negative_price_hours), type:'line', borderColor:'#f59e0b',
+        backgroundColor:'#f59e0b', yAxisID:'y2', tension:.2 } ]},
+    options:{ responsive:true, plugins:{legend:{labels:{color:'#e2e8f0'}}},
+      scales:{ x:{ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y:{beginAtZero:true,title:{display:true,text:'% of time',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y2:{position:'right',beginAtZero:true,title:{display:true,text:'hours',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{display:false}} } }
+  });
+  document.getElementById('trendnote').textContent =
+    'Levels are fixed on 2024, so 2024 = 5% by design. * = year to date. ' +
+    'The 2025 dip matches the months after the blackout, when Red Eléctrica kept more gas plants running.';
+
+  const dc = await (await fetch('data/scheduler.json',{cache:'no-store'})).json();  const sv = dc.savings, b = dc.baseline, sm = dc.smart;
+  document.getElementById('dckpis').innerHTML = [
+    kpi('Power cost saved / year', '€' + fmt(sv.cost_eur_m,1) + 'M (' + fmt(sv.cost_pct*100,0) + '%)'),
+    kpi('CO₂ avoided / year', fmt(sv.co2_kt,1) + ' kt (' + fmt(sv.co2_pct*100,0) + '%)'),
+    kpi('Renewable share', fmt(b.renewable_share*100,1) + '% → ' + fmt(sm.renewable_share*100,1) + '%'),
+    kpi('Use in grid-short hours', fmt(b.gwh_in_shortage_stress,0) + ' → ' + fmt(sm.gwh_in_shortage_stress,0) + ' GWh'),
+    kpi('Spare solar soaked up', fmt(b.gwh_soaking_surplus,0) + ' → ' + fmt(sm.gwh_soaking_surplus,0) + ' GWh'),
+    kpi('Average price paid', '€' + fmt(b.avg_price_eur_mwh,0) + ' → €' + fmt(sm.avg_price_eur_mwh,0) + '/MWh'),
+    kpi('Energy used / year', fmt(sm.energy_gwh,0) + ' GWh (same)'),
+    kpi('Flexible load', fmt(dc.data_center.flex_max_mw,0) + ' of ' + fmt(dc.data_center.connection_mw,0) + ' MW'),
+  ].join('');
+  const w = dc.sample_week, d = (label,key,color,axis,dash=[]) => ({label, data:w.map(r=>({x:r.t,y:r[key]})),
+    borderColor:color, backgroundColor:color, yAxisID:axis, pointRadius:0, borderWidth:2, borderDash:dash, stepped:true});
+  new Chart(document.getElementById('dcweek'), { type:'line',
+    data:{ datasets:[ d('Flat plan (MW)','base_mw','#94a3b8','y'), d('Smart plan (MW)','smart_mw','#22c55e','y'),
+                      d('Price (€/MWh)','price','#f59e0b','y2',[4,3]) ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{color:'#e2e8f0'}}},
+      scales:{ x:{type:'time',time:{tooltipFormat:'dd MMM HH:mm'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y:{min:0,max:550,title:{display:true,text:'Data center load (MW)',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},
+        y2:{position:'right',title:{display:true,text:'€/MWh',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{display:false}} } }
+  });
+  document.getElementById('dcnote').textContent =
+    `Made-up data center: ${dc.data_center.firm_mw} MW always on + up to ${dc.data_center.flex_max_mw} MW of AI training that can move within each day. ` +
+    `Same energy in both plans. Real Spanish grid prices and mix, ${dc.period.start.slice(0,10)} to ${dc.period.end.slice(0,10)}. CO₂ uses direct combustion factors.`;
+}
+
+function lineChart(id, rows){
+  const ds = (label, key, color, axis='y', dash=[]) => ({ label, data: rows.map(r=>({x:r.t, y:r[key]})),
+    borderColor:color, backgroundColor:color, yAxisID:axis, pointRadius:0, borderWidth:2, borderDash:dash, tension:.2 });
+  new Chart(document.getElementById(id), {
+    type:'line',
+    data:{ datasets:[
+      ds('Stress score','score','#ef4444'),
+      ds('Solar (GW)','solar_gw','#facc15','y2',[4,3]),
+      ds('Spinning plants (GW)','sync_gw','#38bdf8','y2',[4,3]),
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{ legend:{labels:{color:'#e2e8f0'}} },
+      scales:{
+        x:{ type:'time', time:{tooltipFormat:'dd MMM HH:mm'}, ticks:{color:'#94a3b8'}, grid:{color:'#334155'} },
+        y:{ min:0, max:100, title:{display:true,text:'Score',color:'#94a3b8'}, ticks:{color:'#94a3b8'}, grid:{color:'#334155'} },
+        y2:{ position:'right', title:{display:true,text:'GW',color:'#94a3b8'}, ticks:{color:'#94a3b8'}, grid:{display:false} },
+      } }
+  });
+}
+load();
+</script>
+</body>
+</html>
