@@ -1,0 +1,79 @@
+scripts/build_nomination.py
+  s_f9eeef42a59011::t_9be64f8a0546c0 1-72
+api/_core.js
+  s_f9eeef42a59011::t_70ddbd4a4d460e 1-125
+src/gridstress/signing.py
+  s_f9eeef42a59011::t_d2515219d915d4 8-9
+  s_f9eeef42a59011::t_49155aa5bb620d 1-7,10-35
+data/history/2026-11.csv
+  s_f9eeef42a59011::t_2e807588e31179 963-964
+  s_f9eeef42a59011::t_45c64c1fc611ac 908-962
+README.md
+  s_f9eeef42a59011::t_a2c76a5edcee8e 134,136-154,159-164,193-220
+scripts/gridflex_agent.py
+  s_f9eeef42a59011::t_5b87873afd9777 196-207,252-255
+  s_f9eeef42a59011::t_45c64c1fc611ac 49-50,62-63,71-94,102-103,278-279,288
+scripts/export_profile.py
+  s_f9eeef42a59011::t_c73f6482bf2f62 1-38
+src/gridstress/scheduler.py
+  s_f9eeef42a59011::t_3674d4024bffd0 144-158
+  s_f9eeef42a59011::t_7c154692a66b21 33-35,162-202,238-240,256-261
+scripts/update_live.py
+  s_f9eeef42a59011::t_49155aa5bb620d 19,157
+public/data/latest.json
+  s_f9eeef42a59011::t_45c64c1fc611ac 5,7
+  s_f9eeef42a59011::t_2e807588e31179 2-4,9-11,13-16,18-20
+public/data/nomination.json
+  s_f9eeef42a59011::t_9be64f8a0546c0 1,3-14,19-64,67-69,71-74,78-79,81-104,108-109,111-114,117-119,121-164,167-169,171-174,178-179,181-254,258-259,261-264,267-269,271-304,307-309,311-314,318-319,321-354,358-359,361-364,367-369,371-414,417-419,421-424,428-429,431-494,498-499,501-503
+  s_f9eeef42a59011::t_2e807588e31179 2
+  s_f9eeef42a59011::t_3674d4024bffd0 15-18,65-66,70,75-77,80,105-107,110,115-116,120,165-166,170,175-177,180,255-257,260,265-266,270,305-306,310,315-317,320,355-357,360,365-366,370,415-416,420,425-427,430,495-497,500
+public/data/last7d.json
+  s_f9eeef42a59011::t_2e807588e31179 1
+public/index.html
+  s_f9eeef42a59011::t_3b6628fdfad0be 1053-1054,1212,1220-1221,1246,1252,1255,1270-1278,1311-1315,1438
+  s_f9eeef42a59011::t_0d71f5c52437b8 618-621,626-627,630,636-640,655,665-668,684-686,777-778,781-821,824-825,827-829,831-849,851-860,862-865,867-892,895-896,899-901,922,933-950,979-980,1086-1115,1132,1148-1164,1167-1171,1177-1178
+  s_f9eeef42a59011::t_e7dc30a486f2ce 9,1197-1198
+api/v1.js
+  s_f9eeef42a59011::t_70ddbd4a4d460e 1-7,9-40
+  s_f9eeef42a59011::t_899bf07c4d8954 8
+docs/grid_services_regulatory.md
+  s_f9eeef42a59011::t_bbc696f1b0683e 1-59
+public/js/planner2030.js
+  s_f9eeef42a59011::t_7c154692a66b21 40
+  s_f9eeef42a59011::t_3d37c6c7acf1e4 87
+  s_f9eeef42a59011::t_55ef32130b3e10 1-39,41-86,88-93
+docs/ux_audit_prompt.md
+  s_f9eeef42a59011::t_bbc696f1b0683e 1-86
+.github/workflows/update.yml
+  s_f9eeef42a59011::t_2e807588e31179 38-41
+public/js/gridflex-ops.js
+  s_f9eeef42a59011::t_3d37c6c7acf1e4 1-385,387-554
+  s_f9eeef42a59011::t_6ca778c7efdf15 386
+public/data/profile_2024_hourly.json
+  s_f9eeef42a59011::t_c73f6482bf2f62 1
+public/data/dispatch_recommendation.json
+  s_f9eeef42a59011::t_2e807588e31179 4-5,7-9,12,14,34-35,38,41-44
+  s_f9eeef42a59011::t_45c64c1fc611ac 10-11,13,15,36
+public/css/ops.css
+  s_f9eeef42a59011::t_95af0fa54a0e31 1,3-66
+  s_f9eeef42a59011::t_82445f04ec1b83 2
+  s_f9eeef42a59011::t_a36cfdb7c93cfb 76-82
+  s_f9eeef42a59011::t_e7dc30a486f2ce 83-84
+  s_f9eeef42a59011::t_6ca778c7efdf15 67-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "1bea16c86b3687f150a9859df71eade3b93ff4cd",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
