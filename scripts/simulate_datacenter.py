@@ -31,11 +31,20 @@ def main():
     raw = energy_charts.fetch(start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d"))
     raw = raw[raw["Solar"].notna() & raw["Load"].notna()]
     h = scheduler.hourly(score.score(features.build(raw), ref))
-    p = scheduler.plan(h)
-    s = scheduler.summary(p)
+
+    # 1. Spot market model
+    dc_spot = scheduler.DataCenter(use_spanish_tariffs=False, ppa_share=0.0)
+    p_spot = scheduler.plan(h, dc_spot)
+    s = scheduler.summary(p_spot, dc_spot)
+
+    # 2. Enterprise PPA + Spanish Tarifa 6.2TD model (70% PPA @ 38 EUR/MWh + 30% Spot + 6.2TD)
+    dc_enterprise = scheduler.DataCenter(use_spanish_tariffs=True, ppa_share=0.70, ppa_strike_eur_mwh=38.0)
+    p_enterprise = scheduler.plan(h, dc_enterprise)
+    s_enterprise = scheduler.summary(p_enterprise, dc_enterprise)
+    s["enterprise_ppa"] = s_enterprise
 
     # one sample week for the chart: the last full 7 days
-    wk = p.iloc[-24 * 7:][["base_mw", "smart_mw", "score", "surplus_score", "shortage_score", "price", "solar_gw"]]
+    wk = p_spot.iloc[-24 * 7:][["base_mw", "smart_mw", "score", "surplus_score", "shortage_score", "price", "solar_gw"]]
     s["sample_week"] = [{"t": t.isoformat(), **{k: round(float(v), 2) for k, v in r.items()}}
                         for t, r in wk.iterrows()]
     path = os.path.join(ROOT, "public", "data", "scheduler.json")

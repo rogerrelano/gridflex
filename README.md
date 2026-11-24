@@ -121,17 +121,26 @@ forecast scores, not prices; costs use real prices.
 Reading: the 1-day forecast gets almost all of the value a perfect forecast would. Planning a whole week adds
 about €2M/yr more, a small gain: most of the value is moving jobs into the sunny midday hours, which repeats every day.
 
-## Data center scheduler (last 12 months)
+## Data center scheduler & enterprise dispatch (`src/gridstress/scheduler.py`, `scripts/gridflex_agent.py`)
 
-Made-up 500 MW AI data center: 250 MW always on + up to 250 MW of AI training that can move within each day.
-Same energy in both plans. The smart plan fills spare-power, low-price hours first and avoids grid-short hours.
+Modeled 500 MW AI data center campus in Spain (200–250 MW firm inference + 250–300 MW flexible LLM training/fine-tuning).
 
-| | Flat plan | Smart plan | Change |
-|---|---|---|---|
-| Power cost / year | €305M | €270M | **−€35M (−11.5%)** |
-| CO₂ / year | 243 kt | 223 kt | **−20 kt (−8%)** |
-| Renewable share | 55.8% | 58.2% | +2.4 pts |
-| Use in grid-short (stressed) hours | 256 GWh | 165 GWh | −92 GWh (−36%) |
+### Operational & Physical Modeling
+- **Physical Ramp Governor**: Substation transformer OLTC and chiller loop thermal inertia protected with trapezoidal ramp limiting (≤ 20–25 MW/min, max 85 MW/h).
+- **Distributed Checkpoint Resilience**: Models 4% transition overhead (barrier synchronization flush before pre-drain throttle) and enforces ≥ 3-hour contiguous execution windows.
+- **Spanish 6.2TD Access Tariffs & Levies**: Incorporates CNMC transmission access charges (P1 peak hours: ~€41/MWh down to P6 valley hours: ~€6.9/MWh) plus capacity payments and FNSSE levies.
+- **Enterprise Hybrid Supply Structure**: Evaluates both 100% merchant spot exposure and enterprise hybrid contracts (70% long-term solar PPA @ €38/MWh + 30% day-ahead spot + balancing buffer).
+
+| Supply Model | Baseline Cost / yr | Smart Cost / yr | Cost Saved | Delivered Rate Discount | CO₂ Avoided | Checkpoint Overhead Absorbed |
+|---|---|---|---|---|---|---|
+| **Enterprise Hybrid (70% PPA + 6.2TD Tariffs)** | €260.8M (€74.4/MWh) | €235.3M (€71.1/MWh) | **−€25.5M (−9.8%)** | **−€3.3/MWh** | **−34.2 kt (−14.1%)** | 13.7 GWh |
+| 100% OMIE Wholesale Spot | €324.4M (€92.6/MWh) | €269.5M (€81.4/MWh) | **−€55.0M (−16.9%)** | **−€11.2/MWh** | **−34.2 kt (−14.1%)** | 13.7 GWh |
+
+### Production Slurm & Kubernetes Daemon (`scripts/gridflex_agent.py`)
+Includes a production-grade dispatch daemon featuring:
+1. **Hardware Watchdog / Dead-Man Switch**: 30-minute heartbeat timeout failsafe returning cluster to 200 MW firm baseline.
+2. **Cryptographic Payload Verification**: Verifies signed HMAC-SHA256 telemetry payloads from `/data/dispatch_recommendation.json`.
+3. **Graceful Workload Pre-drain**: Emits `scontrol notify` warning 10 minutes prior to partition state changes, allowing PyTorch/Megatron-LM workers to flush checkpoints to high-performance parallel file systems.
 
 Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/scheduler.py`).
 
