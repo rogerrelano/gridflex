@@ -46,7 +46,8 @@ class GridFlexAgent:
         watchdog_timeout_sec: int = 1800,  # 30 minutes
         slurm_partition: str = "flex-training",
         pre_drain_warning_min: int = 10,
-        secret_key: str = "gridflex_enterprise_secret_2026",
+        secret_key: str = "",
+        require_signature: bool = False,
         dry_run: bool = True
     ):
         self.endpoint = endpoint
@@ -58,7 +59,8 @@ class GridFlexAgent:
         self.watchdog_timeout_sec = watchdog_timeout_sec
         self.slurm_partition = slurm_partition
         self.pre_drain_warning_min = pre_drain_warning_min
-        self.secret_key = secret_key.encode("utf-8")
+        self.secret_key = (secret_key or os.environ.get("GRIDFLEX_HMAC_KEY", "")).encode("utf-8")
+        self.require_signature = require_signature
         self.dry_run = dry_run
 
         self.last_valid_heartbeat = time.time()
@@ -66,11 +68,30 @@ class GridFlexAgent:
         self.failsafe_active = False
 
     def verify_signature(self, payload: bytes, signature_header: str) -> bool:
-        """Verify HMAC-SHA256 signature of received telemetry."""
-        if not signature_header:
-            return True  # Open telemetry mode if signature not enforced
-        expected = hmac.new(self.secret_key, payload, hashlib.sha256).hexdigest()
-        return hmac.compare_digest(f"hmac_sha256:{expected}", signature_header)
+        """Verify HMAC-SHA256 on either the X-GridFlex-Signature header (live API, signs the raw body)
+        or the embedded "security" block (static dispatch_recommendation.json, signs canonical JSON).
+
+        With --require-signature an unsigned or mismatching payload is rejected; the agent then keeps
+        its current setpoint and the watchdog reverts to the firm baseline after the timeout.
+        """
+        if signature_header and self.secret_key:
+            expected = hmac.new(self.secret_key, payload, hashlib.sha256).hexdigest()
+            return hmac.compare_digest(f"hmac_sha256:{expected}", signature_header)
+        try:
+            body = json.loads(payload.decode("utf-8"))
+        except ValueError:
+            return False
+        sec = body.get("security") if isinstance(body, dict) else None
+        if sec and sec.get("signed") and self.secret_key:
+            canon = json.dumps({k: v for k, v in body.items() if k != "security"},
+                               sort_keys=True, separators=(",", ":")).encode()
+            mac = hmac.new(self.secret_key, sec.get("nonce", "").encode() + b"." + canon, hashlib.sha256).hexdigest()
+            return hmac.compare_digest("hmac_sha256:" + mac, sec.get("signature") or "")
+        if self.require_signature:
+            logger.error("Unsigned directive rejected (--require-signature is on)")
+            return False
+        logger.warning("Directive is unsigned: accepted in open/advisory mode only")
+        return True
 
     def fetch_telemetry(self) -> dict:
         """Fetch live dispatch telemetry with timeout and backoff."""
@@ -78,6 +99,8 @@ class GridFlexAgent:
             try:
                 with open(self.endpoint, "rb") as f:
                     payload = f.read()
+                if not self.verify_signature(payload, ""):
+                    raise ValueError("Signature check failed on local directive")
                 data = json.loads(payload.decode("utf-8"))
                 self.last_valid_heartbeat = time.time()
                 return data
@@ -170,6 +193,18 @@ class GridFlexAgent:
         if not telemetry:
             return
 
+        # /api/v1?view=dispatch payload (facility-tailored)
+        if "instruction" in telemetry and "grid" in telemetry:
+            g, ins = telemetry["grid"], telemetry["instruction"]
+            if telemetry.get("stale"):
+                logger.warning("API reports stale grid data: holding firm baseline")
+                self.execute_ramp(self.firm_mw, "STALE_FEED_FAILSAFE")
+                return
+            if ins.get("action") == "PAUSE_FLEXIBLE_LOAD":
+                self.notify_graceful_checkpoint(self.slurm_partition)
+            self.execute_ramp(float(ins["target_mw"]), f"API_DIRECTIVE ({ins.get('action')}, Score: {g.get('score')})")
+            return
+
         # Check if telemetry is from dispatch_recommendation.json
         if "grid_telemetry" in telemetry:
             gt = telemetry["grid_telemetry"]
@@ -214,7 +249,10 @@ class GridFlexAgent:
         logger.info(f"Polling GridFlex endpoint: {self.endpoint}...")
         telemetry = self.fetch_telemetry()
         if telemetry:
-            if "grid_telemetry" in telemetry:
+            if "grid" in telemetry:
+                logger.info(f"API DIRECTIVE RECEIVED: {telemetry['instruction'].get('action')} "
+                            f"-> {telemetry['instruction'].get('target_mw')} MW (score {telemetry['grid'].get('score')})")
+            elif "grid_telemetry" in telemetry:
                 gt = telemetry["grid_telemetry"]
                 logger.info(
                     f"TELEMETRY RECEIVED: Grid Score={gt.get('composite_stress_score')} ({gt.get('stress_classification')}), "
@@ -237,6 +275,8 @@ def main():
     parser.add_argument("--ramp-max", type=float, default=25.0)
     parser.add_argument("--dry-run", action="store_true", default=True)
     parser.add_argument("--daemon", action="store_true", help="Run continuously in background")
+    parser.add_argument("--require-signature", action="store_true",
+                        help="Reject directives without a valid HMAC (key from GRIDFLEX_HMAC_KEY)")
     args = parser.parse_args()
 
     agent = GridFlexAgent(
@@ -245,6 +285,7 @@ def main():
         connection_mw=args.power,
         firm_mw=args.firm,
         max_ramp_mw_min=args.ramp_max,
+        require_signature=args.require_signature,
         dry_run=args.dry_run
     )
 

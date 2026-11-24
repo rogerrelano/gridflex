@@ -16,7 +16,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from gridstress import features, score  # noqa: E402
+from gridstress import features, score, signing  # noqa: E402
 from gridstress.sources import energy_charts, esios  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -112,10 +112,7 @@ def main():
     dispatched_cost_h = target_mw * effective_delivered
     hourly_savings = round(max(0.0, flat_cost_h - dispatched_cost_h), 2)
 
-    import hashlib
     nonce_val = f"gf-{int(last_t.timestamp())}"
-    raw_sig = f"{nonce_val}:{action}:{target_mw}:{effective_delivered}".encode()
-    sim_sig = "hmac_sha256:" + hashlib.sha256(raw_sig).hexdigest()
 
     rec_payload = {
         "status": "success",
@@ -156,11 +153,8 @@ def main():
             "ppa_strike_eur_mwh": ppa_rate,
             "projected_savings_vs_flat_eur_per_hour": hourly_savings
         },
-        "security": {
-            "nonce": nonce_val,
-            "signature": sim_sig
-        }
     }
+    rec_payload["security"] = signing.sign(rec_payload, nonce_val)
 
     with open(os.path.join(ROOT, "public", "data", "dispatch_recommendation.json"), "w") as f:
         json.dump(rec_payload, f, indent=2)

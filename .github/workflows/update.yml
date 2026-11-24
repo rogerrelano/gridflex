@@ -35,7 +35,10 @@ jobs:
         env:
           ESIOS_TOKEN: ${{ secrets.ESIOS_TOKEN }}
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
-        run: python scripts/update_live.py
+          GRIDFLEX_HMAC_KEY: ${{ secrets.GRIDFLEX_HMAC_KEY }}
+        run: |
+          python scripts/update_live.py
+          python scripts/build_nomination.py
       - name: Data center simulation and trend (daily)
         if: github.event.schedule == '47 3 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.task == 'daily' || inputs.task == 'all'))
         run: |

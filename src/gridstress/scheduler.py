@@ -30,6 +30,9 @@ class DataCenter:
     ppa_share: float = 0.0               # 0.0 = 100% merchant spot, 0.70 = 70% PPA + 30% spot
     ppa_strike_eur_mwh: float = 38.0     # corporate PPA fixed strike price
     balancing_buffer_eur_mwh: float = 5.0# buffer for deviation costs (desvios)
+    # Contracted capacity guard (potencia contratada, 6.2TD)
+    contracted_mw: float = 500.0         # contracted access capacity; plan never exceeds it
+    excess_power_eur_per_kw: float = 1.4 # indicative excess-capacity penalty per kW over contract per month
 
 
 def get_spanish_62td_tariff(idx):
@@ -138,14 +141,65 @@ def plan(h, dc=DataCenter()):
     
     # Scale back slightly if ramp smoothing expanded daily volume, preserving exact energy
     target_energy = (dc.flex_max_mw * dc.flex_utilisation) * len(out)
-    actual_energy = out["smart_flex_mw"].sum()
-    if actual_energy > 0:
-        out["smart_flex_mw"] *= (target_energy / actual_energy)
-    out["smart_flex_mw"] = out["smart_flex_mw"].clip(lower=0.0, upper=dc.flex_max_mw)
+    flex = out["smart_flex_mw"].clip(lower=0.0, upper=dc.flex_max_mw)
+    # Rescale toward the energy target without breaking the cap: hours already at the cap
+    # keep their value and the remaining energy goes to hours with headroom.
+    for _ in range(20):
+        gap = target_energy - flex.sum()
+        if abs(gap) < 1e-6:
+            break
+        free = flex[(flex < dc.flex_max_mw - 1e-9) if gap > 0 else (flex > 0)]
+        if free.sum() <= 0:
+            free = out["smart_flex_mw"].where(flex < dc.flex_max_mw, 0) * 0 + 1.0
+            free = free[flex < dc.flex_max_mw - 1e-9]
+            if free.empty:
+                break
+        flex.loc[free.index] = (free * (1 + gap / free.sum())).clip(lower=0.0, upper=dc.flex_max_mw)
+    out["smart_flex_mw"] = flex
 
     out["base_mw"] = dc.firm_mw + out["base_flex_mw"]
     out["smart_mw"] = dc.firm_mw + out["smart_flex_mw"]
-    return out
+    return capacity_guard(out, dc)
+
+
+def capacity_guard(p, dc=DataCenter()):
+    """Never plan above contracted capacity (potencia contratada).
+
+    Soaking surplus pushes load to the connection limit exactly in negative/zero-price
+    hours, which is where an over-contract peak would be most tempting and most costly.
+    Flexible load is clipped so firm + flex <= contracted_mw; clipped MWh is reported.
+    """
+    p = p.copy()
+    headroom = max(0.0, dc.contracted_mw - dc.firm_mw)
+    over = (p["smart_flex_mw"] - headroom).clip(lower=0)
+    p["clipped_by_contract_mw"] = over
+    p["smart_flex_mw"] = p["smart_flex_mw"] - over
+    p["smart_mw"] = dc.firm_mw + p["smart_flex_mw"]
+    return p
+
+
+def nomination_deltas(p, dc=DataCenter(), da_col="base_mw", plan_col="smart_mw"):
+    """Hourly schedule for the Balance Responsible Party (BRP / sujeto de liquidación).
+
+    The day-ahead nomination (PBF) is assumed to be the flat profile the trader bought;
+    GridFlex's plan deviates from it. Each hour's delta must be re-traded before the
+    intraday gate closes or it becomes an imbalance (desvío) settled by REE.
+    Gate closure used: intraday continuous (MIC) closes 60 min before delivery.
+    """
+    rows = []
+    for t, r in p.iterrows():
+        delta = float(r[plan_col] - r[da_col])
+        rows.append({
+            "delivery_start": t.isoformat(),
+            "nominated_mwh": round(float(r[da_col]), 1),
+            "planned_mwh": round(float(r[plan_col]), 1),
+            "delta_mwh": round(delta, 1),
+            "side": "BUY" if delta > 0 else ("SELL" if delta < 0 else "HOLD"),
+            "gate_closure": (t - pd.Timedelta(minutes=60)).isoformat(),
+            "market": "MIC (intraday continuous)",
+            "deviation_cost_if_untraded_eur": round(abs(delta) * dc.balancing_buffer_eur_mwh, 0),
+        })
+    return rows
 
 
 def _metrics(p, col, dc=DataCenter()):
@@ -181,6 +235,9 @@ def _metrics(p, col, dc=DataCenter()):
         "gwh_in_shortage_stress": round(mwh[p["shortage_score"] >= 70].sum() / 1000, 2),
         "gwh_soaking_surplus": round(mwh[(p["surplus_score"] >= 70) & (p["export_gw"] > 0)].sum() / 1000, 1),
         "checkpoint_overhead_gwh": round(checkpoint_loss_mwh / 1000, 2),
+        "peak_mw": round(float(mwh.max()), 1),
+        "hours_at_contract_limit": int((mwh >= dc.contracted_mw - 0.5).sum()),
+        "negative_price_mwh": round(float(mwh[spot_price < 0].sum()), 0),
     }
 
 
@@ -196,6 +253,12 @@ def summary(p, dc=DataCenter()):
         "baseline": base,
         "smart": smart,
         "flexible_only": {"baseline": flex_base, "smart": flex_smart},
+        "capacity_guard": {
+            "contracted_mw": dc.contracted_mw,
+            "peak_planned_mw": smart["peak_mw"],
+            "clipped_gwh": round(float(p["clipped_by_contract_mw"].sum()) / 1000, 2) if "clipped_by_contract_mw" in p else 0.0,
+            "within_contract": bool(smart["peak_mw"] <= dc.contracted_mw + 0.5),
+        },
         "savings": {
             "cost_eur_m": round(base["cost_eur_m"] - smart["cost_eur_m"], 2),
             "cost_pct": round(1 - smart["cost_eur_m"] / base["cost_eur_m"], 3),

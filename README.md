@@ -131,15 +131,37 @@ Modeled 500 MW AI data center campus in Spain (200–250 MW firm inference + 250
 - **Spanish 6.2TD Access Tariffs & Levies**: Incorporates CNMC transmission access charges (P1 peak hours: ~€41/MWh down to P6 valley hours: ~€6.9/MWh) plus capacity payments and FNSSE levies.
 - **Enterprise Hybrid Supply Structure**: Evaluates both 100% merchant spot exposure and enterprise hybrid contracts (70% long-term solar PPA @ €38/MWh + 30% day-ahead spot + balancing buffer).
 
-| Supply Model | Baseline Cost / yr | Smart Cost / yr | Cost Saved | Delivered Rate Discount | CO₂ Avoided | Checkpoint Overhead Absorbed |
+| Supply Model | Baseline Cost / yr | Smart Cost / yr | Cost Saved | Delivered Rate Discount | CO₂ Avoided | Checkpoint Overhead |
 |---|---|---|---|---|---|---|
-| **Enterprise Hybrid (70% PPA + 6.2TD Tariffs)** | €260.8M (€74.4/MWh) | €235.3M (€71.1/MWh) | **−€25.5M (−9.8%)** | **−€3.3/MWh** | **−34.2 kt (−14.1%)** | 13.7 GWh |
-| 100% OMIE Wholesale Spot | €324.4M (€92.6/MWh) | €269.5M (€81.4/MWh) | **−€55.0M (−16.9%)** | **−€11.2/MWh** | **−34.2 kt (−14.1%)** | 13.7 GWh |
+| **Enterprise Hybrid (70% PPA + 6.2TD Tariffs)** | €261.2M (€74.5/MWh) | €250.5M (€71.5/MWh) | **−€10.7M (−4.1%)** | **−€3.0/MWh** | **−19.8 kt (−8.1%)** | 15.1 GWh |
+| 100% OMIE Wholesale Spot | €325.9M (€93.0/MWh) | €291.0M (€83.1/MWh) | **−€34.9M (−10.7%)** | **−€9.9/MWh** | **−19.8 kt (−8.1%)** | 15.1 GWh |
+
+**Correction (25 Nov 2026).** Earlier versions of this table showed −€25.5M (−9.8%) and −€55.0M (−16.9%).
+Those came from a bug: after the ramp governor, the plan was capped at the flexible maximum *after* rescaling,
+so the smart plan delivered 194 GWh (5.5%) less energy than the flat baseline, and less energy looks cheaper.
+`plan()` now redistributes the energy into hours with headroom, so both plans deliver exactly 3,503 GWh.
+The 7-day planning study above (`simulate_week.py`, 12.0%) used its own planner and was not affected.
+The difference between 12.0% and 10.7% is the cost of the physical constraints: ramp limits, minimum blocks
+and regulated tariffs.
+
+### Contracted capacity & BRP nomination
+- **Capacity guard**: `plan()` never schedules firm + flexible load above `contracted_mw` (potencia contratada).
+  Soaking surplus pushes load to the limit exactly in zero/negative-price hours, where an over-contract peak is
+  most tempting and most expensive. Clipped energy is reported in `scheduler.json → capacity_guard`.
+- **Nomination deltas** (`scripts/build_nomination.py`, runs hourly → `public/data/nomination.json`): the trader
+  nominated a flat profile day-ahead; every hour the plan deviates must be re-traded on the intraday continuous
+  market (MIC) before gate closure (60 min before delivery) or it settles as an imbalance (desvío). Each row
+  carries nominated MWh, planned MWh, delta, BUY/SELL, gate closure and the exposure if untraded.
 
 ### Production Slurm & Kubernetes Daemon (`scripts/gridflex_agent.py`)
 Includes a production-grade dispatch daemon featuring:
 1. **Hardware Watchdog / Dead-Man Switch**: 30-minute heartbeat timeout failsafe returning cluster to 200 MW firm baseline.
-2. **Cryptographic Payload Verification**: Verifies signed HMAC-SHA256 telemetry payloads from `/data/dispatch_recommendation.json`.
+2. **Cryptographic Payload Verification**: verifies HMAC-SHA256 on the `X-GridFlex-Signature` header of `/api/v1`
+   responses, or on the embedded `security` block of `/data/dispatch_recommendation.json`. The key comes from
+   `GRIDFLEX_HMAC_KEY`. With `--require-signature`, unsigned or tampered directives are rejected and the agent holds
+   its setpoint until the watchdog falls back to firm load. Without the server key, the published payload says
+   `"signed": false` instead of carrying a fake signature.
+4. **Stale-feed guard**: `/api/v1` flags data older than 2 h; the agent then holds firm load.
 3. **Graceful Workload Pre-drain**: Emits `scontrol notify` warning 10 minutes prior to partition state changes, allowing PyTorch/Megatron-LM workers to flush checkpoints to high-performance parallel file systems.
 
 Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/scheduler.py`).
@@ -167,6 +189,35 @@ Reading:
 3. Flexible AI data centers (1.5 GW firm + 1.5 GW flexible) directly soak up **1.15 TWh of would-be curtailed clean power**, saving data center operators **€295.1M/year (21.2% power bill discount)** and providing grid frequency stability.
 
 Run: `python scripts/simulate_2030.py` (writes `public/data/scenario_2030.json`).
+
+**Interactive version.** `scripts/export_profile.py` writes the 2024 hourly profile
+(`public/data/profile_2024_hourly.json`), and `public/js/planner2030.js` replays the same dispatch logic in the
+browser with sliders for solar, wind, nuclear, battery power and duration, demand growth, export capacity, data
+center fleet and flexibility, plus one site (connection, flexible share, co-located battery). At the PNIEC
+defaults it gives 35.1 / 24.6 / 23.4 TWh curtailed against 35.7 / 25.1 / 23.9 TWh in the Python model (hourly vs
+15-minute steps).
+
+## Live facility API (`api/v1.js`, Vercel serverless, no dependencies)
+
+```
+GET /api/v1?view=dispatch|forecast|nomination&facility_mw=500&firm_mw=200&contracted_mw=480&ppa_share=0.7&hours=48
+```
+
+- Tailors the hourly data to one facility: setpoint, ramp minutes from `current_mw`, tariff period, delivered rate.
+- `X-API-Key` required when `GRIDFLEX_API_KEYS` (comma-separated) is set in Vercel; otherwise demo mode.
+- Response body signed in `X-GridFlex-Signature` when `GRIDFLEX_HMAC_KEY` is set.
+- Upstream failure → `503` with `fail_safe: HOLD_FIRM_BASELINE`.
+- Mutual TLS is out of scope for a static/serverless deployment: API keys + HMAC cover authentication and
+  integrity for the pilot. mTLS would sit in front of a dedicated API server or a zero-trust proxy.
+
+## Dashboard (`public/index.html`)
+
+Tabs: Live Dispatcher · Workload Queue (job classes, auto-scheduler inside contracted capacity, drag-and-drop
+7-day Gantt, BRP nomination table + CSV) · Alerts (rules, feed, bell + banner, simulated Slack / PagerDuty / email
+payloads; nothing is sent) · 2030 Capacity Planner (presets + sliders) · Cluster ROI · Grid Services (REE services
+map, readiness checklist, revenue estimator; notes in `docs/grid_services_regulatory.md`) · API & Slurm (live
+console). The facility selector rescales every view. Queue, alert rules and 2030 inputs are kept per browser.
+The UX audit brief for a sector designer is in `docs/ux_audit_prompt.md`.
 
 ## How the score works
 

@@ -6,6 +6,7 @@
 <title>GridFlex Enterprise · AI Workload & Power Orchestrator</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<link rel="stylesheet" href="css/ops.css?v=7">
 <style>
   :root {
     --bg: #090d16;
@@ -614,21 +615,29 @@
     <span class="badge-env">Live REE/OMIE</span>
   </div>
 
-  <select class="facility-select" id="facility_select">
-    <option value="madrid">🏢 Madrid-South Hyperscale (500 MW)</option>
-    <option value="aragon">⚡ Aragón AI Cloud Campus (1,200 MW)</option>
-    <option value="bilbao">🏭 Bilbao Edge Cluster (150 MW)</option>
+  <select class="facility-select" id="facility_select" aria-label="Facility">
+    <option value="madrid" data-mw="500" data-firm="200" data-contract="500">🏢 Madrid-South Hyperscale (500 MW)</option>
+    <option value="aragon" data-mw="1200" data-firm="500" data-contract="1150">⚡ Aragón AI Cloud Campus (1,200 MW)</option>
+    <option value="bilbao" data-mw="150" data-firm="60" data-contract="150">🏭 Bilbao Edge Cluster (150 MW)</option>
   </select>
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="tab-dispatch">⚡ Live Dispatcher</button>
+    <button class="tab-btn" data-tab="tab-queue">🗂 Workload Queue</button>
+    <button class="tab-btn" data-tab="tab-alerts">🔔 Alerts</button>
     <button class="tab-btn" data-tab="tab-2030">🔮 2030 Capacity Planner</button>
     <button class="tab-btn" data-tab="tab-roi">📊 Cluster ROI</button>
+    <button class="tab-btn" data-tab="tab-services">🏛 Grid Services</button>
     <button class="tab-btn" data-tab="tab-api">🔌 API & Slurm</button>
     <a href="evidence.html" class="tab-btn" style="text-decoration:none">📑 Research Evidence</a>
   </nav>
 
   <div class="nav-right">
+    <div class="telemetry-pill" id="fresh_pill" title="Age of the latest grid data">
+      <span>Data:</span>
+      <b id="fresh_val">–</b>
+    </div>
+    <button class="bell" id="alert_bell" aria-label="Open alerts" title="Alerts">🔔<span class="count" id="alert_count" hidden>0</span></button>
     <div class="telemetry-pill">
       <span>Spot:</span>
       <b id="head_price">– €</b>
@@ -643,6 +652,7 @@
 
 <main>
   <!-- ================= TAB 1: LIVE DISPATCHER ================= -->
+  <div id="alert_banner" class="alert-banner" hidden></div>
   <div id="tab-dispatch" class="tab-pane active">
     <!-- Live Dispatch Hero -->
     <section class="dispatch-hero" id="dispatch_hero">
@@ -652,9 +662,10 @@
           <div class="dispatch-title" id="dispatch_title">Evaluating Grid Telemetry…</div>
           <div class="dispatch-subtitle" id="dispatch_desc">Connecting to Red Eléctrica (ESIOS) and OMIE market feeds…</div>
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-            <span style="font-size:11px;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.1)">🛡️ Ramp Governor: <b>≤20 MW/min</b> (OLTC &amp; Chiller Safe)</span>
-            <span style="font-size:11px;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.1)">⏱️ Watchdog: <b>Active (30m Fail-safe)</b></span>
-            <span style="font-size:11px;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.1)">🔐 Directive: <b>HMAC-SHA256 Signed</b></span>
+            <span class="chip" title="Enforced by the on-site agent (scripts/gridflex_agent.py)">🛡️ Agent ramp limit <b>≤20 MW/min</b></span>
+            <span class="chip" title="The on-site agent reverts to firm load if no valid directive arrives for 30 minutes">⏱️ Agent watchdog <b>30 min → firm load</b></span>
+            <span class="chip" id="badge_sig" title="Signature state of data/dispatch_recommendation.json">🔐 Directive <b>checking…</b></span>
+            <span class="chip" id="badge_contract">📐 Contract <b>–</b></span>
           </div>
         </div>
       </div>
@@ -670,9 +681,9 @@
         <div class="metric-box" style="text-align:left;background:rgba(0,0,0,0.25);padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.06)">
           <span style="margin-bottom:2px">Workload Directives</span>
           <div style="font-size:11px;line-height:1.4">
-            <div>🟢 <b>Inference (200 MW):</b> <span id="dir_inf" style="color:var(--brand)">NOMINAL 100%</span></div>
-            <div>⚡ <b>Pre-training (250 MW):</b> <span id="dir_train" style="color:#fff">ACTIVE</span></div>
-            <div>🔄 <b>Fine-tuning (50 MW):</b> <span id="dir_tune" style="color:#fff">ACTIVE</span></div>
+            <div>🟢 <b>Inference (<span id="dir_inf_mw">200</span> MW):</b> <span id="dir_inf" style="color:var(--brand)">NOMINAL 100%</span></div>
+            <div>⚡ <b>Pre-training (<span id="dir_train_mw">250</span> MW):</b> <span id="dir_train" style="color:#fff">ACTIVE</span></div>
+            <div>🔄 <b>Fine-tuning (<span id="dir_tune_mw">50</span> MW):</b> <span id="dir_tune" style="color:#fff">ACTIVE</span></div>
           </div>
         </div>
         <div class="action-btn-group">
@@ -763,63 +774,131 @@
           <span><b>!</b> Overvoltage / Shortage Alert</span>
         </div>
       </div>
-      <div class="hm-grid" id="heatmap_container"></div>
+      <div class="hm-grid" id="heatmap_container" role="grid" aria-label="7-day hourly dispatch forecast"></div>
+      <div class="hour-detail" id="hour_detail"><div style="grid-column:1/-1;color:var(--text-muted)">Click any hour to see its forecast, tariff period, recommended setpoint and what your queue runs then.</div></div>
     </section>
 
-    <!-- Workload Training Job Planner -->
-    <div class="grid">
-      <div class="card c6">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">Schedule Flexible Training Job</h3>
-            <div class="card-desc">Configure LLM pre-training or batch embedding jobs to automatically soak surplus hours.</div>
-          </div>
-        </div>
-        <form id="job_form" onsubmit="return false">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Flexible Workload Capacity (MW)</label>
-              <input id="plan_mw" type="number" value="250" min="1" max="2000">
-            </div>
-            <div class="form-group">
-              <label>Total Job Energy (MWh)</label>
-              <input id="plan_mwh" type="number" value="8000" min="10" max="100000">
-            </div>
-            <div class="form-group">
-              <label>Earliest Start Window</label>
-              <select id="plan_from"></select>
-            </div>
-            <div class="form-group">
-              <label>Required Completion Deadline</label>
-              <select id="plan_to"></select>
-            </div>
-            <div class="form-group" style="grid-column:span 2">
-              <label>Grid Safety Constraints</label>
-              <select id="plan_avoid">
-                <option value="1">Strict: Never run during grid shortage / high-stress hours (Avoid REE Curtailment)</option>
-                <option value="0">Aggressive: Optimize purely for lowest wholesale spot price</option>
-              </select>
-            </div>
-          </div>
-          <div style="margin-top:16px;display:flex;gap:10px">
-            <button class="btn btn-primary" id="btn_plan">⚡ Generate Optimal Dispatch Plan</button>
-            <button class="btn" id="btn_csv">📥 Export Dispatch CSV</button>
-          </div>
-        </form>
-
-        <div id="plan_results" class="grid" style="margin-top:16px;grid-template-columns:repeat(3,1fr)"></div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 class="card-title">Your workload queue</h3>
+        <div class="card-desc" id="queue_summary">Loading queue…</div>
       </div>
+      <button class="btn btn-primary" onclick="setTab('tab-queue')">Open Workload Queue →</button>
+    </div>
+  </div>
 
-      <div class="card c6">
+  <!-- ================= TAB: WORKLOAD QUEUE ================= -->
+  <div id="tab-queue" class="tab-pane">
+    <div class="grid" style="margin-bottom:16px">
+      <div class="card c4">
+        <h3 class="card-title">Facility constraints</h3>
+        <div class="card-desc">Set from the facility selector. The scheduler never plans above contracted capacity (potencia contratada).</div>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="form-group"><label for="q_fac">Connection (MW)</label><input id="q_fac" type="number" min="10" max="5000"></div>
+          <div class="form-group"><label for="q_firm">Firm: inference + cooling (MW)</label><input id="q_firm" type="number" min="0" max="5000"></div>
+          <div class="form-group"><label for="q_contract">Contracted capacity (MW)</label><input id="q_contract" type="number" min="10" max="5000"></div>
+          <div class="form-group"><label for="q_ramp">Hourly ramp limit (MW/h)</label><input id="q_ramp" type="number" min="5" max="2000"></div>
+        </div>
+        <div class="subhead">Add job</div>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column:span 2"><label for="j_class">Workload class</label>
+            <select id="j_class">
+              <option value="pretrain">LLM pre-training · checkpointable · min block 3 h</option>
+              <option value="finetune">Fine-tuning / LoRA · async batch · min block 1 h</option>
+              <option value="embed">Embedding regeneration · deferrable · min block 1 h</option>
+              <option value="eval">Eval / benchmark sweep · min block 2 h</option>
+            </select></div>
+          <div class="form-group"><label for="j_name">Name</label><input id="j_name" type="text" maxlength="40" placeholder="e.g. llama-70b-run7"></div>
+          <div class="form-group"><label for="j_mw">Power (MW)</label><input id="j_mw" type="number" value="120" min="1" max="5000"></div>
+          <div class="form-group"><label for="j_mwh">Energy (MWh)</label><input id="j_mwh" type="number" value="1800" min="1" max="200000"></div>
+          <div class="form-group"><label for="j_deadline">Deadline</label><select id="j_deadline"></select></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="j_add">＋ Add job</button>
+          <button class="btn" id="q_reset">Reset sample queue</button>
+        </div>
+      </div>
+      <div class="card c8">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Scheduled Dispatch Sequence</h3>
-            <div class="card-desc">Optimized allocation blocks ready for Slurm or Kubernetes cluster execution.</div>
+            <h3 class="card-title">Queue</h3>
+            <div class="card-desc">Jobs are placed in the best grid hours before their deadline. Inference is firm and never moved.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="q_auto">⚡ Auto-schedule all</button>
+            <button class="btn" id="q_csv">📥 Schedule CSV</button>
           </div>
         </div>
-        <div id="scheduled_blocks" style="max-height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
-          <!-- Dynamic block items -->
+        <div class="tbl-wrap" style="max-height:230px"><table class="tbl" id="q_table"></table></div>
+        <div class="warn-list" id="q_warn"></div>
+      </div>
+    </div>
+
+    <section class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Dispatch timeline · next 7 days</h3>
+          <div class="card-desc">Drag a block to move it (snaps to the hour). Dashed outline: block runs in a throttle hour or after its deadline. Red: would break contracted capacity, so the move is refused.</div>
         </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="chip"><i class="cls-pretrain"></i>Pre-training</span><span class="chip"><i class="cls-finetune"></i>Fine-tuning</span>
+          <span class="chip"><i class="cls-embed"></i>Embeddings</span><span class="chip"><i class="cls-eval"></i>Eval</span>
+        </div>
+      </div>
+      <div class="gantt-wrap"><div class="gantt" id="gantt"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">BRP nomination deltas · send to your energy trader</h3>
+          <div class="card-desc">Day-ahead you nominated a flat profile with the same daily energy. Every hour the queue moves away from it must be re-traded on the intraday continuous market (MIC) before gate closure, 60 min before delivery, or it settles as an imbalance (desvío).</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+          <div class="form-group" style="margin:0"><label for="n_imb">Imbalance cost assumption (€/MWh)</label><input id="n_imb" type="number" value="5" min="0" max="500" style="width:120px"></div>
+          <button class="btn" id="n_csv">📥 Nomination CSV</button>
+        </div>
+      </div>
+      <div class="stat-card-group" id="n_totals"></div>
+      <div class="tbl-wrap"><table class="tbl" id="n_table"></table></div>
+    </section>
+  </div>
+
+  <!-- ================= TAB: ALERTS ================= -->
+  <div id="tab-alerts" class="tab-pane">
+    <div class="note" style="margin-bottom:14px">Simulation: alerts are computed in your browser from the live score and the 7-day forecast. The channel previews show the exact payload a Slack, PagerDuty or email integration would receive. <b>Nothing is sent.</b></div>
+    <div class="grid">
+      <div class="card c4">
+        <h3 class="card-title">Alert rules</h3>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="form-group"><label for="r_short">Shortage score ≥</label><input id="r_short" type="number" min="0" max="100"></div>
+          <div class="form-group"><label for="r_surp">Surplus / overvoltage score ≥</label><input id="r_surp" type="number" min="0" max="100"></div>
+          <div class="form-group"><label for="r_prob">Stress probability ≥ (%)</label><input id="r_prob" type="number" min="0" max="100"></div>
+          <div class="form-group"><label for="r_lead">Look ahead (hours)</label><input id="r_lead" type="number" min="1" max="168"></div>
+          <div class="form-group"><label for="r_price">Spot price ≥ (€/MWh)</label><input id="r_price" type="number" min="0" max="3000"></div>
+          <div class="form-group"><label for="r_stale">Data older than (min)</label><input id="r_stale" type="number" min="15" max="1440"></div>
+        </div>
+        <div class="subhead">Channels (simulated)</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label class="toggle"><input type="checkbox" id="c_slack"> Slack · #grid-ops</label>
+          <label class="toggle"><input type="checkbox" id="c_pd"> PagerDuty · critical only</label>
+          <label class="toggle"><input type="checkbox" id="c_mail"> Email digest · energy desk</label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn" id="r_ackall">Acknowledge all</button>
+          <button class="btn" id="r_defaults">Restore defaults</button>
+        </div>
+      </div>
+      <div class="card c8">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Alert feed</h3>
+            <div class="card-desc" id="feed_desc">–</div>
+          </div>
+        </div>
+        <div id="alert_feed" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto"></div>
+        <div class="subhead">Payload preview</div>
+        <pre id="alert_payload" style="max-height:260px">Select an alert to preview its payload.</pre>
       </div>
     </div>
   </div>
@@ -840,9 +919,7 @@
           <span class="pniec-pill">AI Data Centers: <b>3.0 GW</b></span>
         </div>
       </div>
-      <div>
-        <button class="btn btn-primary" id="btn_recalc_2030">⚡ Re-run 2030 Model</button>
-      </div>
+
     </div>
 
     <!-- Scenario Toggle Bar -->
@@ -853,6 +930,24 @@
       <button class="scenario-btn active" data-scen="gridflex_2030">2030 GridFlex AI (Smart Workload Orchestration)</button>
     </div>
 
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Build your own 2030 · sensitivity controls</h3>
+          <div class="card-desc">Reruns the hourly dispatch of the 2024 reference year in your browser: scaled solar, wind and nuclear, one aggregated battery, a fixed export limit, and flexible data center load moved to the sunniest hours. The scenario buttons above load presets.</div>
+        </div>
+      </div>
+      <div class="subhead" style="margin-top:0">National system</div>
+      <div class="slider-grid" id="sl_national"></div>
+      <div class="subhead">Your site</div>
+      <div class="slider-grid" id="sl_site"></div>
+      <div class="subhead">Results</div>
+      <div class="stat-card-group" id="sl_out" style="margin-bottom:0"></div>
+      <div class="stat-card-group" id="sl_site_out" style="margin:12px 0 0"></div>
+      <div class="note" style="margin-top:12px">Checked against the full Python model (scripts/simulate_2030.py) at the PNIEC defaults: curtailment 35.1 / 24.6 / 23.4 TWh here against 35.7 / 25.1 / 23.9 TWh there (hourly steps here, 15-minute there). Treat it as a sizing tool, not a grid study: no transmission limits inside Spain, no price response.</div>
+    </div>
+
+    <div class="subhead">Reference runs of the full model</div>
     <!-- 4 High Level Stat Boxes -->
     <div class="stat-card-group">
       <div class="stat-box">
@@ -881,8 +976,8 @@
     <div class="card" style="margin-bottom:16px">
       <div class="card-header">
         <div>
-          <h3 class="card-title">2030 Summer Solar Deluge Simulation (168h Representative Peak Week)</h3>
-          <div class="card-desc">Hourly simulation showing 2030 peak solar generation, base demand, and data center dispatch.</div>
+          <h3 class="card-title">Your scenario · representative June week</h3>
+          <div class="card-desc">Hourly solar, wind, demand, data center load, battery charging and curtailment for 17–23 June under your settings.</div>
         </div>
       </div>
       <canvas id="chart_2030" style="max-height:340px"></canvas>
@@ -955,8 +1050,8 @@
         <div class="c7" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
           <div class="stat-box">
             <div class="title">Annual Cost Savings</div>
-            <div class="num" id="roi_savings_val" style="color:var(--brand)">€25.5M</div>
-            <div class="sub" id="roi_savings_sub">9.8% all-in delivered power savings</div>
+            <div class="num" id="roi_savings_val" style="color:var(--brand)">–</div>
+            <div class="sub" id="roi_savings_sub">–</div>
           </div>
           <div class="stat-box">
             <div class="title">Delivered Rate Discount</div>
@@ -988,6 +1083,36 @@
     </div>
   </div>
 
+  <!-- ================= TAB: GRID SERVICES ================= -->
+  <div id="tab-services" class="tab-pane">
+    <div class="note" style="margin-bottom:14px">A flexible data center can do more than save on energy: Red Eléctrica buys flexibility. This tab maps the services, what GridFlex already provides and what is missing. Rules change often (several procedures were revised after the April 2025 blackout), so confirm the current text with REE and CNMC before relying on it. Full notes: <code>docs/grid_services_regulatory.md</code>.</div>
+    <div class="card" style="margin-bottom:16px">
+      <h3 class="card-title">Services a flexible AI campus could provide</h3>
+      <div class="tbl-wrap" style="max-height:none;margin-top:10px"><table class="tbl" id="svc_table"></table></div>
+      <div class="note" style="margin-top:10px">A correction to the original audit: P.O. 3.1 covers scheduling (programación), not demand response. Demand flexibility enters through balancing services, technical-constraint resolution and the active demand response service (SRAD). Note the sign convention: <b>raising</b> consumption in surplus hours counts as <b>downward</b> regulation ("a bajar"). That is the service a data center soaking overvoltage hours would sell.</div>
+    </div>
+    <div class="grid">
+      <div class="card c6">
+        <h3 class="card-title">Revenue estimator</h3>
+        <div class="card-desc">Every price here is an assumption you enter, not a market quote. The defaults are placeholders.</div>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="form-group"><label for="v_mw">Flexible MW offered</label><input id="v_mw" type="number" value="150" min="1"></div>
+          <div class="form-group"><label for="v_avail">Availability payment (€/MW/yr)</label><input id="v_avail" type="number" value="20000" min="0"></div>
+          <div class="form-group"><label for="v_hours">Activated hours / yr</label><input id="v_hours" type="number" value="120" min="0" max="8760"></div>
+          <div class="form-group"><label for="v_act">Activation price (€/MWh)</label><input id="v_act" type="number" value="60" min="0"></div>
+          <div class="form-group"><label for="v_soak">Constraint "soak" hours / yr</label><input id="v_soak" type="number" value="300" min="0" max="8760"></div>
+          <div class="form-group"><label for="v_soakp">Soak value (€/MWh)</label><input id="v_soakp" type="number" value="15" min="0"></div>
+          <div class="form-group"><label for="v_fee">Aggregator / BSP fee (%)</label><input id="v_fee" type="number" value="20" min="0" max="100"></div>
+        </div>
+        <div class="stat-card-group" id="v_out" style="margin-top:12px"></div>
+      </div>
+      <div class="card c6">
+        <h3 class="card-title">Readiness checklist</h3>
+        <div id="svc_check" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TAB 4: API & CLUSTER INTEGRATION ================= -->
   <div id="tab-api" class="tab-pane">
     <div class="card" style="margin-bottom:16px">
@@ -1004,7 +1129,7 @@
             <code style="color:var(--brand);font-weight:700">GET /data/dispatch_recommendation.json</code>
             <span style="font-size:10px;background:rgba(0,210,157,0.2);color:var(--brand);padding:2px 6px;border-radius:4px;font-weight:700">ENTERPRISE</span>
           </div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Signed HMAC-SHA256 dispatch directive with trapezoidal ramp limits, Spanish 6.2TD tariff rates, and Slurm partition actions.</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Hourly dispatch directive with ramp limits, 6.2TD tariff period and partition actions. HMAC-signed when the server key is configured (see the badge on the Live Dispatcher).</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:12px">
           <code style="color:var(--brand)">GET /data/latest.json</code>
@@ -1020,18 +1145,37 @@
         </div>
       </div>
 
+      <h4 style="margin:16px 0 6px;color:#fff;font-size:13px">Live facility API · <code>GET /api/v1</code></h4>
+      <div class="card-desc">Tailored to one facility through query parameters. It needs an <code>X-API-Key</code> header when <code>GRIDFLEX_API_KEYS</code> is set, and responses are signed in <code>X-GridFlex-Signature</code> when <code>GRIDFLEX_HMAC_KEY</code> is set. If the data feed is down it returns 503 with a hold-firm fail-safe.</div>
+      <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:10px">
+        <div class="form-group"><label for="a_view">view</label><select id="a_view"><option>dispatch</option><option>forecast</option><option>nomination</option></select></div>
+        <div class="form-group"><label for="a_fac">facility_mw</label><input id="a_fac" type="number" value="500"></div>
+        <div class="form-group"><label for="a_firm">firm_mw</label><input id="a_firm" type="number" value="200"></div>
+        <div class="form-group"><label for="a_con">contracted_mw</label><input id="a_con" type="number" value="500"></div>
+        <div class="form-group"><label for="a_ppa">ppa_share</label><input id="a_ppa" type="number" value="0.7" step="0.05" min="0" max="1"></div>
+        <div class="form-group"><label for="a_hours">hours</label><input id="a_hours" type="number" value="24" min="1" max="168"></div>
+        <div class="form-group"><label for="a_key">X-API-Key (optional)</label><input id="a_key" type="text" autocomplete="off"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-primary" id="a_send">Send request</button>
+        <code id="a_url" style="font-size:11.5px;color:var(--text-muted);word-break:break-all"></code>
+      </div>
+      <pre id="a_out" style="max-height:320px">Response appears here.</pre>
+
       <h4 style="margin:16px 0 6px;color:#fff;font-size:13px">Production Slurm Auto-Throttle Daemon (<code>scripts/gridflex_agent.py</code>)</h4>
 <pre># Run production daemon with 30-min hardware watchdog and trapezoidal ramp governor
-python3 scripts/gridflex_agent.py --endpoint https://spanish-electricity-grid-stress.vercel.app/data/dispatch_recommendation.json \
-                                  --facility madrid-south-01 \
-                                  --power 500.0 --firm 200.0 --ramp-max 20.0 \
-                                  --daemon
+export GRIDFLEX_HMAC_KEY=...   # shared secret, delivered out of band
+python3 scripts/gridflex_agent.py \
+  --endpoint "https://spanish-electricity-grid-stress.vercel.app/api/v1?view=dispatch&amp;facility_mw=500&amp;firm_mw=200" \
+  --facility madrid-south-01 --power 500.0 --firm 200.0 --ramp-max 20.0 \
+  --require-signature --daemon
 
 # Features implemented:
 # 1. Hardware Watchdog / Dead-Man Switch (30m heartbeat timeout -> safe fallback to 200 MW baseline)
 # 2. Substation Transformer & Chiller Protection (trapezoidal ramp ≤ 20 MW/min)
 # 3. Distributed Checkpoint Signal (scontrol notify 10m before DRAIN to flush PyTorch weights)
-# 4. HMAC-SHA256 Cryptographic Signature Verification</pre>
+# 4. HMAC-SHA256 verification; --require-signature rejects unsigned or tampered directives
+# 5. Stale-feed guard: API flags data older than 2 h, agent holds firm load</pre>
     </div>
   </div>
 </main>
@@ -1050,6 +1194,8 @@ python3 scripts/gridflex_agent.py --endpoint https://spanish-electricity-grid-st
 
 <div class="tooltip" id="tooltip"></div>
 
+<script src="js/planner2030.js?v=7"></script>
+<script src="js/gridflex-ops.js?v=7"></script>
 <script>
 const C = { run: '#10b981', normal: '#64748b', limit: '#f59e0b', pause: '#ef4444' };
 const LABELS = {
@@ -1063,7 +1209,7 @@ const tz = { timeZone: 'Europe/Madrid' };
 const hh = t => new Date(t).toLocaleTimeString('en-GB', { ...tz, hour: '2-digit', minute: '2-digit' });
 const dd = t => new Date(t).toLocaleDateString('en-GB', { ...tz, weekday: 'short', day: 'numeric', month: 'short' });
 
-let LATEST = null, WEEK = null, FORECAST = null, SCEN2030 = null, SCHEDULER = null;
+let LATEST = null, WEEK = null, FORECAST = null, SCEN2030 = null, SCHEDULER = null, DISPATCH_REC = null;
 let PLAN_SET = new Set(), PLAN_ROWS = [];
 let mixChartInstance = null, scenChartInstance = null;
 
@@ -1071,7 +1217,8 @@ let mixChartInstance = null, scenChartInstance = null;
 function setTab(tabId) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
-  if (tabId === 'tab-2030' && !scenChartInstance && SCEN2030) render2030Chart();
+  if (tabId === 'tab-2030') Ops.render2030Week();
+  try { history.replaceState(null, '', '#' + tabId.replace('tab-', '')); } catch (e) { /* sandboxed */ }
 }
 
 document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
@@ -1096,22 +1243,22 @@ async function init() {
     document.getElementById('live_clock').textContent = new Date().toLocaleTimeString('en-GB', { ...tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }, 1000);
 
-  const [lat, wk, fc, sc, sch] = await Promise.all([
+  const [lat, wk, fc, sc, sch, rec] = await Promise.all([
     fetchJSON('data/latest.json'),
     fetchJSON('data/last7d.json'),
     fetchJSON('data/forecast.json').catch(() => null),
     fetchJSON('data/scenario_2030.json').catch(() => null),
     fetchJSON('data/scheduler.json').catch(() => null),
+    fetchJSON('data/dispatch_recommendation.json').catch(() => null),
   ]);
 
-  LATEST = lat; WEEK = wk; FORECAST = fc; SCEN2030 = sc; SCHEDULER = sch;
+  LATEST = lat; WEEK = wk; FORECAST = fc; SCEN2030 = sc; SCHEDULER = sch; DISPATCH_REC = rec;
 
   renderLiveHeader(lat);
   renderLiveHero(lat, fc);
   renderMixChart(wk);
   if (fc) {
     renderHeatmap(fc);
-    setupPlanner(fc);
     renderAdvisories(fc);
   }
   if (sc) {
@@ -1120,6 +1267,15 @@ async function init() {
   if (sch) {
     setupRoiTab(sch);
   }
+  Ops.init();
+  const fromHash = 'tab-' + (location.hash || '').slice(1);
+  if (document.getElementById(fromHash)) setTab(fromHash);
+  document.getElementById('btn_export_slurm').onclick = () => {
+    const act = getAction(lat.surplus_score, lat.shortage_score);
+    const env = [`GRIDFLEX_ACTION=${LABELS[act].replace(/ /g, '_')}`, `GRIDFLEX_TARGET_MW=${Math.round(setpointFor(act))}`,
+      `GRIDFLEX_FIRM_MW=${FAC.firm}`, `GRIDFLEX_SCORE=${fmt(lat.score, 0)}`, `GRIDFLEX_DATA_TIME=${lat.time}`].join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(env) : Promise.reject()).then(() => Ops.toast('Slurm environment copied to clipboard.'), () => Ops.toast(env.split('\n').join(' · ')));
+  };
 }
 
 function renderLiveHeader(now) {
@@ -1152,7 +1308,11 @@ function renderLiveHero(now, fc) {
     pause: `Grid shortage stress detected (${fmt(now.shortage_score,0)}). Pause flexible workloads immediately to prevent peak tariffs.`
   };
   document.getElementById('dispatch_desc').textContent = whyMap[act];
-  document.getElementById('dispatch_target_mw').textContent = act === 'run' ? '500 MW (100%)' : act === 'pause' ? '200 MW (Firm only)' : '380 MW';
+  const sp = setpointFor(act), hd = Math.max(0, Math.min(FAC.mw, FAC.contract) - FAC.firm);
+  document.getElementById('dispatch_target_mw').textContent = `${Math.round(sp)} MW` + (act === 'pause' ? ' (firm only)' : act === 'run' ? ' (contract max)' : '');
+  document.getElementById('dir_inf_mw').textContent = Math.round(FAC.firm);
+  document.getElementById('dir_train_mw').textContent = Math.round(hd * 0.8);
+  document.getElementById('dir_tune_mw').textContent = Math.round(hd * 0.2);
 
   const dirInf = document.getElementById('dir_inf');
   const dirTrain = document.getElementById('dir_train');
@@ -1275,95 +1435,12 @@ function renderHeatmap(fc) {
     const t = e.target.dataset && e.target.dataset.t;
     if (!t) { tip.style.display = 'none'; return; }
     const h = idx[t];
-    tip.innerHTML = `<b>${dd(t)} ${hh(t)}</b><br><span style="color:${C[h.act]}">${LABELS[h.act]}</span><br>Grid Stress: <b>${fmt(h.score, 0)}</b> · Solar/Wind: ${fmt(h.surplus, 0)}<br>Risk Probability: ${fmt(h.p_stressed * 100, 0)}%`;
+    tip.innerHTML = `<b>${dd(t)} ${hh(t)}</b><br><span style="color:${C[h.act]}">${LABELS[h.act]}</span><br>Stress <b>${fmt(h.score, 0)}</b> · surplus ${fmt(h.surplus, 0)} · shortage ${fmt(h.shortage, 0)}<br>Stress probability ${fmt(h.p_stressed * 100, 0)}% · ${PLAN_SET.has(t) ? '<b>queue running</b>' : 'no queue'}<br><span style='color:#94a3b8'>Click for details</span>`;
     tip.style.display = 'block';
     tip.style.left = (e.clientX + 14) + 'px';
     tip.style.top = (e.clientY + 14) + 'px';
   };
   el.onmouseleave = () => tip.style.display = 'none';
-}
-
-function setupPlanner(fc) {
-  const opts = fc.hourly.map(h => `<option value="${h.t}">${dd(h.t)} ${hh(h.t)}</option>`).join('');
-  const from = document.getElementById('plan_from'), to = document.getElementById('plan_to');
-  from.innerHTML = opts; to.innerHTML = opts;
-  to.selectedIndex = Math.min(fc.hourly.length - 1, 96);
-
-  document.getElementById('btn_plan').onclick = runPlan;
-  document.getElementById('btn_csv').onclick = exportCSV;
-  runPlan();
-}
-
-function runPlan() {
-  const mw = +document.getElementById('plan_mw').value;
-  const targetMWh = +document.getElementById('plan_mwh').value;
-  const t0 = new Date(document.getElementById('plan_from').value);
-  const t1 = new Date(document.getElementById('plan_to').value);
-  const avoid = document.getElementById('plan_avoid').value === '1';
-
-  const windowHrs = FORECAST.hourly.filter(h => new Date(h.t) >= t0 && new Date(h.t) <= t1);
-  const scoreWeight = h => (h.surplus - h.shortage) - (avoid && h.shortage >= 70 ? 1000 : 0) - (avoid && h.act === 'limit' ? 40 : 0);
-  const sorted = [...windowHrs].sort((a, b) => scoreWeight(b) - scoreWeight(a));
-
-  let needed = targetMWh;
-  PLAN_SET = new Set();
-  PLAN_ROWS = [];
-
-  for (const h of sorted) {
-    if (needed <= 0) break;
-    const alloc = Math.min(mw, needed);
-    PLAN_SET.add(h.t);
-    PLAN_ROWS.push({ ...h, mw: alloc });
-    needed -= alloc;
-  }
-  PLAN_ROWS.sort((a, b) => new Date(a.t) - new Date(b.t));
-
-  const runShare = PLAN_ROWS.filter(h => h.act === 'run').reduce((s, h) => s + h.mw, 0) / Math.max(targetMWh - Math.max(needed, 0), 1);
-  const pauseShare = PLAN_ROWS.filter(h => h.act === 'pause' || h.act === 'limit').reduce((s, h) => s + h.mw, 0) / Math.max(targetMWh - Math.max(needed, 0), 1);
-
-  document.getElementById('plan_results').innerHTML = needed > 0
-    ? `<div style="grid-column:span 3;color:#ef4444;background:rgba(239,68,68,0.1);padding:10px;border-radius:6px"><b>Insufficient Window:</b> ${fmt(needed, 0)} MWh could not be placed. Extend deadline.</div>`
-    : `
-      <div class="stat-box"><div class="title">Clean Hours Match</div><div class="num" style="font-size:22px;color:var(--brand)">${fmt(runShare*100,0)}%</div><div class="sub">Surplus solar absorption</div></div>
-      <div class="stat-box"><div class="title">Peak Gas Avoided</div><div class="num" style="font-size:22px;color:var(--accent)">${fmt((1-pauseShare)*100,0)}%</div><div class="sub">Avoided shortage tariffs</div></div>
-      <div class="stat-box"><div class="title">Total Active Runtime</div><div class="num" style="font-size:22px">${PLAN_ROWS.length} h</div><div class="sub">Within ${windowHrs.length}h window</div></div>
-    `;
-
-  // Merge consecutive blocks
-  const blocks = [];
-  PLAN_ROWS.forEach(h => {
-    const last = blocks[blocks.length - 1];
-    if (last && new Date(h.t) - new Date(last.end) === 3600e3 && last.mw === h.mw) {
-      last.end = h.t;
-      last.acts.add(h.act);
-    } else {
-      blocks.push({ start: h.t, end: h.t, mw: h.mw, acts: new Set([h.act]) });
-    }
-  });
-
-  document.getElementById('scheduled_blocks').innerHTML = blocks.map(b => {
-    const best = [...b.acts].includes('run') ? 'run' : [...b.acts][0];
-    return `
-      <div style="background:var(--card);border:1px solid var(--card-border);padding:8px 12px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:12px">
-        <div>
-          <b>${dd(b.start)} ${hh(b.start)} – ${hh(new Date(new Date(b.end).getTime() + 3600e3))}</b>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-weight:700">${fmt(b.mw, 0)} MW</span>
-          <span style="background:${C[best]};color:#000;padding:2px 6px;border-radius:4px;font-weight:700;font-size:10px">${LABELS[best]}</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  renderHeatmap(FORECAST);
-}
-
-function exportCSV() {
-  const rows = [['timestamp_madrid', 'allocated_mw', 'dispatch_advisory', 'forecast_stress_score', 'risk_probability']]
-    .concat(PLAN_ROWS.map(h => [new Date(h.t).toLocaleString('sv-SE', tz), h.mw, h.act, h.score, h.p_stressed]));
-  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gridflex_schedule.csv'; a.click();
 }
 
 // ================= TAB 2: 2030 SCENARIO =================
@@ -1375,11 +1452,9 @@ function setup2030Tab(sc) {
       btn.classList.add('active');
       activeScenarioKey = btn.dataset.scen;
       render2030Stats();
-      render2030Chart();
     };
   });
   render2030Stats();
-  render2030Chart();
 }
 
 function render2030Stats() {
@@ -1396,41 +1471,6 @@ function render2030Stats() {
     document.getElementById('s_cost_sub').textContent = 'Annual electricity cost';
     document.getElementById('s_curtail_sub').textContent = 'Wasted clean generation';
   }
-}
-
-function render2030Chart() {
-  if (!SCEN2030) return;
-  const ctx = document.getElementById('chart_2030').getContext('2d');
-  const pts = SCEN2030.sample_week_hourly;
-  if (scenChartInstance) scenChartInstance.destroy();
-
-  scenChartInstance = new Chart(ctx, {
-    type: 'line',
-    data: {
-      datasets: [
-        { label: '2030 Solar (76 GW)', data: pts.map(p => ({ x: p.t, y: p.solar_2030_gw })), borderColor: '#facc15', backgroundColor: 'rgba(250,204,21,0.15)', fill: true, pointRadius: 0, borderWidth: 2, yAxisID: 'y', tension: 0.25 },
-        { label: '2024 Solar Baseline (30 GW)', data: pts.map(p => ({ x: p.t, y: p.solar_2024_gw })), borderColor: '#ca8a04', borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5, fill: false, yAxisID: 'y', tension: 0.25 },
-        { label: 'Base Grid Load', data: pts.map(p => ({ x: p.t, y: p.base_load_gw })), borderColor: '#64748b', pointRadius: 0, borderWidth: 1.5, fill: false, yAxisID: 'y', tension: 0.25 },
-        { label: 'Flat 3 GW DC Load', data: pts.map(p => ({ x: p.t, y: p.dc_flat_mw / 1000 })), borderColor: '#94a3b8', borderDash: [5, 5], pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y' },
-        { label: 'GridFlex AI Dispatch (3 GW)', data: pts.map(p => ({ x: p.t, y: p.dc_smart_mw / 1000 })), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.2)', fill: true, pointRadius: 0, borderWidth: 2.5, yAxisID: 'y', tension: 0.25 },
-        { label: '2030 Grid Stress Score', data: pts.map(p => ({ x: p.t, y: p.score_flex })), borderColor: '#ef4444', borderDash: [4, 4], pointRadius: 0, borderWidth: 2, fill: false, yAxisID: 'y2', tension: 0.25 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 10, color: '#94a3b8', font: { size: 11 } } },
-        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y, c.dataset.yAxisID === 'y2' ? 0 : 2)}${c.dataset.yAxisID === 'y2' ? ' Score' : ' GW'}` } }
-      },
-      scales: {
-        x: { type: 'time', time: { displayFormats: { day: 'EEE dd MMM', hour: 'HH:mm' } }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
-        y: { title: { display: true, text: 'GW', color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
-        y2: { position: 'right', min: 0, max: 100, title: { display: true, text: 'Stress Score', color: '#ef4444' }, grid: { display: false }, ticks: { color: '#ef4444' } }
-      }
-    }
-  });
 }
 
 // ================= TAB 3: ROI CALCULATOR =================
