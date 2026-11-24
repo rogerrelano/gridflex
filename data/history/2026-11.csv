@@ -944,4 +944,8 @@
 2026-11-24 19:30:00+01:00,37.5,15.7,37.5,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.064,15.819,35.594,6.073,6.838,21.951,0.42,2.344,0.0,225.96
 2026-11-24 19:45:00+01:00,37.8,15.3,37.8,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.064,15.735,35.734,6.078,7.065,22.272,0.415,2.331,0.0,225.96
 2026-11-24 20:00:00+01:00,38.0,15.2,38.0,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.065,15.705,35.868,6.078,6.749,22.118,0.416,2.105,0.0,226.9
-2026-11-24 20:15:00+01:00,38.4,14.6,38.4,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.064,15.664,36.249,6.082,6.721,22.165,0.415,1.703,0.0,226.9
+2026-11-24 20:15:00+01:00,38.4,14.6,38.4,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.064,15.632,36.228,6.084,6.91,22.35,0.413,1.875,0.0,226.9
+2026-11-24 20:30:00+01:00,38.3,14.7,38.3,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.064,15.703,36.234,6.084,7.109,22.386,0.413,1.919,0.0,225.96
+2026-11-24 20:45:00+01:00,38.5,14.4,38.5,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.065,15.593,36.304,6.09,7.238,22.29,0.413,1.686,0.0,224.08
+2026-11-24 21:00:00+01:00,38.1,15.0,38.1,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.064,15.75,35.989,6.089,6.974,22.214,0.416,2.067,0.0,225.96
+2026-11-24 21:15:00+01:00,38.1,15.1,38.1,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.064,15.72,35.994,6.094,6.848,22.172,0.416,2.067,0.0,224.08
