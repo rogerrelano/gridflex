@@ -135,6 +135,30 @@ Same energy in both plans. The smart plan fills spare-power, low-price hours fir
 
 Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/scheduler.py`).
 
+## 2030 PNIEC scenario & AI data center impact (`scripts/simulate_2030.py`)
+
+Spain's 2030 targets under the official PNIEC:
+- Solar PV: **76 GW** (2.5× 2024 capacity)
+- Wind: **62 GW** (2.0× 2024 capacity)
+- Nuclear: **5.0 GW** (approx −30% as Almaraz retirements begin)
+- Storage: **22 GW** (12 GW utility BESS + 10 GW pumped hydro)
+- AI Data Centers: **3.0 GW** grid connection requests (Madrid, Aragón)
+
+| Metric | 2024 Baseline | 2030 Unmanaged (No Storage) | 2030 PNIEC Standard (Flat DC) | 2030 GridFlex AI (Flexible DC) |
+|---|---|---|---|---|
+| Surplus-stressed time | 5.0% | 26.9% | 27.3% | **27.1%** |
+| Clean energy curtailment | 0.45 TWh | 35.7 TWh | 25.1 TWh | **23.9 TWh (−1.15 TWh)** |
+| 3 GW DC power bill / yr | €229M (scale ref) | €1,649M | €1,389M | **€1,094M (−€295M / −21.2%)** |
+| DC average electricity rate | €87.1 / MWh | €62.6 / MWh | €52.7 / MWh | **€51.9 / MWh** |
+| DC clean energy share | 55.8% | 68.8% | 68.8% | **70.9%** |
+
+Reading:
+1. Under 2030 PNIEC conditions, Spain's solar output peaks over 50 GW, generating massive midday surpluses exceeding national demand by >25 GW.
+2. Even with 22 GW of storage, 25.1 TWh of clean solar/wind would be curtailed (wasted) annually.
+3. Flexible AI data centers (1.5 GW firm + 1.5 GW flexible) directly soak up **1.15 TWh of would-be curtailed clean power**, saving data center operators **€295.1M/year (21.2% power bill discount)** and providing grid frequency stability.
+
+Run: `python scripts/simulate_2030.py` (writes `public/data/scenario_2030.json`).
+
 ## How the score works
 
 Two kinds of stress:
