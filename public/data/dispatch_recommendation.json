@@ -1,15 +1,15 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-11-25T10:23:49.318079Z",
-  "valid_until": "2026-11-25T11:08:49.318082Z",
+  "generated_at": "2026-11-25T11:23:43.743705Z",
+  "valid_until": "2026-11-25T12:08:43.743708Z",
   "grid_telemetry": {
-    "composite_stress_score": 96.9,
-    "surplus_score": 96.9,
-    "shortage_score": 2.9,
+    "composite_stress_score": 97.2,
+    "surplus_score": 97.2,
+    "shortage_score": 2.8,
     "stress_classification": "stressed_surplus",
     "primary_driver": "sync_gw",
-    "ree_inertia_gw": 9.358,
+    "ree_inertia_gw": 9.299,
     "system_inertia_status": "warning_low_inertia",
     "spot_price_eur_mwh": 5.83,
     "tariff_period": "P1 (Peak)"
@@ -38,7 +38,7 @@
     "projected_savings_vs_flat_eur_per_hour": 0.0
   },
   "security": {
-    "nonce": "gf-1795601700",
+    "nonce": "gf-1795605300",
     "signed": false,
     "signature": null,
     "note": "GRIDFLEX_HMAC_KEY not configured: payload is unsigned, agents must not auto-execute"
