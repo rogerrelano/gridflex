@@ -1,44 +1,44 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-11-25T08:23:47.065285Z",
-  "valid_until": "2026-11-25T09:08:47.065288Z",
+  "generated_at": "2026-11-25T09:23:49.797901Z",
+  "valid_until": "2026-11-25T10:08:49.797908Z",
   "grid_telemetry": {
-    "composite_stress_score": 31.6,
-    "surplus_score": 31.6,
-    "shortage_score": 28.1,
-    "stress_classification": "calm_surplus",
-    "primary_driver": "inverter_share",
-    "ree_inertia_gw": 14.539,
-    "system_inertia_status": "nominal",
-    "spot_price_eur_mwh": 144.01,
+    "composite_stress_score": 71.0,
+    "surplus_score": 71.0,
+    "shortage_score": 11.8,
+    "stress_classification": "stressed_surplus",
+    "primary_driver": "sync_gw",
+    "ree_inertia_gw": 10.183,
+    "system_inertia_status": "warning_low_inertia",
+    "spot_price_eur_mwh": 61.01,
     "tariff_period": "P1 (Peak)"
   },
   "dispatch_instruction": {
-    "action": "NORMAL_OPERATION",
-    "target_cluster_power_mw": 380.0,
+    "action": "DISPATCH_FULL_WORKLOAD",
+    "target_cluster_power_mw": 500.0,
     "allocated_firm_power_mw": 200.0,
-    "allocated_flexible_power_mw": 180.0,
+    "allocated_flexible_power_mw": 300.0,
     "ramp_constraints": {
       "max_ramp_rate_mw_per_minute": 20.0,
-      "ramp_duration_minutes": 1,
+      "ramp_duration_minutes": 7,
       "recommended_curve": "trapezoidal_chiller_safe"
     },
     "workload_directives": {
       "inference_partition": "NOMINAL_100_PCT",
-      "llm_pretraining_partition": "NOMINAL_EXECUTION",
+      "llm_pretraining_partition": "BOOST_MAX_COMPUTE",
       "allow_new_batch_submissions": true
     }
   },
   "financial_projection": {
-    "effective_delivered_rate_eur_mwh": 110.8,
-    "wholesale_spot_eur_mwh": 144.01,
+    "effective_delivered_rate_eur_mwh": 85.9,
+    "wholesale_spot_eur_mwh": 61.01,
     "access_tariff_62td_eur_mwh": 41.0,
     "ppa_strike_eur_mwh": 38.0,
-    "projected_savings_vs_flat_eur_per_hour": 50401.0
+    "projected_savings_vs_flat_eur_per_hour": 8055.0
   },
   "security": {
-    "nonce": "gf-1795594500",
+    "nonce": "gf-1795598100",
     "signed": false,
     "signature": null,
     "note": "GRIDFLEX_HMAC_KEY not configured: payload is unsigned, agents must not auto-execute"
