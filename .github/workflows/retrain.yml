@@ -1,17 +1,25 @@
 name: Retrain forecast model
 
-# Retraining often matters more than new inputs: in the rolling test, retraining every
-# quarter gave most of the gain. Run monthly. Downloaded data is cached between runs.
+# Weekly retrain. Backtest Nov 2025-Nov 2026: weekly beat monthly (next-day MAE 9.4 vs 9.9,
+# stressed hours caught 46% vs 42%). Each run passes a safety gate before replacing the model.
+# First run of each month also re-runs the full rolling backtest (slower, refreshes forecast_eval.json).
+# Trigger: cron-job.org (GitHub's own timer is unreliable); the schedule below is a backup.
 on:
   schedule:
-    - cron: "13 2 2 * *"   # 2nd of each month, 02:13 UTC
-  workflow_dispatch: {}
+    - cron: "13 2 * * 1"   # Mondays 02:13 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto = full backtest in the first week of the month, otherwise weekly"
+        type: choice
+        options: [auto, weekly, full]
+        default: auto
 
 permissions:
   contents: write
 
 concurrency:
-  group: update-score
+  group: retrain   # separate from the hourly update so a long retrain never blocks the live score
   cancel-in-progress: false
 
 jobs:
@@ -33,16 +41,25 @@ jobs:
       - name: Train and test
         env:
           ESIOS_TOKEN: ${{ secrets.ESIOS_TOKEN }}
-        run: python scripts/train_forecast.py
+          MODE_INPUT: ${{ inputs.mode }}
+        run: |
+          MODE="${MODE_INPUT:-auto}"
+          if [ "$MODE" = "auto" ]; then
+            if [ "$(date -u +%d)" -le 7 ]; then MODE=full; else MODE=weekly; fi
+          fi
+          echo "Retrain mode: $MODE"
+          python scripts/train_forecast.py --mode "$MODE"
       - name: Commit new model
         run: |
           git config user.name "rogerrelano"
           git config user.email "339037579+rogerrelano@users.noreply.github.com"
-          git pull --rebase origin main
           git add models public/data/forecast_eval.json
           if git diff --cached --quiet; then
             echo "No changes"
           else
-            git commit -m "model: monthly retrain $(date -u +%Y-%m-%d)"
-            git push origin HEAD:main
+            git commit -m "model: weekly retrain $(date -u +%Y-%m-%d)"
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push origin HEAD:main && break
+              sleep 5
+            done
           fi

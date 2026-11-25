@@ -1,6 +1,13 @@
 """Train and test the 1-7 day Grid Stress Score forecast.
 
-    python scripts/train_forecast.py
+    python scripts/train_forecast.py                # full: rolling weekly backtest + gate + save (monthly)
+    python scripts/train_forecast.py --mode weekly  # weekly: gate + save, no backtest (fast)
+    python scripts/train_forecast.py --force        # save even if the gate fails
+Retraining cadence: weekly. In a backtest over Nov 2025-Nov 2026 weekly retraining beat monthly
+(next-day MAE 9.4 vs 9.9, stressed hours caught 46% vs 42%) and quarterly (10.0, 37%); see README.
+Safety gate: before a new model replaces the live one, a copy trained without the last 28 days is
+scored on them. It must produce sane predictions and an error in line with previous retrains
+(models/retrain_log.csv), otherwise the old model is kept and the job fails loudly.
 Steps:
 1. Hourly scores 2024 -> yesterday (Energy-Charts, same data as the reference year).
 2. Past weather forecasts for the same hours, 1..7 days ahead (Open-Meteo Previous Runs).
@@ -8,9 +15,11 @@ Steps:
 4. Re-train on everything and save models/forecast.joblib for the daily forecast.
 Writes public/data/forecast_eval.json (test results for the dashboard and slides).
 """
+import argparse
 import json
 import os
 import sys
+from datetime import datetime
 
 import joblib
 import numpy as np
@@ -25,8 +34,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 CACHE = os.path.join(ROOT, ".cache")
 START = "2024-01-01"
 TEST_START = "2025-11-01"
-FOLDS = ["2025-11-01", "2026-02-01", "2026-05-01", "2026-08-01"]  # rolling test quarters
+FOLD_FREQ = "7D"     # rolling test: retrain every week, as in production
 STRESSED = 70
+HOLDOUT_DAYS = 28    # safety gate window
+GATE_MAE_CEILING = 16.0
+RETRAIN_LOG = os.path.join(ROOT, "models", "retrain_log.csv")
 
 
 def grid_history(end):
@@ -111,7 +123,53 @@ def evaluate(X, y, pred):
     return rows
 
 
+def gate(X, y, cols, end_ts):
+    """Score a candidate trained without the last HOLDOUT_DAYS on those days. Returns (ok, metrics, reasons)."""
+    h0 = end_ts - pd.Timedelta(days=HOLDOUT_DAYS)
+    tr, te = X.index < h0, X.index >= h0
+    reasons = []
+    if te.sum() < 0.8 * HOLDOUT_DAYS * 24 * len(open_meteo.LEADS):
+        reasons.append(f"holdout has only {int(te.sum())} rows: data feed incomplete")
+    m = forecast.fit_all(X[tr], y[tr], X.index[tr] >= h0 - pd.Timedelta(days=92))
+    p = forecast.predict(m, X[te])
+    a = y["score"].values[te]
+    d1 = (X.loc[te, "lead"] == 1).values
+    mae = float(np.abs(p["score"].values - a).mean())
+    mae1 = float(np.abs(p["score"].values[d1] - a[d1]).mean())
+    met = {"holdout_start": h0.strftime("%Y-%m-%d"), "holdout_rows": int(te.sum()), "mae_all_leads": round(mae, 2),
+           "mae_d1": round(mae1, 2), "rank_d1": _day_rank(a[d1], p["score"].values[d1], X.index[te][d1]),
+           "pred_std": round(float(p["score"].std()), 2), "actual_stressed_hours_d1": int((a[d1] >= STRESSED).sum())}
+    if not np.isfinite(p["score"].values).all():
+        reasons.append("non-finite predictions")
+    if met["pred_std"] < 2:
+        reasons.append(f"predictions nearly constant (std {met['pred_std']})")
+    if mae1 > GATE_MAE_CEILING:
+        reasons.append(f"next-day error {mae1:.1f} above ceiling {GATE_MAE_CEILING}")
+    if os.path.exists(RETRAIN_LOG):
+        prev = pd.read_csv(RETRAIN_LOG)
+        prev = prev[prev["status"] == "saved"]["mae_d1"].tail(8)
+        if len(prev) >= 3:
+            limit = max(1.25 * prev.median(), prev.median() + 3)
+            met["gate_limit_d1"] = round(float(limit), 2)
+            if mae1 > limit:
+                reasons.append(f"next-day error {mae1:.1f} vs usual {prev.median():.1f} (limit {limit:.1f})")
+    return not reasons, met, reasons
+
+
+def log_retrain(mode, trained_until, met, status, reasons):
+    row = pd.DataFrame([{"run_at": datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "mode": mode,
+                         "trained_until": trained_until, "status": status, **met, "reasons": "; ".join(reasons)}])
+    if os.path.exists(RETRAIN_LOG):
+        row = pd.concat([pd.read_csv(RETRAIN_LOG), row])
+    os.makedirs(os.path.dirname(RETRAIN_LOG), exist_ok=True)
+    row.to_csv(RETRAIN_LOG, index=False)
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=["full", "weekly"], default="full")
+    ap.add_argument("--force", action="store_true", help="save the model even if the safety gate fails")
+    args = ap.parse_args()
     tz = "Europe/Madrid"
     yesterday = (pd.Timestamp.now(tz=tz) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     print("Grid history...")
@@ -122,46 +180,62 @@ def main():
     extra = load_extras(START, yesterday)
     X, y = dataset(hist, past, extra=extra)
     cols = list(X.columns)
+    end_ts = pd.Timestamp(yesterday, tz=tz) + pd.Timedelta(days=1)
     print(f"Rows: {len(X)}  features: {len(cols)}")
 
-    # Rolling test: for each quarter, train on everything before it, test on it.
-    parts, test = [], np.zeros(len(X), dtype=bool)
-    end_ts = pd.Timestamp(yesterday, tz=tz) + pd.Timedelta(days=1)
-    for i, fs in enumerate(FOLDS):
-        f_start = pd.Timestamp(fs, tz=tz)
-        f_end = pd.Timestamp(FOLDS[i + 1], tz=tz) if i + 1 < len(FOLDS) else end_ts
-        tr = X.index < f_start
-        te = (X.index >= f_start) & (X.index < f_end)
-        m = forecast.fit_all(X[tr], y[tr], X.index[tr] >= f_start - pd.Timedelta(days=92))
-        p = forecast.predict(m, X[te])
-        p["_pos"] = np.flatnonzero(te)  # keep row positions: the index repeats across leads
-        parts.append(p)
-        test |= te
-        print(f"  fold {fs}: tested {int(te.sum())} rows", flush=True)
-    pred = pd.concat(parts).sort_values("_pos")
-    Xt, yt = X.iloc[pred["_pos"].values], y.iloc[pred["_pos"].values]
-    # keep the out-of-sample predictions for the data center simulation
-    pd.DataFrame({"lead": Xt["lead"].values, "surplus_pred": pred["surplus_score"].values,
-                  "shortage_pred": pred["shortage_score"].values, "score_pred": pred["score"].values},
-                 index=Xt.index).to_pickle(os.path.join(CACHE, "rolling_preds.pkl"))
-    results = evaluate(Xt, yt, pred)
-    for r in results:
-        print(r["lead_days"], "MAE model", r["model"]["mae"], "| today", r["same_as_today"]["mae"],
-              "| 7d", r["last_7_days"]["mae"], "| F1 alarm", r["alarm"]["f1"], "today",
-              r["same_as_today"]["stressed"]["f1"], "7d", r["last_7_days"]["stressed"]["f1"],
-              "| rank", r["model"]["within_day_rank"], r["last_7_days"]["within_day_rank"])
+    eval_path = os.path.join(ROOT, "public", "data", "forecast_eval.json")
+    out = json.load(open(eval_path)) if os.path.exists(eval_path) else {}
+    if args.mode == "full":
+        # Rolling test: every week, train on everything before it and forecast that week.
+        folds = list(pd.date_range(pd.Timestamp(TEST_START, tz=tz), end_ts, freq=FOLD_FREQ))
+        parts, test = [], np.zeros(len(X), dtype=bool)
+        for i, f_start in enumerate(folds):
+            f_end = folds[i + 1] if i + 1 < len(folds) else end_ts
+            tr = X.index < f_start
+            te = (X.index >= f_start) & (X.index < f_end)
+            if not te.any():
+                continue
+            m = forecast.fit_all(X[tr], y[tr], X.index[tr] >= f_start - pd.Timedelta(days=92))
+            p = forecast.predict(m, X[te])
+            p["_pos"] = np.flatnonzero(te)  # keep row positions: the index repeats across leads
+            parts.append(p)
+            test |= te
+            print(f"  fold {f_start:%Y-%m-%d}: tested {int(te.sum())} rows", flush=True)
+        pred = pd.concat(parts).sort_values("_pos")
+        Xt, yt = X.iloc[pred["_pos"].values], y.iloc[pred["_pos"].values]
+        # keep the out-of-sample predictions for the data center simulation
+        pd.DataFrame({"lead": Xt["lead"].values, "surplus_pred": pred["surplus_score"].values,
+                      "shortage_pred": pred["shortage_score"].values, "score_pred": pred["score"].values},
+                     index=Xt.index).to_pickle(os.path.join(CACHE, "rolling_preds.pkl"))
+        results = evaluate(Xt, yt, pred)
+        for r in results:
+            print(r["lead_days"], "MAE model", r["model"]["mae"], "| today", r["same_as_today"]["mae"],
+                  "| 7d", r["last_7_days"]["mae"], "| F1 alarm", r["alarm"]["f1"], "today",
+                  r["same_as_today"]["stressed"]["f1"], "7d", r["last_7_days"]["stressed"]["f1"],
+                  "| rank", r["model"]["within_day_rank"], r["last_7_days"]["within_day_rank"])
+        out.update({"train": {"start": START, "end": TEST_START, "rows": int((X.index < pd.Timestamp(TEST_START, tz=tz)).sum())},
+                    "test": {"start": TEST_START, "end": yesterday, "rows": int(test.sum()), "method": "rolling, retrained every week"},
+                    "stressed_threshold": STRESSED, "by_lead": results,
+                    "note": "Test on hours the model never saw. Weather = forecasts really issued k days before."})
+
+    print(f"Safety gate on the last {HOLDOUT_DAYS} days...")
+    ok, met, reasons = gate(X, y, cols, end_ts)
+    print("  ", met, "OK" if ok else f"FAILED: {reasons}")
+    if not ok and not args.force:
+        log_retrain(args.mode, yesterday, met, "rejected", reasons)
+        print("Gate failed: keeping the current model. Use --force to override after checking the data.")
+        sys.exit(2)
 
     final = forecast.fit_all(X, y, X.index >= end_ts - pd.Timedelta(days=92))
     os.makedirs(os.path.join(ROOT, "models"), exist_ok=True)
     joblib.dump({"models": final, "columns": cols, "trained_until": yesterday},
                 os.path.join(ROOT, "models", "forecast.joblib"), compress=3)
+    log_retrain(args.mode, yesterday, met, "saved" if ok else "forced", reasons)
 
-    out = {"train": {"start": START, "end": FOLDS[0], "rows": int((X.index < pd.Timestamp(FOLDS[0], tz=tz)).sum())},
-           "test": {"start": FOLDS[0], "end": yesterday, "rows": int(test.sum()), "method": "rolling, retrained every quarter"},
-           "stressed_threshold": STRESSED, "by_lead": results,
-           "inputs": {"score_models": final["reg_cols"], "alarm_model": final["alarm_cols"]},
-           "note": "Test on hours the model never saw. Weather = forecasts really issued k days before."}
-    with open(os.path.join(ROOT, "public", "data", "forecast_eval.json"), "w") as f:
+    out["inputs"] = {"score_models": final["reg_cols"], "alarm_model": final["alarm_cols"]}
+    out["latest_retrain"] = {"mode": args.mode, "trained_until": yesterday, "gate": met,
+                             "status": "saved" if ok else "forced", "cadence": "weekly"}
+    with open(eval_path, "w") as f:
         json.dump(out, f, indent=1)
     print("Saved models/forecast.joblib and public/data/forecast_eval.json")
 

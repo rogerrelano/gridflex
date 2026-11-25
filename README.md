@@ -24,9 +24,10 @@ Every evening the model forecasts the score for each hour of the next 7 days.
   holidays, last week's scores. The score models also get **expected solar and wind GW**
   (forecast sun/wind × installed capacity from ESIOS), because Spain's solar grew from 30 to 57 GW since 2024.
 - **Models:** gradient-boosted trees (scikit-learn): two for the score, one "alarm" classifier for stressed hours.
-- **Honest test:** rolling. For each quarter from Nov 2025 to Nov 2026, train on everything before it, test on it.
+- **Honest test:** rolling, Nov 2025 to Nov 2026: train on everything before each period, test on it. The table below
+  used quarterly periods; the monthly full retrain now re-runs it with weekly periods and refreshes `forecast_eval.json`.
   Weather inputs are the forecasts Open-Meteo really issued k days before (no peeking at real weather).
-- **Retrained every month** (`.github/workflows/retrain.yml`).
+- **Retrained every week** with a safety gate (`.github/workflows/retrain.yml`, see *Retraining* below).
 
 | Days ahead | Error: model | Error: best simple guess | Within-day ranking* model / simple | Stressed hours caught: model / simple |
 |---|---|---|---|---|
@@ -49,15 +50,36 @@ About half of the alarms are right (precision 45–53%).
 | A + post-blackout flag | 11.59 | 0.519 | 0.583 |
 | A + all of the above | 12.24 | 0.493 | 0.516 |
 
-Lessons: the biggest gain came from **retraining every quarter** (vs. one model trained once),
+Lessons: the biggest gain came from **retraining often** (vs. one model trained once),
 not from new inputs. Past scores already carry most of the trend. Expected solar/wind GW helps the score
 a little, so the score models use it; the alarm works best without extras. Nuclear outages and a
 post-blackout flag did not help. Adding everything made it worse (too many trend-like inputs).
 
-Retrain by hand (about 15 min the first time, data is cached in `.cache/`):
+### Retraining: how often, and the safety gate
+
+Each retrain fits the models from scratch on all hours since 1 Jan 2024 (expanding window, fixed
+hyper-parameters); the alarm threshold is re-tuned on the last 92 days. A fit takes about 10 seconds.
+Same rolling year (Nov 2025–Nov 2026), only the retraining cadence changes (score models):
+
+| Retrain | Next-day error | Ranking | Stressed hours caught | 7-day error | Fits / year |
+|---|---|---|---|---|---|
+| Never (model from Nov 2025) | 10.78 | 0.64 | 28% | 13.25 | 1 |
+| Quarterly | 10.04 | 0.67 | 37% | 12.92 | 5 |
+| Monthly | 9.93 | 0.68 | 42% | 12.92 | 13 |
+| **Weekly** | **9.41** | **0.70** | **46%** | **11.98** | 56 |
+
+Weekly wins at every lead time and in 9 of 13 months, so production retrains **every Monday**.
+A retrain can also make things worse (April 2026: the monthly model was worse than the older quarterly one),
+so before a new model replaces the live one it must pass a **gate**: a copy trained without the last 28 days
+is scored on them; predictions must be finite and not flat, the holdout must be complete, and the next-day
+error must stay under an absolute ceiling (16) and within 1.25× the median of recent retrains
+(`models/retrain_log.csv`). If it fails, the old model stays and the job fails visibly. The first run of each
+month also re-runs the full weekly rolling backtest and refreshes `public/data/forecast_eval.json`.
 
 ```bash
-python scripts/train_forecast.py   # writes models/forecast.joblib + public/data/forecast_eval.json
+python scripts/train_forecast.py                 # full backtest + gate + save (~30 min, data cached in .cache/)
+python scripts/train_forecast.py --mode weekly   # gate + save only (a few minutes)
+python scripts/train_forecast.py --force         # save even if the gate fails (after checking the data)
 ```
 
 ## Does the score match real grid trouble? (`scripts/validate_voltage.py`)

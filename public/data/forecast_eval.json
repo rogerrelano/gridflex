@@ -326,5 +326,20 @@
    "lead"
   ]
  },
- "note": "Test on hours the model never saw. Weather = forecasts really issued k days before."
+ "note": "Test on hours the model never saw. Weather = forecasts really issued k days before.",
+ "latest_retrain": {
+  "mode": "weekly",
+  "trained_until": "2026-11-24",
+  "gate": {
+   "holdout_start": "2026-10-28",
+   "holdout_rows": 4704,
+   "mae_all_leads": 12.68,
+   "mae_d1": 11.17,
+   "rank_d1": 0.631,
+   "pred_std": 15.02,
+   "actual_stressed_hours_d1": 92
+  },
+  "status": "saved",
+  "cadence": "weekly"
+ }
 }
