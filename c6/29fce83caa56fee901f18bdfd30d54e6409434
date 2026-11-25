@@ -1,0 +1,35 @@
+public/data/forecast_track.json
+  s_f9eeef42a59011::t_b8b4ffa1ccc674 1
+public/js/gridflex-ops.js
+  s_f9eeef42a59011::t_2934e8b817abb3 357,369,429,454-496,565,631,656-658,667
+  s_f9eeef42a59011::t_bf8f4f2bd773d3 589
+scripts/track_forecast.py
+  s_f9eeef42a59011::t_b8b4ffa1ccc674 24,28,34-37,86,103-108,156
+tests/test_signing_agent.py
+  s_f9eeef42a59011::t_bf8f4f2bd773d3 39-53
+public/index.html
+  s_f9eeef42a59011::t_f5bb56f0261956 694-709,901-966,969-971,1007,1050,1258-1259,1578-1579
+  s_f9eeef42a59011::t_2934e8b817abb3 9,1237-1238
+README.md
+  ai_agent 240-248
+data/forecast_archive.csv
+  s_f9eeef42a59011::t_b8b4ffa1ccc674 1-2017
+public/css/ops.css
+  s_f9eeef42a59011::t_f5bb56f0261956 85-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "c629fce83caa56fee901f18bdfd30d54e6409434",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
