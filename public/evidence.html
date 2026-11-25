@@ -66,6 +66,28 @@
     <canvas id="backtest"></canvas>
     <div class="note" id="btnote"></div>
   </section>
+  <section class="card wide" id="whynot">
+    <h2>Why is the score high today without a blackout? What changed since 28 April 2025</h2>
+    <div style="font-size:14px;line-height:1.6;max-width:980px">
+      <p style="margin-top:0"><b>The score measures fragile conditions, not the blackout itself.</b> It looks at how much power comes through
+      inverters (solar, wind), how many spinning plants are online (inertia) and how much surplus there is. Those conditions raise the risk of
+      overvoltage. A blackout also needs a trigger (a voltage oscillation, then plants disconnecting in a chain). Before 28 April 2025 the grid had
+      already been "stressed" on many days in a row without any blackout, and today it is stressed again at midday, because Spain
+      keeps adding solar. High stress is <i>necessary</i> for this kind of event, not <i>sufficient</i>.</p>
+      <p><b>What is different now</b> is mostly what we cannot see in public data:</p>
+      <ul style="margin:6px 0 10px 18px;padding:0">
+        <li><b>The operator runs the system more defensively.</b> After the blackout Red Eléctrica reported operating in a reinforced mode, scheduling more
+        synchronous plants (gas, hydro) for voltage control. Our data is consistent with this: <span id="why_fix"></span></li>
+        <li><b>Voltage control is stricter</b>: the rules and checks on how plants, including renewables, must control voltage were tightened. Confirm the
+        current text with REE and CNMC; it keeps changing.</li>
+        <li><b>The score cannot see any of it.</b> It has no voltage or reactive-power data (not public), and "spinning plants" counts what is online,
+        not what is controlling voltage.</li>
+      </ul>
+      <p style="margin-bottom:0"><b>How to read it.</b> The score is an indicator of risky conditions, not a prediction of blackouts. A high score today means
+      the grid depends on the operator's extra measures, which cost money (redispatch) and use gas plants. That is where a flexible data center helps: it
+      soaks up the midday surplus, so the system needs fewer of those measures. It does not rely on the operator's defences holding.</p>
+    </div>
+  </section>
   <section class="card wide">
     <h2>Is it getting worse? Share of time the grid hits "stressed" (surplus side)</h2>
     <canvas id="trend"></canvas>
@@ -145,6 +167,17 @@ async function load(){
     `At 12:30 on 28 April 2025 the surplus score was ${fmt(s.surplus_score,0)} (${s.level}). ` +
     `From ${s.stressed_streak_start.slice(5)} the grid hit "stressed" every day (${s.stressed_streak_days} days in a row) — a two-week warning. ` +
     `But the score cannot say which day: 28 April ranked ${s.rank_of_28_april_daily_max_in_april} of ${s.days_in_april} April days.`;
+
+  try {
+    const v = await (await fetch('data/validation.json',{cache:'no-store'})).json();
+    const m = v.on_market_schedule || v, b = m.before_blackout, a2 = m.after_blackout;
+    const pct = (x, y) => Math.round((x / y - 1) * 100);
+    const bl = b.all_fixes_mw.mean_by_level, al = a2.all_fixes_mw.mean_by_level, bv = b.voltage_fix_mw.mean_by_level, av = a2.voltage_fix_mw.mean_by_level;
+    document.getElementById('why_fix').textContent =
+      `before the blackout, REE ordered ${pct(bl.stressed, bl.calm) > 0 ? '+' : ''}${pct(bl.stressed, bl.calm)}% more corrective generation in stressed hours than in calm hours; ` +
+      `since then it orders about ${Math.round(al.calm)} MW even in calm hours (${Math.round(bl.calm)} MW before), and voltage-related orders in stressed hours are ` +
+      `${pct(av.stressed, av.calm) > 0 ? '+' : ''}${pct(av.stressed, av.calm)}% against ${pct(bv.stressed, bv.calm)}% before. The system is being held up all day, not only when the score is high.`;
+  } catch (e) { document.getElementById('why_fix').textContent = 'see the validation against REE redispatch in the README.'; }
 
   const tr = await (await fetch('data/trend.json',{cache:'no-store'})).json();
   const ys = tr.years;
