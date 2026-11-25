@@ -1,0 +1,35 @@
+.github/workflows/retrain.yml
+  s_f9eeef42a59011::t_b4d2a0f4fd1510 3-6,9-16,44-51,60
+  s_f9eeef42a59011::t_a8e1f99e268c67 22,61-64
+public/data/forecast.json
+  s_f9eeef42a59011::t_beb66f5a9f9e5f 1
+README.md
+  ai_agent 27-28
+  s_f9eeef42a59011::t_ccfb72182b1174 30,53,58-77,80-82
+models/retrain_log.csv
+  s_f9eeef42a59011::t_901a251d98c4e1 1-2
+scripts/train_forecast.py
+  s_f9eeef42a59011::t_98280cedb751ee 3-10,18,22,37,39-41,126-167,169-172,183,186-227,233,235-238
+data/forecast_archive.csv
+  s_f9eeef42a59011::t_beb66f5a9f9e5f 1514-1681
+public/data/forecast_eval.json
+  s_f9eeef42a59011::t_901a251d98c4e1 329-344
+public/data/forecast_track.json
+  s_f9eeef42a59011::t_beb66f5a9f9e5f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "f2fcb65fea58805482dd914ca5e82aed2352ce40",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
