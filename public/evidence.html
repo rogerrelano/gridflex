@@ -27,6 +27,10 @@
   .kpi b { display:block; font-size:22px; } .kpi span { color:var(--muted); font-size:12px; }
   .note { color:var(--muted); font-size:12px; margin-top:10px; }
   canvas { max-height:320px; }
+  .prose { font-size:14px; line-height:1.65; text-align:justify; hyphens:auto; -webkit-hyphens:auto; max-width:920px; margin:0 auto; }
+  .prose p, .prose ul { margin:0 0 12px; }
+  .prose li { margin-bottom:6px; }
+
   footer { color:var(--muted); font-size:12px; padding:0 32px 32px; }
   a { color:var(--accent); }
   @media (max-width:900px){ .now,.facts{grid-column:span 12;} .grid{grid-template-columns:repeat(2,1fr);} }
@@ -68,7 +72,7 @@
   </section>
   <section class="card wide" id="whynot">
     <h2>Why is the score high today without a blackout? What changed since 28 April 2025</h2>
-    <div style="font-size:14px;line-height:1.6;max-width:980px">
+    <div class="prose">
       <p style="margin-top:0"><b>The score measures fragile conditions, not the blackout itself.</b> It looks at how much power comes through
       inverters (solar, wind), how many spinning plants are online (inertia) and how much surplus there is. Those conditions raise the risk of
       overvoltage. A blackout also needs a trigger (a voltage oscillation, then plants disconnecting in a chain). Before 28 April 2025 the grid had
