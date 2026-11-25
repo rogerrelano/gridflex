@@ -1,0 +1,19 @@
+public/index.html
+  s_f9eeef42a59011::t_b11c7a5e0cdafe 9,1067,1224-1225,1547-1559,1568,1570
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "3faef3c30dc5bac677185d3d9b62eb1ca9ba4991",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
