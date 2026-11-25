@@ -514,6 +514,70 @@ const Ops = (() => {
     };
   }
 
+
+  // ---------- forecast vs actual ----------
+  let trackChart = null;
+  function renderTrack(tr) {
+    if (!tr || !tr.series) { $('track_card').hidden = true; return; }
+    const live = Object.fromEntries((tr.by_lead || []).map(b => [b.lead_days, b]));
+    const bt = Object.fromEntries(((tr.backtest && tr.backtest.by_lead) || []).map(b => [b.lead_days, b]));
+    const v = (x, d = 1) => x == null ? '–' : Number(x).toFixed(d);
+    const pct = x => x == null ? '–' : Math.round(x * 100) + '%';
+    const rows = [1, 2, 3, 5, 7].filter(l => live[l] || bt[l]).map(l => {
+      const L = live[l], B = bt[l];
+      return `<tr><td><b>${l} day${l > 1 ? 's' : ''}</b></td><td>${L ? v(L.mae) : '–'} <span style="color:var(--text-dim)">/ ${B ? v(B.mae) : '–'}</span></td>
+        <td>${L ? v(L.within_day_rank, 2) : '–'} <span style="color:var(--text-dim)">/ ${B ? v(B.within_day_rank, 2) : '–'}</span></td>
+        <td>${L && L.actual_stressed_hours ? `${L.caught}/${L.actual_stressed_hours}` : '–'} <span style="color:var(--text-dim)">/ ${B ? pct(B.alarm_recall) : '–'}</span></td>
+        <td style="color:var(--text-muted)">${L ? n0(L.hours) + ' h' : '–'}</td></tr>`;
+    }).join('');
+    $('track_table').innerHTML = `<thead><tr><th>Ahead</th><th title="Average error in score points (0–100)">Avg error</th><th title="How well it orders the hours of a day, 1 = perfect">Hour ranking</th><th title="Stressed hours flagged in advance">Stress caught</th><th>Scored</th></tr></thead><tbody>${rows}</tbody>`;
+    $('track_events').innerHTML = (tr.events || []).slice(-4).reverse().map(e => {
+      const ok = e.hours_flagged_d1 >= e.hours, some = e.hours_flagged_d1 > 0;
+      return `<div class="feed-item" style="grid-template-columns:auto 1fr"><span class="sev ${ok ? 'info' : some ? 'warning' : 'critical'}" ${ok ? 'style="background:var(--run)"' : ''}>${ok ? 'caught' : some ? 'partly' : 'missed'}</span>
+        <div style="font-size:12px"><b>${e.kind} stress · ${dd(e.start)} ${hh(e.start)} · ${e.hours} h, peak ${v(e.peak, 0)}</b><br>
+        <span style="color:var(--text-muted)">${e.had_forecast ? `Day-ahead forecast peaked at ${v(e.forecast_peak_d1, 0)} and flagged ${e.hours_flagged_d1} of ${e.hours} hours.` : 'No archived day-ahead forecast for these hours.'}</span></div></div>`;
+    }).join('') || '<div class="note">No stressed hours since tracking started.</div>';
+    const since = tr.live_since ? dd(tr.live_since) : '–', bl = tr.baseline || {};
+    $('track_desc').textContent = `Live since ${since} · ${tr.forecasts_archived} forecasts archived · scored up to ${tr.scored_until ? dd(tr.scored_until) + ' ' + hh(tr.scored_until) : '–'}. Each hour is scored against the most recent forecast issued before it.`;
+    $('track_note').innerHTML = `Figures are <b>live / backtest</b> (backtest: ${tr.backtest ? esc(tr.backtest.period) : '–'}, ~9,300 hours per lead time). `
+      + (bl.mae != null ? `On the same next-day hours, "same hour yesterday" averaged an error of <b>${v(bl.mae)}</b> against <b>${v(bl.model_mae_same_hours)}</b> for the model. ` : '')
+      + `Live samples are small for now, so read them as a check that the backtest holds, not as a new estimate. "Stress caught" means the forecast score was ≥ 70 or the stress probability ≥ 50%.`;
+    const pts = k => tr.series.map(r => ({ x: r.t, y: r[k] }));
+    const ds = [
+      { label: 'Actual', data: pts('actual'), borderColor: '#f1f5f9', borderWidth: 2 },
+      { label: 'Forecast 1 day ahead', data: pts('d1'), borderColor: '#38bdf8', borderWidth: 2, borderDash: [5, 3] },
+      { label: 'Forecast 3 days ahead', data: pts('d3'), borderColor: '#a855f7', borderWidth: 1.5, borderDash: [2, 3] },
+      { label: 'Stressed (70)', data: tr.series.map(r => ({ x: r.t, y: 70 })), borderColor: 'rgba(239,68,68,.6)', borderWidth: 1, borderDash: [2, 2] },
+    ].map(d => Object.assign({ pointRadius: 0, fill: false, tension: 0.25, spanGaps: false }, d));
+    if (trackChart) trackChart.destroy();
+    trackChart = new Chart($('chart_track').getContext('2d'), { type: 'line', data: { datasets: ds }, options: {
+      responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y, 0)}` } } },
+      scales: { x: { type: 'time', time: { displayFormats: { day: 'EEE dd', hour: 'HH:mm' } }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+        y: { min: 0, max: 100, title: { display: true, text: 'Stress score', color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } } } } });
+  }
+
+  // ---------- research evidence (embedded, same tab) ----------
+  let evidenceLoaded = false;
+  function loadEvidence() {
+    const fr = $('evidence_frame');
+    if (evidenceLoaded) return;
+    evidenceLoaded = true;
+    fr.addEventListener('load', () => {
+      try {
+        const doc = fr.contentDocument;
+        doc.querySelectorAll('a[href="index.html"], a[href="./index.html"], a[href="/"]').forEach(a => {
+          const sub = a.closest('.sub'); a.remove(); if (sub) sub.innerHTML = sub.innerHTML.replace(/\s*$/, '');
+        });
+        doc.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+        doc.documentElement.style.overflow = 'hidden';
+        const fit = () => { fr.style.height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight) + 'px'; };
+        fit(); new ResizeObserver(fit).observe(doc.body); setTimeout(fit, 1500);
+      } catch (e) { /* cross-origin: keep fixed height with internal scroll */ fr.style.height = '85vh'; }
+    });
+    fr.src = 'evidence.html?embed=1';
+  }
+
   // ---------- wiring ----------
   function refreshQueueViews() { renderQueue(); renderGantt(); buildNomination(); syncHeatmap(); renderAlerts(); }
   function refreshAll() {
@@ -548,7 +612,8 @@ const Ops = (() => {
     if (SCEN2030) setup2030(SCEN2030);
     loadJobs();
     refreshAll();
+    fetch('data/forecast_track.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(renderTrack).catch(() => renderTrack(null));
     setInterval(() => { renderStatus(); renderAlerts(); buildNomination(); }, 60000);
   }
-  return { init, render2030Week, hourDetail, toast };
+  return { init, render2030Week, hourDetail, toast, loadEvidence };
 })();

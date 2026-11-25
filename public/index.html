@@ -6,7 +6,7 @@
 <title>GridFlex Enterprise · AI Workload & Power Orchestrator</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<link rel="stylesheet" href="css/ops.css?v=7">
+<link rel="stylesheet" href="css/ops.css?v=8">
 <style>
   :root {
     --bg: #090d16;
@@ -629,7 +629,7 @@
     <button class="tab-btn" data-tab="tab-roi">📊 Cluster ROI</button>
     <button class="tab-btn" data-tab="tab-services">🏛 Grid Services</button>
     <button class="tab-btn" data-tab="tab-api">🔌 API & Slurm</button>
-    <a href="evidence.html" class="tab-btn" style="text-decoration:none">📑 Research Evidence</a>
+    <button class="tab-btn" data-tab="tab-evidence">📑 Research Evidence</button>
   </nav>
 
   <div class="nav-right">
@@ -776,6 +776,28 @@
       </div>
       <div class="hm-grid" id="heatmap_container" role="grid" aria-label="7-day hourly dispatch forecast"></div>
       <div class="hour-detail" id="hour_detail"><div style="grid-column:1/-1;color:var(--text-muted)">Click any hour to see its forecast, tariff period, recommended setpoint and what your queue runs then.</div></div>
+    </section>
+
+    <section class="card" style="margin-bottom:16px" id="track_card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Forecast vs actual · live track record</h3>
+          <div class="card-desc" id="track_desc">Every forecast is archived when issued and scored against the measured score once the hour has passed.</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="chip"><i style="background:#f1f5f9"></i>Actual</span>
+          <span class="chip"><i style="background:#38bdf8"></i>Forecast 1 day ahead</span>
+          <span class="chip"><i style="background:#a855f7"></i>Forecast 3 days ahead</span>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="c7"><canvas id="chart_track" style="max-height:260px"></canvas></div>
+        <div class="c5">
+          <div class="tbl-wrap" style="max-height:none"><table class="tbl" id="track_table"></table></div>
+          <div id="track_events" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="note" id="track_note" style="margin-top:12px"></div>
     </section>
 
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -1113,6 +1135,11 @@
     </div>
   </div>
 
+  <!-- ================= TAB: RESEARCH EVIDENCE ================= -->
+  <div id="tab-evidence" class="tab-pane">
+    <iframe id="evidence_frame" title="Research evidence" style="width:100%;border:0;min-height:80vh;display:block;background:transparent" loading="lazy"></iframe>
+  </div>
+
   <!-- ================= TAB 4: API & CLUSTER INTEGRATION ================= -->
   <div id="tab-api" class="tab-pane">
     <div class="card" style="margin-bottom:16px">
@@ -1186,7 +1213,7 @@ python3 scripts/gridflex_agent.py \
     <span style="font-size:11px">Data Feeds: Red Eléctrica de España (ESIOS), OMIE, Energy-Charts / ENTSO-E Transparency.</span>
   </div>
   <div style="display:flex;gap:16px">
-    <a href="evidence.html">Academic Evidence</a>
+    <a href="#evidence" onclick="setTab('tab-evidence');return false">Academic Evidence</a>
     <a href="#tab-api" onclick="setTab('tab-api')">REST Endpoints</a>
     <a href="https://github.com/rogerrelano/spanish-electricity-grid-stress" target="_blank">GitHub Repository</a>
   </div>
@@ -1194,8 +1221,8 @@ python3 scripts/gridflex_agent.py \
 
 <div class="tooltip" id="tooltip"></div>
 
-<script src="js/planner2030.js?v=7"></script>
-<script src="js/gridflex-ops.js?v=7"></script>
+<script src="js/planner2030.js?v=8"></script>
+<script src="js/gridflex-ops.js?v=8"></script>
 <script>
 const C = { run: '#10b981', normal: '#64748b', limit: '#f59e0b', pause: '#ef4444' };
 const LABELS = {
@@ -1218,6 +1245,8 @@ function setTab(tabId) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
   if (tabId === 'tab-2030') Ops.render2030Week();
+  if (tabId === 'tab-evidence') Ops.loadEvidence();
+  window.scrollTo({ top: 0 });
   try { history.replaceState(null, '', '#' + tabId.replace('tab-', '')); } catch (e) { /* sandboxed */ }
 }
 
