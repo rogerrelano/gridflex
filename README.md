@@ -237,11 +237,15 @@ GET /api/v1?view=dispatch|forecast|nomination&facility_mw=500&firm_mw=200&contra
 
 ## Dashboard (`public/index.html`)
 
-Tabs: Live Dispatcher · Workload Queue (job classes, auto-scheduler inside contracted capacity, drag-and-drop
-7-day Gantt, BRP nomination table + CSV) · Alerts (rules, feed, bell + banner, simulated Slack / PagerDuty / email
-payloads; nothing is sent) · 2030 Capacity Planner (presets + sliders) · Cluster ROI · Grid Services (REE services
-map, readiness checklist, revenue estimator; notes in `docs/grid_services_regulatory.md`) · API & Slurm (live
-console). The facility selector rescales every view. Queue, alert rules and 2030 inputs are kept per browser.
+First screen: directive + target MW, then **what it saves** (one figure, with an expandable table explaining the four
+savings numbers: idealised 12.0%, realistic 10.7% spot / 4.1% enterprise, 2030 1.6%) and **can I trust it** (live
+next-day error, data age, signature state). Tabs: Live Dispatcher · Workload Queue (job classes, auto-scheduler inside
+contracted capacity, drag-and-drop 7-day Gantt, BRP nomination table + CSV, savings calculator) · 2030 Capacity Planner
+(presets + sliders) · Grid Services (REE services map, readiness checklist, revenue estimator; notes in
+`docs/grid_services_regulatory.md`) · API & Slurm (live console) · Research Evidence (embedded). Alerts open as a side
+drawer from the bell (rules, feed, simulated Slack / PagerDuty / email payloads; nothing is sent). The facility selector
+rescales every view. Queue, alert rules and 2030 inputs are kept per browser. The live scorecard also splits next-day
+error by model version, to check whether the REE net-load inputs hold up out of sample.
 The UX audit brief for a sector designer is in `docs/ux_audit_prompt.md`.
 
 ## How the score works

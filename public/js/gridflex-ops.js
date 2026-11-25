@@ -354,7 +354,7 @@ const Ops = (() => {
       ban.hidden = false; ban.className = `alert-banner sev-${top.sev}`;
       ban.innerHTML = `<div><span class="sev ${top.sev}">${top.sev}</span> <b style="margin-left:6px">${esc(top.title)}</b> <span style="color:var(--text-muted)">· ${ttb(top)} · ${esc(top.action)}</span></div>
         <div style="display:flex;gap:6px"><button class="btn" id="ban_view">View alerts</button><button class="btn" id="ban_ack">Acknowledge</button></div>`;
-      $('ban_view').onclick = () => setTab('tab-alerts');
+      $('ban_view').onclick = () => openDrawer(true);
       $('ban_ack').onclick = () => { ACKED.add(top.id); store.set('acked', [...ACKED].slice(-300)); renderAlerts(); };
     } else ban.hidden = true;
   }
@@ -366,7 +366,7 @@ const Ops = (() => {
     [...Object.values(ruleIds), 'c_slack', 'c_pd', 'c_mail'].forEach(id => $(id).addEventListener('change', read));
     $('r_ackall').onclick = () => { EVENTS.forEach(e => ACKED.add(e.id)); store.set('acked', [...ACKED].slice(-300)); renderAlerts(); };
     $('r_defaults').onclick = () => { RULES = Object.assign({}, RULE_DEFAULTS); store.set('rules', RULES); fill(); renderAlerts(); };
-    $('alert_bell').onclick = () => setTab('tab-alerts');
+    $('alert_bell').onclick = () => openDrawer(true);
   }
 
   // ---------- header status ----------
@@ -426,6 +426,7 @@ const Ops = (() => {
       + statBox('Hours at full flex', n0(RUN.site_full_flex_hours), 'flexible partition fully on curtailed power')
       + statBox('Battery cycles / yr', INP.siteBessMW > 0 ? n0(RUN.site_bess_cycles) : '–', INP.siteBessMW > 0 ? `${n0(RUN.site_bess_soaked_gwh)} GWh shifted to night` : 'no co-located battery');
     render2030Week();
+    if (!run2030.noted) { run2030.noted = true; setTimeout(note2030, 0); }
   }
   let weekChart = null;
   function render2030Week() {
@@ -448,6 +449,49 @@ const Ops = (() => {
         tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y, 1)} GW` } } },
       scales: { x: { type: 'time', time: { displayFormats: { day: 'EEE dd MMM', hour: 'HH:mm' } }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
         y: { title: { display: true, text: 'GW', color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } } } } });
+  }
+
+
+  // ---------- alerts drawer ----------
+  let drawerOpener = null;
+  function openDrawer(open) {
+    const d = $('tab-alerts'), bd = $('drawer_backdrop');
+    if (open) drawerOpener = document.activeElement;
+    d.classList.toggle('open', open); bd.hidden = !open; d.setAttribute('aria-hidden', String(!open));
+    if (open) { renderAlerts(); $('drawer_close').focus(); } else if (drawerOpener && drawerOpener.focus) drawerOpener.focus();
+  }
+
+  // ---------- story: what it saves / can I trust it ----------
+  let WEEK_STUDY = null, TRACK = null;
+  function renderStory() {
+    if (!SCHEDULER || !$('story_sav')) return;
+    const ent = SCHEDULER.enterprise_ppa || SCHEDULER, spot = SCHEDULER, k = FAC.mw / 500;
+    const savE = ent.savings.cost_eur_m * k, savS = spot.savings.cost_eur_m * k;
+    $('story_sav').textContent = '€' + n1(savE) + 'M / yr';
+    $('story_sav_sub').innerHTML = `${n1(ent.savings.cost_pct * 100)}% of the power bill with a 70% PPA + 6.2TD tariffs, ${n1(ent.savings.co2_pct * 100)}% less CO₂. On pure spot: €${n1(savS)}M (${n1(spot.savings.cost_pct * 100)}%). Scaled from a 500 MW study to ${n0(FAC.mw)} MW.`;
+    const rows = [];
+    if (WEEK_STUDY) rows.push(['Idealised week-ahead planning', n1(WEEK_STUDY.plans.week_forecast.saving_vs_flat_pct * 100) + '%', 'Spot prices, no ramp limits, no tariffs. Shows the value of the forecast: a perfect one gives ' + n1(WEEK_STUDY.plans.week_perfect.saving_vs_flat_pct * 100) + '%.']);
+    rows.push(['Realistic scheduler, spot billing', n1(spot.savings.cost_pct * 100) + '%', 'Adds ramp limits, ≥3 h blocks, checkpoint overhead, 6.2TD tariffs. This is what the queue and agent do.']);
+    rows.push(['Realistic scheduler, enterprise billing', n1(ent.savings.cost_pct * 100) + '%', 'Same plan, but 70% of the energy is on a fixed PPA, so only 30% responds to the spot price. The figure to use for a PPA customer.']);
+    if (SCEN2030) { const v = SCEN2030.value_delivered, c = SCEN2030.scenarios.pniec_2030; rows.push(['2030 PNIEC scenario', n1(v.annual_energy_savings_eur_m / c.dc_annual_cost_eur_m * 100) + '%', 'A 3 GW fleet in 2030 on a synthetic price model: order of magnitude only. Its value is the ' + n1(v.clean_curtailment_soaked_twh) + ' TWh of clean power soaked.']); }
+    $('story_layers').innerHTML = `<table class="tbl"><thead><tr><th>Figure</th><th>Saving</th><th>What it includes</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="color:var(--text-muted)">${r[2]}</td></tr>`).join('')}</tbody></table>`;
+    renderTrust();
+  }
+  function renderTrust() {
+    if (!$('story_acc')) return;
+    const d1 = TRACK && TRACK.by_lead && TRACK.by_lead.find(b => b.lead_days === 1);
+    const bt = TRACK && TRACK.backtest && TRACK.backtest.by_lead.find(b => b.lead_days === 1);
+    $('story_acc').textContent = d1 ? `${n1(d1.mae)} pts` : '–';
+    $('story_acc_sub').innerHTML = d1 ? `Average next-day error on ${n0(d1.hours)} live hours${bt ? ` (backtest ${n1(bt.mae)}; a naive guess ${n1(bt.baseline_mae)})` : ''}. Hours ranked at ${d1.within_day_rank ?? '–'}.` : 'Live scorecard not available yet.';
+    const sig = DISPATCH_REC && DISPATCH_REC.security && DISPATCH_REC.security.signed, age = dataAgeMin();
+    $('story_trust').innerHTML = `Data ${Number.isFinite(age) ? (age < 60 ? age + ' min' : Math.round(age / 60) + ' h') + ' old' : 'age unknown'} · feed ${sig ? '<b style="color:var(--brand)">signed</b>' : '<b style="color:var(--limit)">unsigned</b>'} · the forecast tends to understate peaks, so alerts also use the stress probability.`;
+  }
+  function note2030() {
+    if (!PROFILE || !SCEN2030 || !$('note_2030')) return;
+    const f = o => Planner2030.run(PROFILE, Object.assign({}, INP, o)).curtailment_twh;
+    const here = [f(PRESETS.unmanaged_2030), f(PRESETS.pniec_2030), f(PRESETS.gridflex_2030)].map(n1);
+    const sc = SCEN2030.scenarios;
+    $('note_2030').innerHTML = `Browser model at the three presets: curtailment ${here.join(' / ')} TWh, against ${[sc.unmanaged_2030, sc.pniec_2030, sc.gridflex_2030].map(x => n1(x.curtailment_twh)).join(' / ')} TWh in the full Python model (hourly vs 15-minute steps). Sizing tool, not a grid study: no transmission limits inside Spain, no price response.`;
   }
 
   // ---------- grid services ----------
@@ -518,6 +562,7 @@ const Ops = (() => {
   // ---------- forecast vs actual ----------
   let trackChart = null;
   function renderTrack(tr) {
+    TRACK = tr; renderTrust();
     if (!tr || !tr.series) { $('track_card').hidden = true; return; }
     const live = Object.fromEntries((tr.by_lead || []).map(b => [b.lead_days, b]));
     const bt = Object.fromEntries(((tr.backtest && tr.backtest.by_lead) || []).map(b => [b.lead_days, b]));
@@ -541,6 +586,7 @@ const Ops = (() => {
     $('track_desc').textContent = `Live since ${since} · ${tr.forecasts_archived} forecasts archived · scored up to ${tr.scored_until ? dd(tr.scored_until) + ' ' + hh(tr.scored_until) : '–'}. Each hour is scored against the most recent forecast issued before it.`;
     $('track_note').innerHTML = `Figures are <b>live / backtest</b> (backtest: ${tr.backtest ? esc(tr.backtest.period) : '–'}, ~9,300 hours per lead time). `
       + (bl.mae != null ? `On the same next-day hours, "same hour yesterday" averaged an error of <b>${v(bl.mae)}</b> against <b>${v(bl.model_mae_same_hours)}</b> for the model. ` : '')
+      + ((tr.by_model || []).length > 1 ? `Next-day error by model version (trained until): ${tr.by_model.map(m => `${esc(m.trained_until)}: ${v(m.mae)} over ${n0(m.hours)} h`).join(' · ')}. `: '')
       + `Live samples are small for now, so read them as a check that the backtest holds, not as a new estimate. "Stress caught" means the forecast score was ≥ 70 or the stress probability ≥ 50%.`;
     const pts = k => tr.series.map(r => ({ x: r.t, y: r[k] }));
     const ds = [
@@ -582,7 +628,7 @@ const Ops = (() => {
   function refreshQueueViews() { renderQueue(); renderGantt(); buildNomination(); syncHeatmap(); renderAlerts(); }
   function refreshAll() {
     if (LATEST) renderLiveHero(LATEST, FORECAST);
-    renderStatus(); refreshQueueViews(); renderChecklist();
+    renderStatus(); refreshQueueViews(); renderChecklist(); renderStory();
     if (Ops._svcCalc) Ops._svcCalc(); if (Ops._apiSync) Ops._apiSync();
   }
   function init() {
@@ -607,6 +653,9 @@ const Ops = (() => {
     $('n_imb').addEventListener('input', buildNomination);
     $('n_csv').onclick = () => download(`gridflex_nomination_${FAC.id}.csv`, [['delivery_start_madrid', 'nominated_mwh', 'planned_mwh', 'delta_mwh', 'side', 'gate_closure_madrid', 'tariff_period', 'exposure_if_untraded_eur']]
       .concat(NOM.map(r => [new Date(r.t).toLocaleString('sv-SE', tz), r.nominated.toFixed(1), r.planned.toFixed(1), r.d.toFixed(1), r.d > 0.05 ? 'BUY' : r.d < -0.05 ? 'SELL' : 'HOLD', r.gate.toLocaleString('sv-SE', tz), r.period, r.exposure.toFixed(0)])));
+    $('drawer_close').onclick = () => openDrawer(false); $('drawer_backdrop').onclick = () => openDrawer(false);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tab-alerts').classList.contains('open')) openDrawer(false); });
+    fetch('data/scheduler_week.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(w => { WEEK_STUDY = w; renderStory(); }).catch(() => {});
     $('heatmap_container').addEventListener('click', e => { const t = e.target.dataset && e.target.dataset.t; if (t) hourDetail(t); });
     setupAlerts(); setupServices(); setupApi();
     if (SCEN2030) setup2030(SCEN2030);
@@ -615,5 +664,5 @@ const Ops = (() => {
     fetch('data/forecast_track.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(renderTrack).catch(() => renderTrack(null));
     setInterval(() => { renderStatus(); renderAlerts(); buildNomination(); }, 60000);
   }
-  return { init, render2030Week, hourDetail, toast, loadEvidence };
+  return { init, render2030Week, hourDetail, toast, loadEvidence, openDrawer };
 })();

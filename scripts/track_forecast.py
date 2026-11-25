@@ -21,17 +21,20 @@ ARCHIVE = os.path.join(ROOT, "data", "forecast_archive.csv")
 TZ = "Europe/Madrid"
 STRESSED = 70
 FLAG_P = 0.5  # forecast "flags" an hour when score >= 70 or stress probability >= 50%
-COLS = ["issued_at", "t", "lead", "score", "surplus", "shortage", "p_stressed", "kind"]
+COLS = ["issued_at", "t", "lead", "score", "surplus", "shortage", "p_stressed", "kind", "model"]
 
 
 def rows_from(fc):
-    return [{"issued_at": fc["issued_at"], **{k: h.get(k) for k in COLS[1:]}} for h in fc["hourly"]]
+    return [{"issued_at": fc["issued_at"], "model": fc.get("model_trained_until"), **{k: h.get(k) for k in COLS[1:-1]}} for h in fc["hourly"]]
 
 
 def archive(rows):
     new = pd.DataFrame(rows, columns=COLS)
     if os.path.exists(ARCHIVE):
-        new = pd.concat([pd.read_csv(ARCHIVE), new])
+        old = pd.read_csv(ARCHIVE)
+        if "model" not in old:
+            old["model"] = None
+        new = pd.concat([old, new])
     new = new.drop_duplicates(["issued_at", "t"], keep="last").sort_values(["issued_at", "t"])
     os.makedirs(os.path.dirname(ARCHIVE), exist_ok=True)
     new.to_csv(ARCHIVE, index=False)
@@ -80,6 +83,7 @@ def build(arch):
     act = actual_hourly()
     m = f.merge(act[["score", "kind"]].rename(columns={"score": "act", "kind": "act_kind"}),
                 left_on="t", right_index=True)
+    d1_all = m[m["lead"] == 1]
     by_lead = []
     for lead, g in m.groupby("lead"):
         flag = (g["score"] >= STRESSED) | (g["p_stressed"] >= FLAG_P)
@@ -96,6 +100,12 @@ def build(arch):
             "recall": round(float((flag & real).sum() / real.sum()), 3) if real.sum() else None,
             "precision": round(float((flag & real).sum() / flag.sum()), 3) if flag.sum() else None,
         })
+    # live comparison by model version (D+1): does a newer model (e.g. with REE net-load inputs) hold up?
+    by_model = []
+    for mv, g in d1_all.groupby(d1_all["model"].fillna("unknown")):
+        rk, nd = rank_within_day(g)
+        by_model.append({"trained_until": str(mv), "hours": int(len(g)), "mae": round(float((g["score"] - g["act"]).abs().mean()), 2),
+                         "within_day_rank": rk, "days_ranked": nd})
     # naive baseline on the same D+1 hours: same hour yesterday
     d1 = m[m["lead"] == 1]
     yest = act["score"].shift(24, freq="h").rename("yest")
@@ -143,7 +153,7 @@ def build(arch):
         "definitions": {"stressed": f"actual score >= {STRESSED}",
                         "flagged": f"forecast score >= {STRESSED} or stress probability >= {int(FLAG_P * 100)}%",
                         "within_day_rank": "Spearman correlation of forecast vs actual across the hours of each day, averaged"},
-        "by_lead": by_lead, "baseline": baseline, "events": events, "series": series, "backtest": ref,
+        "by_lead": by_lead, "by_model": by_model, "baseline": baseline, "events": events, "series": series, "backtest": ref,
     }
 
 

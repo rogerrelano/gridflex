@@ -82,3 +82,19 @@ header .tabs { order: 10; flex: 1 1 100%; border-top: 1px solid var(--panel-bord
 }
 .metric-box div span { display: inline; font-size: inherit; margin: 0; letter-spacing: 0; text-transform: none; color: inherit; }
 .metric-box div span[id^="dir_"]:not([id$="_mw"]) { font-weight: 700; }
+/* alerts drawer */
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(920px, 100vw); background: var(--bg); border-left: 1px solid var(--panel-border); z-index: 120; overflow-y: auto; padding: 0 20px 24px; transform: translateX(100%); transition: transform .2s ease; box-shadow: -20px 0 40px rgba(0,0,0,.5); }
+.drawer.open { transform: none; }
+.drawer-head { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; justify-content: space-between; align-items: center; padding: 14px 0; margin-bottom: 10px; border-bottom: 1px solid var(--panel-border); font-size: 16px; }
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 110; }
+.drawer .c4, .drawer .c8 { grid-column: span 12; }
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+/* story strip */
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.story-card .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); }
+.story-num { font-size: 28px; font-weight: 800; color: var(--brand); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.story-sub { font-size: 12px; color: var(--text-muted); }
+.story-more { margin-top: 8px; font-size: 12px; }
+.story-more summary { cursor: pointer; color: var(--accent); }
+.story-more table { margin-top: 8px; }
+@media (max-width: 900px) { .story { grid-template-columns: 1fr; } }

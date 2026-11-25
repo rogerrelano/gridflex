@@ -36,3 +36,18 @@ def test_agent_clamps_to_contract():
     a = GridFlexAgent(connection_mw=500, firm_mw=200, contracted_mw=450, dry_run=True)
     a.execute_ramp(500.0, "t")
     assert a.current_allocated_mw <= 450.0
+
+
+def test_agent_rejects_old_signed_order_from_file(tmp_path, monkeypatch):
+    """An order that was valid (and correctly signed) days ago must not move load now."""
+    old = datetime.utcnow() - timedelta(days=3)
+    p = {"generated_at": old.isoformat() + "Z", "valid_until": (old + timedelta(minutes=45)).isoformat() + "Z",
+         "grid_telemetry": {"composite_stress_score": 10}, "dispatch_instruction": {"action": "DISPATCH_FULL_WORKLOAD", "target_cluster_power_mw": 500.0}}
+    p["security"] = signing.sign(p, "gf-1", "k")
+    f = tmp_path / "old.json"
+    f.write_text(json.dumps(p))
+    a = GridFlexAgent(endpoint=str(f), secret_key="k", require_signature=True, connection_mw=500, firm_mw=200)
+    assert a.verify_signature(f.read_bytes(), "")     # signature itself is valid...
+    assert a.fetch_telemetry() is None               # ...but it is expired, so it is refused
+    a.run_cycle()
+    assert a.current_allocated_mw == 200             # load unchanged

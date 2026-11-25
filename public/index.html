@@ -6,7 +6,7 @@
 <title>GridFlex Enterprise · AI Workload & Power Orchestrator</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<link rel="stylesheet" href="css/ops.css?v=10">
+<link rel="stylesheet" href="css/ops.css?v=12">
 <style>
   :root {
     --bg: #090d16;
@@ -624,9 +624,7 @@
   <nav class="tabs">
     <button class="tab-btn active" data-tab="tab-dispatch">⚡ Live Dispatcher</button>
     <button class="tab-btn" data-tab="tab-queue">🗂 Workload Queue</button>
-    <button class="tab-btn" data-tab="tab-alerts">🔔 Alerts</button>
     <button class="tab-btn" data-tab="tab-2030">🔮 2030 Capacity Planner</button>
-    <button class="tab-btn" data-tab="tab-roi">📊 Cluster ROI</button>
     <button class="tab-btn" data-tab="tab-services">🏛 Grid Services</button>
     <button class="tab-btn" data-tab="tab-api">🔌 API & Slurm</button>
     <button class="tab-btn" data-tab="tab-evidence">📑 Research Evidence</button>
@@ -690,6 +688,22 @@
           <button class="btn btn-primary" id="btn_boost" onclick="window.open('data/dispatch_recommendation.json', '_blank')">📡 Signed Dispatch API</button>
           <button class="btn" id="btn_export_slurm">📋 Slurm Env</button>
         </div>
+      </div>
+    </section>
+
+    <!-- Story: what it saves / can I trust it -->
+    <section class="story" id="story_strip">
+      <div class="card story-card">
+        <div class="label">What it saves · this facility</div>
+        <div class="story-num" id="story_sav">–</div>
+        <div class="story-sub" id="story_sav_sub">–</div>
+        <details class="story-more"><summary>Why are there different savings figures?</summary><div id="story_layers"></div></details>
+      </div>
+      <div class="card story-card">
+        <div class="label">Can I trust it · live forecast accuracy</div>
+        <div class="story-num" id="story_acc">–</div>
+        <div class="story-sub" id="story_acc_sub">–</div>
+        <div class="story-sub" id="story_trust" style="margin-top:6px"></div>
       </div>
     </section>
 
@@ -884,10 +898,77 @@
       <div class="stat-card-group" id="n_totals"></div>
       <div class="tbl-wrap"><table class="tbl" id="n_table"></table></div>
     </section>
-  </div>
+
+    <div class="card" id="roi_card" style="margin-top:16px">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Savings calculator · size it for your cluster</h3>
+          <div class="card-desc">Estimate OPEX reductions by converting flat AI training load into grid-aware flexible compute with Spanish 6.2TD tariffs and physical ramp governor.</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="c5">
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Billing &amp; Power Supply Model:</label>
+            <div style="display:flex;gap:6px;margin-top:6px">
+              <button class="btn active" id="roi_btn_hybrid" style="font-size:11px;padding:6px 8px;flex:1">Enterprise Hybrid (70% PPA + 6.2TD)</button>
+              <button class="btn" id="roi_btn_spot" style="font-size:11px;padding:6px 8px;flex:1">100% OMIE Spot</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Facility Connection Capacity (MW): <b id="roi_mw_val" style="color:#fff">500 MW</b></label>
+            <input type="range" id="roi_mw" min="50" max="2000" step="50" value="500">
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Flexible Workload Ratio (%): <b id="roi_flex_val" style="color:#fff">50%</b></label>
+            <input type="range" id="roi_flex" min="10" max="80" step="5" value="50">
+          </div>
+          <div class="form-group">
+            <label>Average wholesale price (€/MWh): <b id="roi_price_val" style="color:#fff">85 €</b></label>
+            <input type="range" id="roi_price" min="40" max="130" step="5" value="85">
+          </div>
+        </div>
+
+        <div class="c7" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="stat-box">
+            <div class="title">Annual Cost Savings</div>
+            <div class="num" id="roi_savings_val" style="color:var(--brand)">–</div>
+            <div class="sub" id="roi_savings_sub">–</div>
+          </div>
+          <div class="stat-box">
+            <div class="title">Delivered Rate Discount</div>
+            <div class="num" id="roi_rate_val" style="color:var(--brand)">-€3.3/MWh</div>
+            <div class="sub">From €74.4 to €71.1 / MWh</div>
+          </div>
+          <div class="stat-box">
+            <div class="title">CO₂ Avoided</div>
+            <div class="num" id="roi_co2_val" style="color:var(--accent)">34.2 kt</div>
+            <div class="sub">14.1% carbon reduction</div>
+          </div>
+          <div class="stat-box">
+            <div class="title">Surplus Energy Soaked</div>
+            <div class="num" id="roi_surplus_val">75.5 GWh</div>
+            <div class="sub">Clean solar absorbed directly</div>
+          </div>
+          <div class="stat-box">
+            <div class="title">Shortage Hours Avoided</div>
+            <div class="num" id="roi_shortage_val">93.9 GWh</div>
+            <div class="sub">Avoided P1 peak network tariffs</div>
+          </div>
+          <div class="stat-box">
+            <div class="title">Checkpoint Overhead Absorbed</div>
+            <div class="num" id="roi_chk_val">–</div>
+            <div class="sub">4% distributed barrier penalty</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
 
   <!-- ================= TAB: ALERTS ================= -->
-  <div id="tab-alerts" class="tab-pane">
+  <div class="drawer-backdrop" id="drawer_backdrop" hidden></div>
+  <aside id="tab-alerts" class="drawer" role="dialog" aria-label="Alerts" aria-hidden="true">
+    <div class="drawer-head"><b>🔔 Alerts</b><button class="btn" id="drawer_close" aria-label="Close alerts">✕ Close</button></div>
     <div class="note" style="margin-bottom:14px">Simulation: alerts are computed in your browser from the live score and the 7-day forecast. The channel previews show the exact payload a Slack, PagerDuty or email integration would receive. <b>Nothing is sent.</b></div>
     <div class="grid">
       <div class="card c4">
@@ -923,7 +1004,7 @@
         <pre id="alert_payload" style="max-height:260px">Select an alert to preview its payload.</pre>
       </div>
     </div>
-  </div>
+  </aside>
 
   <!-- ================= TAB 2: 2030 CAPACITY PLANNER ================= -->
   <div id="tab-2030" class="tab-pane">
@@ -966,7 +1047,7 @@
       <div class="subhead">Results</div>
       <div class="stat-card-group" id="sl_out" style="margin-bottom:0"></div>
       <div class="stat-card-group" id="sl_site_out" style="margin:12px 0 0"></div>
-      <div class="note" style="margin-top:12px">Checked against the full Python model (scripts/simulate_2030.py) at the PNIEC defaults: curtailment 35.1 / 24.6 / 23.4 TWh here against 35.7 / 25.1 / 23.9 TWh there (hourly steps here, 15-minute there). Treat it as a sizing tool, not a grid study: no transmission limits inside Spain, no price response.</div>
+      <div class="note" style="margin-top:12px" id="note_2030">Sizing tool, not a grid study: no transmission limits inside Spain, no price response.</div>
     </div>
 
     <div class="subhead">Reference runs of the full model</div>
@@ -1031,74 +1112,6 @@
             <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase">Clean Energy Matching</div>
             <div style="font-size:24px;font-weight:800;color:var(--accent);margin:4px 0">70.9% 24/7 Clean</div>
             <div style="font-size:11.5px;color:var(--text-muted)">Soaking midday zero-carbon surplus</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= TAB 3: CLUSTER ROI CALCULATOR ================= -->
-  <div id="tab-roi" class="tab-pane">
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-header">
-        <div>
-          <h3 class="card-title">Cluster Economics &amp; Dynamic Savings Calculator</h3>
-          <div class="card-desc">Estimate OPEX reductions by converting flat AI training load into grid-aware flexible compute with Spanish 6.2TD tariffs and physical ramp governor.</div>
-        </div>
-      </div>
-      <div class="grid">
-        <div class="c5">
-          <div class="form-group" style="margin-bottom:14px">
-            <label>Billing &amp; Power Supply Model:</label>
-            <div style="display:flex;gap:6px;margin-top:6px">
-              <button class="btn active" id="roi_btn_hybrid" style="font-size:11px;padding:6px 8px;flex:1">Enterprise Hybrid (70% PPA + 6.2TD)</button>
-              <button class="btn" id="roi_btn_spot" style="font-size:11px;padding:6px 8px;flex:1">100% OMIE Spot</button>
-            </div>
-          </div>
-          <div class="form-group" style="margin-bottom:14px">
-            <label>Facility Connection Capacity (MW): <b id="roi_mw_val" style="color:#fff">500 MW</b></label>
-            <input type="range" id="roi_mw" min="50" max="2000" step="50" value="500">
-          </div>
-          <div class="form-group" style="margin-bottom:14px">
-            <label>Flexible Workload Ratio (%): <b id="roi_flex_val" style="color:#fff">50%</b></label>
-            <input type="range" id="roi_flex" min="10" max="80" step="5" value="50">
-          </div>
-          <div class="form-group">
-            <label>Average wholesale price (€/MWh): <b id="roi_price_val" style="color:#fff">85 €</b></label>
-            <input type="range" id="roi_price" min="40" max="130" step="5" value="85">
-          </div>
-        </div>
-
-        <div class="c7" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <div class="stat-box">
-            <div class="title">Annual Cost Savings</div>
-            <div class="num" id="roi_savings_val" style="color:var(--brand)">–</div>
-            <div class="sub" id="roi_savings_sub">–</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">Delivered Rate Discount</div>
-            <div class="num" id="roi_rate_val" style="color:var(--brand)">-€3.3/MWh</div>
-            <div class="sub">From €74.4 to €71.1 / MWh</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">CO₂ Avoided</div>
-            <div class="num" id="roi_co2_val" style="color:var(--accent)">34.2 kt</div>
-            <div class="sub">14.1% carbon reduction</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">Surplus Energy Soaked</div>
-            <div class="num" id="roi_surplus_val">75.5 GWh</div>
-            <div class="sub">Clean solar absorbed directly</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">Shortage Hours Avoided</div>
-            <div class="num" id="roi_shortage_val">93.9 GWh</div>
-            <div class="sub">Avoided P1 peak network tariffs</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">Checkpoint Overhead Absorbed</div>
-            <div class="num" id="roi_chk_val">13.7 GWh</div>
-            <div class="sub">4% distributed barrier penalty</div>
           </div>
         </div>
       </div>
@@ -1221,8 +1234,8 @@ python3 scripts/gridflex_agent.py \
 
 <div class="tooltip" id="tooltip"></div>
 
-<script src="js/planner2030.js?v=10"></script>
-<script src="js/gridflex-ops.js?v=10"></script>
+<script src="js/planner2030.js?v=12"></script>
+<script src="js/gridflex-ops.js?v=12"></script>
 <script>
 const C = { run: '#10b981', normal: '#64748b', limit: '#f59e0b', pause: '#ef4444' };
 const LABELS = {
@@ -1242,6 +1255,8 @@ let mixChartInstance = null, scenChartInstance = null;
 
 // Tab Switching
 function setTab(tabId) {
+  if (tabId === 'tab-alerts') { Ops.openDrawer(true); return; }
+  if (tabId === 'tab-roi') { tabId = 'tab-queue'; }
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
   if (tabId === 'tab-2030') Ops.render2030Week();
@@ -1560,8 +1575,8 @@ function setupRoiTab(sch) {
     const co2Kt = (activeModel.savings.co2_kt * scale * flexScale).toFixed(1);
     const surplusGWh = (activeModel.savings.extra_surplus_gwh_soaked * scale * flexScale).toFixed(1);
     const shortageGWh = (activeModel.savings.shortage_gwh_avoided * scale * flexScale).toFixed(1);
-    const rateDiscount = activeModel.savings.rate_discount_eur_mwh != null ? activeModel.savings.rate_discount_eur_mwh : 11.2;
-    const chkLoss = activeModel.smart.checkpoint_overhead_gwh ? (activeModel.smart.checkpoint_overhead_gwh * scale * flexScale).toFixed(1) : '13.7';
+    const rateDiscount = activeModel.savings.rate_discount_eur_mwh != null ? activeModel.savings.rate_discount_eur_mwh : 0;
+    const chkLoss = activeModel.smart.checkpoint_overhead_gwh ? (activeModel.smart.checkpoint_overhead_gwh * scale * flexScale).toFixed(1) : '–';
 
     document.getElementById('roi_savings_val').textContent = '€' + savingsM + 'M';
     const subEl = document.getElementById('roi_savings_sub');
