@@ -1,0 +1,76 @@
+.github/workflows/tests.yml
+  s_f9eeef42a59011::t_7e14f95d8d7040 1-18
+tests/conftest.py
+  s_f9eeef42a59011::t_8cb94e88a94c03 1-3
+public/data/forecast.json
+  s_f9eeef42a59011::t_1694ec3da23257 1
+scripts/train_forecast.py
+  s_f9eeef42a59011::t_0fe2614f840b27 66,71-74
+models/retrain_log.csv
+  s_f9eeef42a59011::t_c54450568cc000 3
+public/data/latest.json
+  s_f9eeef42a59011::t_7f1b79d2f74ec4 2-3,9-14,16,18-20
+src/gridstress/scheduler.py
+  s_f9eeef42a59011::t_af7eb10550cce2 82-88
+data/history/2026-11.csv
+  s_f9eeef42a59011::t_7f1b79d2f74ec4 1019-1020
+public/data/dispatch_recommendation.json
+  s_f9eeef42a59011::t_7f1b79d2f74ec4 4-5,7-8,12,14-15,22,35-37,42-45
+public/data/scenario_2030.json
+  s_f9eeef42a59011::t_9c42332aaf0b47 40,54,73,93,109,125,141,157,173,189,205,221,237,253,269,285,301,317,333,349,365,381,397,413,429,445,461,477,493,509,525,541,557,573,589,605,621,637,653,669,685,701,717,733,749,765,781,797,813,829,845,861,877,893,909,925,941,957,973,989,1005,1021,1037,1053,1069,1085,1101,1117,1133,1149,1165,1181,1197,1213,1229,1245,1261,1277,1293,1309,1325,1341,1357,1373,1389,1405,1421,1437,1453,1469,1485,1501,1517,1533,1549,1565,1581,1597,1613,1629,1645,1661,1677,1693,1709,1725,1741,1757,1773,1789,1805,1821,1837,1853,1869,1885,1901,1917,1933,1949,1965,1981,1997,2013,2029,2045,2061,2077,2093,2109,2125,2141,2157,2173,2189,2205,2221,2237,2253,2269,2285,2301,2317,2333,2349,2365,2381,2397,2413,2429,2445,2461,2477,2493,2509,2525,2541,2557,2573,2589,2605,2621,2637,2653,2669,2685,2701,2717,2733,2749,2765,2781
+public/index.html
+  s_f9eeef42a59011::t_129343d223a630 9,939,1017-1018,1027-1028,1224-1225,1490-1494,1502-1503
+README.md
+  s_f9eeef42a59011::t_129343d223a630 205,212-214
+  ai_agent 26,332-335
+scripts/update_live.py
+  s_f9eeef42a59011::t_a729da8e127389 89,98-100,133,136
+  s_f9eeef42a59011::t_af7eb10550cce2 19,72,74-77,80-81,86-88,92-94
+scripts/gridflex_agent.py
+  s_f9eeef42a59011::t_a729da8e127389 51-52,66-68,101-128,138-139,157-158
+  s_f9eeef42a59011::t_7f1b79d2f74ec4 200-204,319-320,333-334
+scripts/forecast_live.py
+  s_f9eeef42a59011::t_0fe2614f840b27 42-49
+src/gridstress/forecast.py
+  s_f9eeef42a59011::t_0fe2614f840b27 51,65-66,69-72,100,125-126
+  s_f9eeef42a59011::t_7e14f95d8d7040 67-68
+public/data/last7d.json
+  s_f9eeef42a59011::t_7f1b79d2f74ec4 1
+tests/test_signing_agent.py
+  s_f9eeef42a59011::t_8cb94e88a94c03 1-38
+src/gridstress/sources/esios.py
+  s_f9eeef42a59011::t_0fe2614f840b27 134-149
+requirements.txt
+  s_f9eeef42a59011::t_10a10591be2f45 7
+  s_f9eeef42a59011::t_7e14f95d8d7040 1,5-6
+.github/workflows/retrain.yml
+  s_f9eeef42a59011::t_06551dae14edba 20,67-73
+scripts/simulate_2030.py
+  s_f9eeef42a59011::t_9c42332aaf0b47 219,237-238
+tests/test_data.py
+  s_f9eeef42a59011::t_8cb94e88a94c03 1-23
+public/data/forecast_eval.json
+  s_f9eeef42a59011::t_c54450568cc000 301-304,339-342
+data/forecast_archive.csv
+  s_f9eeef42a59011::t_1694ec3da23257 1850-2017
+tests/test_scheduler.py
+  s_f9eeef42a59011::t_8cb94e88a94c03 1-47
+public/data/forecast_track.json
+  s_f9eeef42a59011::t_1694ec3da23257 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "40b0274a8b6ea959fbadee84ced8ff9e4f11e66a",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
