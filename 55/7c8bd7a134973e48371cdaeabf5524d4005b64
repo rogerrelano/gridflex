@@ -1,0 +1,21 @@
+public/evidence.html
+  s_f9eeef42a59011::t_77f78a9c680161 31
+  s_f9eeef42a59011::t_ab0855ede2e529 30,32-33
+  s_f9eeef42a59011::t_5e14758e8f5bfa 75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "557c8bd7a134973e48371cdaeabf5524d4005b64",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
