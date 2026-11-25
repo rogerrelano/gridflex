@@ -131,6 +131,22 @@ def installed_capacity(start, end):
     return pd.DataFrame(out).sort_index()
 
 
+def ree_forecasts(start, end):
+    """REE day-ahead demand (460) and wind (541) forecasts, hourly MW, peninsular. Used for next-day features.
+    NOTE: ESIOS history may hold the latest forecast rather than the one issued at the time."""
+    out = {}
+    for name, i in (("dem_fc_mw", 460), ("wind_fc_mw", 541)):
+        parts = []
+        s, e = pd.Timestamp(start), pd.Timestamp(end)
+        while s <= e:
+            ce = min(s + pd.DateOffset(months=6), e)
+            parts.append(indicator(i, s.strftime("%Y-%m-%dT00:00"), ce.strftime("%Y-%m-%dT23:59")))
+            s = ce + pd.Timedelta(days=1)
+        v = pd.concat(parts)
+        out[name] = v[~v.index.duplicated()].resample("h").mean()
+    return pd.DataFrame(out)
+
+
 def nuclear_available(start, end):
     """Hourly available nuclear power (GW), summed over plants. Future hours = the plan."""
     parts = []

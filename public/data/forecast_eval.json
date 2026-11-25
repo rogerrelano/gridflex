@@ -298,7 +298,10 @@
    "shortage_score_7d_samehour",
    "lead",
    "exp_solar_gw",
-   "exp_wind_gw"
+   "exp_wind_gw",
+   "dem_fc",
+   "wind_fc",
+   "net_fc"
   ],
   "alarm_model": [
    "hour",
@@ -333,10 +336,10 @@
   "gate": {
    "holdout_start": "2026-10-28",
    "holdout_rows": 4704,
-   "mae_all_leads": 12.68,
-   "mae_d1": 11.17,
-   "rank_d1": 0.631,
-   "pred_std": 15.02,
+   "mae_all_leads": 12.67,
+   "mae_d1": 10.53,
+   "rank_d1": 0.678,
+   "pred_std": 15.32,
    "actual_stressed_hours_d1": 92
   },
   "status": "saved",

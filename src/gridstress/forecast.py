@@ -48,7 +48,7 @@ WIND_PTS = ["albacete", "zaragoza", "burgos", "coruna"]
 BLACKOUT = pd.Timestamp("2025-04-28 12:33", tz="Europe/Madrid")
 
 
-def _extras(w, extra, idx):
+def _extras(w, extra, idx, lead=1):
     """Capacity-aware inputs: expected solar/wind GW, nuclear available, post-blackout flag."""
     e = extra.reindex(idx, method="ffill") if extra is not None else pd.DataFrame(index=idx)
     out = pd.DataFrame(index=idx)
@@ -62,6 +62,14 @@ def _extras(w, extra, idx):
         out["exp_wind_gw"] = wind.values * e["wind_cap_gw"].values
     if "nuclear_avail_gw" in e:
         out["nuclear_avail_gw"] = e["nuclear_avail_gw"].values
+    if "dem_fc_mw" in e:  # REE day-ahead forecasts: only meaningful for the next day (NaN otherwise)
+        ok = lead == 1
+        ex = extra.reindex(idx)  # exact hours only: never forward-fill a forecast that was not published yet
+        dem, wind = ex["dem_fc_mw"].values, ex["wind_fc_mw"].values
+        out["dem_fc"] = dem if ok else np.nan
+        out["wind_fc"] = wind if ok else np.nan
+        sol = out["exp_solar_gw"].values * 1000 if "exp_solar_gw" in out else 0.0
+        out["net_fc"] = (dem - wind - sol) if ok else np.nan
     return out
 
 
@@ -89,7 +97,7 @@ def build_rows(hist, weather_by_lead, leads=range(1, 8), extra=None, use_extras=
         idx = w.index
         blocks = [_calendar(idx), w, _history_feats(hist, idx, lead)]
         if use_extras:
-            blocks.append(_extras(w, extra, idx))
+            blocks.append(_extras(w, extra, idx, lead))
         X = pd.concat(blocks, axis=1)
         X["lead"] = lead
         rows.append(X)
@@ -114,8 +122,8 @@ def fit(X, y):
     return models
 
 
-EXTRA_REG = ["exp_solar_gw", "exp_wind_gw"]  # helped the score models in scripts/compare_features.py
-ALL_EXTRAS = ["post_blackout", "solar_cap_gw", "wind_cap_gw", "exp_solar_gw", "exp_wind_gw", "nuclear_avail_gw"]
+EXTRA_REG = ["exp_solar_gw", "exp_wind_gw", "dem_fc", "wind_fc", "net_fc"]  # helped the score models in scripts/compare_features.py
+ALL_EXTRAS = ["post_blackout", "solar_cap_gw", "wind_cap_gw", "exp_solar_gw", "exp_wind_gw", "nuclear_avail_gw", "dem_fc", "wind_fc", "net_fc"]
 
 
 def split_columns(columns):

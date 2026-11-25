@@ -79,6 +79,13 @@ def get_spanish_62td_tariff(idx):
     return tariffs
 
 
+def tariff_at(ts):
+    """6.2TD access tariff + levies (EUR/MWh) and period label for one timestamp (same rules as get_spanish_62td_tariff)."""
+    v = float(get_spanish_62td_tariff(pd.DatetimeIndex([ts])).iloc[0])
+    label = {6.9: "P6", 41.0: "P1", 38.5: "P1", 28.5: "P2", 17.0: "P3"}.get(round(v, 1), "P?")
+    return v, label
+
+
 def hourly(scored):
     """15-min scored table -> hourly means with delivered cost breakdown."""
     cols = ["score", "surplus_score", "shortage_score", "price", "renew_share", "co2_g_kwh",

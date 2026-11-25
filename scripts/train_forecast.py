@@ -63,13 +63,15 @@ def grid_history(end):
 def load_extras(start, end, refresh=False):
     """Installed solar/wind (monthly) + available nuclear (hourly, incl. plan ahead) from ESIOS."""
     from gridstress.sources import esios
-    path = os.path.join(CACHE, f"extras_{start}_{end}.pkl")
+    path = os.path.join(CACHE, f"extras2_{start}_{end}.pkl")
     if os.path.exists(path) and not refresh:
         return pd.read_pickle(path)
     cap = esios.installed_capacity(start, end)
     nuc = esios.nuclear_available(start, end)
-    idx = nuc.index.union(cap.index)
-    ex = pd.concat([cap.reindex(idx).ffill(), nuc.reindex(idx)], axis=1).ffill().bfill()
+    fc = esios.ree_forecasts(start, end)
+    idx = nuc.index.union(cap.index).union(fc.index)
+    ex = pd.concat([cap.reindex(idx).ffill(), nuc.reindex(idx), fc.reindex(idx)], axis=1)
+    ex[["solar_cap_gw", "wind_cap_gw", "nuclear_avail_gw"]] = ex[["solar_cap_gw", "wind_cap_gw", "nuclear_avail_gw"]].ffill().bfill()
     ex = ex[~ex.index.duplicated()]
     ex.to_pickle(path)
     return ex

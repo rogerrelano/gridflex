@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: retrain   # separate from the hourly update so a long retrain never blocks the live score
@@ -63,3 +64,10 @@ jobs:
               sleep 5
             done
           fi
+      - name: Open an issue if the retrain failed or was rejected by the gate
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Retrain failed $(date -u +%Y-%m-%d)" \
+            --body "The weekly retrain failed or the safety gate rejected the new model (the previous model stays live). See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} and models/retrain_log.csv." || true

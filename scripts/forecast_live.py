@@ -39,8 +39,14 @@ def main():
     cap = esios.installed_capacity((today - pd.Timedelta(days=95)).strftime("%Y-%m-%d"), today.strftime("%Y-%m-%d"))
     nuc = esios.nuclear_available((today - pd.Timedelta(days=2)).strftime("%Y-%m-%d"),
                                   (today + pd.Timedelta(days=9)).strftime("%Y-%m-%d"))
-    idx = w.index.union(nuc.index).union(cap.index)
-    extra = pd.concat([cap.reindex(idx).ffill(), nuc.reindex(idx)], axis=1).ffill().bfill()
+    try:
+        fcr = esios.ree_forecasts((today - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), (today + pd.Timedelta(days=9)).strftime("%Y-%m-%d"))
+    except Exception as e:  # model still works without them (NaN)
+        print("REE forecasts unavailable:", type(e).__name__)
+        fcr = pd.DataFrame(columns=["dem_fc_mw", "wind_fc_mw"], dtype=float)
+    idx = w.index.union(nuc.index).union(cap.index).union(fcr.index)
+    extra = pd.concat([cap.reindex(idx).ffill(), nuc.reindex(idx), fcr.reindex(idx)], axis=1)
+    extra[["solar_cap_gw", "wind_cap_gw", "nuclear_avail_gw"]] = extra[["solar_cap_gw", "wind_cap_gw", "nuclear_avail_gw"]].ffill().bfill()
     extra = extra[~extra.index.duplicated()]
     by_lead = {}
     for k in open_meteo.LEADS:

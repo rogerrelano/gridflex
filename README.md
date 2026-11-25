@@ -23,6 +23,7 @@ Every evening the model forecasts the score for each hour of the next 7 days.
 - **Inputs:** weather forecasts for 8 places (sun, wind, heat) from Open-Meteo, calendar with all national
   holidays, last week's scores. The score models also get **expected solar and wind GW**
   (forecast sun/wind × installed capacity from ESIOS), because Spain's solar grew from 30 to 57 GW since 2024.
+- **REE next-day forecasts (new):** for the 1-day-ahead rows the score models also get REE's own demand and wind forecasts and the resulting net load (demand − wind − expected solar). On the 28-day holdout this cut next-day error from 11.2 to 10.5 and raised the ranking from 0.63 to 0.68 (a monthly rolling test gave 8.9 → 8.4). Caveat: ESIOS history may hold the latest forecast rather than the one issued at the time, so the gain may be somewhat smaller live.
 - **Models:** gradient-boosted trees (scikit-learn): two for the score, one "alarm" classifier for stressed hours.
 - **Honest test:** rolling, Nov 2025 to Nov 2026: train on everything before each period, test on it. The table below
   used quarterly periods; the monthly full retrain now re-runs it with weekly periods and refreshes `forecast_eval.json`.
@@ -201,14 +202,16 @@ Spain's 2030 targets under the official PNIEC:
 |---|---|---|---|---|
 | Surplus-stressed time | 5.0% | 26.9% | 27.3% | **27.1%** |
 | Clean energy curtailment | 0.45 TWh | 35.7 TWh | 25.1 TWh | **23.9 TWh (−1.15 TWh)** |
-| 3 GW DC power bill / yr | €229M (scale ref) | €1,649M | €1,389M | **€1,094M (−€295M / −21.2%)** |
+| 3 GW DC power bill / yr | €229M (scale ref) | €1,319M | €1,112M | **€1,094M (−€17.3M / −1.6%)** |
 | DC average electricity rate | €87.1 / MWh | €62.6 / MWh | €52.7 / MWh | **€51.9 / MWh** |
 | DC clean energy share | 55.8% | 68.8% | 68.8% | **70.9%** |
 
 Reading:
 1. Under 2030 PNIEC conditions, Spain's solar output peaks over 50 GW, generating massive midday surpluses exceeding national demand by >25 GW.
 2. Even with 22 GW of storage, 25.1 TWh of clean solar/wind would be curtailed (wasted) annually.
-3. Flexible AI data centers (1.5 GW firm + 1.5 GW flexible) directly soak up **1.15 TWh of would-be curtailed clean power**, saving data center operators **€295.1M/year (21.2% power bill discount)** and providing grid frequency stability.
+3. Flexible AI data centers (1.5 GW firm + 1.5 GW flexible) soak up **1.15 TWh of would-be curtailed clean power** and cut the bill by about **€17M/yr (1.6%)** versus the same energy at a flat profile. The 2030 price is a stylised synthetic formula (solar depresses it, stress raises it), not a market forecast, so read the € as an order of magnitude.
+
+**Correction (25 Nov 2026).** Earlier versions claimed −€295M (−21.2%): the flat scenarios were billed at 3.0 GW while the grid model and the smart plan use 2.4 GW average, so the two bills covered different energy.
 
 Run: `python scripts/simulate_2030.py` (writes `public/data/scenario_2030.json`).
 
@@ -326,3 +329,7 @@ Tokens (ESIOS, ENTSO-E) go in `.env` locally and in GitHub **Settings → Secret
 - [Energy-Charts.info](https://energy-charts.info), Fraunhofer ISE – generation, load, cross-border trade, day-ahead price (CC BY 4.0)
 - [ESIOS](https://www.esios.ree.es), Red Eléctrica – live 5-min data, used first when `ESIOS_TOKEN` is set (falls back to Energy-Charts)
 - Planned: ENTSO-E Transparency, Open-Meteo
+
+## Tests
+
+`python -m pytest tests` (runs in CI via `.github/workflows/tests.yml`): energy conservation of the scheduler, contracted-capacity guard, ramp limit, tariff periods, nomination netting, HMAC sign/tamper, agent expiry/replay/clamp, forecast-feature leakage and history integrity.

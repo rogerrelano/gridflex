@@ -6,7 +6,7 @@
 <title>GridFlex Enterprise · AI Workload & Power Orchestrator</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<link rel="stylesheet" href="css/ops.css?v=8">
+<link rel="stylesheet" href="css/ops.css?v=9">
 <style>
   :root {
     --bg: #090d16;
@@ -936,7 +936,7 @@
         <div class="pniec-targets">
           <span class="pniec-pill">Solar PV: <b>76 GW</b> (+150%)</span>
           <span class="pniec-pill">Wind: <b>62 GW</b> (+100%)</span>
-          <span class="pniec-pill">Storage BESS: <b>22 GW</b></span>
+          <span class="pniec-pill">Storage: <b>22 GW</b> (12 BESS + 10 pumped hydro)</span>
           <span class="pniec-pill">Nuclear: <b>5.0 GW</b> (Phase-out)</span>
           <span class="pniec-pill">AI Data Centers: <b>3.0 GW</b></span>
         </div>
@@ -1014,8 +1014,8 @@
         </p>
         <ul style="color:var(--text);font-size:13px;line-height:1.8;padding-left:18px">
           <li><b>Unmanaged Flat Data Centers</b> worsen grid bottlenecks during evening peak ramps, triggering expensive gas peaking plants.</li>
-          <li><b>22 GW of PNIEC Storage</b> absorbs significant energy, but <b>25.1 TWh/year of clean power would still be curtailed</b>.</li>
-          <li><b>GridFlex AI Workload Orchestration</b> directly consumes an additional <b>1.15 TWh of would-be wasted clean solar</b> for AI model training.</li>
+          <li><b>22 GW of PNIEC Storage</b> absorbs significant energy, but <b><span id="t_pniec_curt">–</span> TWh/year of clean power would still be curtailed</b>.</li>
+          <li><b>GridFlex AI Workload Orchestration</b> directly consumes an additional <b><span id="t_soak">–</span> TWh of would-be wasted clean solar</b> for AI model training.</li>
         </ul>
       </div>
 
@@ -1024,8 +1024,8 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
           <div style="background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:14px">
             <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase">Annual Energy Savings</div>
-            <div style="font-size:24px;font-weight:800;color:var(--brand);margin:4px 0">€295.1M / yr</div>
-            <div style="font-size:11.5px;color:var(--text-muted)">21.2% effective power bill reduction</div>
+            <div style="font-size:24px;font-weight:800;color:var(--brand);margin:4px 0" id="t_sav">–</div>
+            <div style="font-size:11.5px;color:var(--text-muted)" id="t_sav_sub">vs flat load, same energy, synthetic price model</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:14px">
             <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase">Clean Energy Matching</div>
@@ -1221,8 +1221,8 @@ python3 scripts/gridflex_agent.py \
 
 <div class="tooltip" id="tooltip"></div>
 
-<script src="js/planner2030.js?v=8"></script>
-<script src="js/gridflex-ops.js?v=8"></script>
+<script src="js/planner2030.js?v=9"></script>
+<script src="js/gridflex-ops.js?v=9"></script>
 <script>
 const C = { run: '#10b981', normal: '#64748b', limit: '#f59e0b', pause: '#ef4444' };
 const LABELS = {
@@ -1487,6 +1487,11 @@ function setup2030Tab(sc) {
 }
 
 function render2030Stats() {
+  const vd = SCEN2030.value_delivered, pn = SCEN2030.scenarios.pniec_2030, fx = SCEN2030.scenarios.gridflex_2030;
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  set('t_pniec_curt', fmt(pn.curtailment_twh, 1)); set('t_soak', fmt(vd.clean_curtailment_soaked_twh, 2));
+  set('t_sav', '€' + fmt(vd.annual_energy_savings_eur_m, 1) + 'M / yr');
+  set('t_sav_sub', fmt(vd.annual_energy_savings_eur_m / pn.dc_annual_cost_eur_m * 100, 1) + '% of the flat power bill; same energy, price is a synthetic model');
   const sc = SCEN2030.scenarios[activeScenarioKey];
   document.getElementById('s_surplus_pct').textContent = sc.surplus_stressed_pct + '%';
   document.getElementById('s_curtail_twh').textContent = sc.curtailment_twh + ' TWh';
@@ -1494,8 +1499,8 @@ function render2030Stats() {
   document.getElementById('s_renew_share').textContent = fmt(sc.dc_renewable_share * 100, 1) + '%';
   
   if (activeScenarioKey === 'gridflex_2030') {
-    document.getElementById('s_cost_sub').textContent = '€295.1M saved vs flat PNIEC baseline';
-    document.getElementById('s_curtail_sub').textContent = '1.15 TWh solar curtailment soaked';
+    document.getElementById('s_cost_sub').textContent = '€' + fmt(SCEN2030.value_delivered.annual_energy_savings_eur_m, 1) + 'M saved vs flat PNIEC (same energy; synthetic price)';
+    document.getElementById('s_curtail_sub').textContent = fmt(SCEN2030.value_delivered.clean_curtailment_soaked_twh, 2) + ' TWh solar curtailment soaked';
   } else {
     document.getElementById('s_cost_sub').textContent = 'Annual electricity cost';
     document.getElementById('s_curtail_sub').textContent = 'Wasted clean generation';

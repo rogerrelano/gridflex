@@ -216,6 +216,7 @@ def run_scenarios():
 
         # Price estimate
         solar_p = (solar_s / solar_s.max()).clip(lower=0, upper=1)
+        # SYNTHETIC price: a stylised formula, not a market forecast
         est_price = (base_price - solar_p * 45.0 + (s["score"] - 40) * 0.5).clip(lower=-2.0, upper=140.0)
         avg_dc_price = round(float((dc_mw * est_price).sum() / dc_mw.sum()), 1)
         dc_cost_m = round(float((dc_mw * est_price * dt).sum() / 1e6), 1)
@@ -233,7 +234,8 @@ def run_scenarios():
             "dc_renewable_share": dc_renew_share,
         }
 
-    flat_dc_series = pd.Series(DC_CAPACITY_MW, index=raw24.index)
+    # bill the flat plan on the same 2.4 GW average the grid model uses (it was 3.0 GW: unequal energy)
+    flat_dc_series = pd.Series(DC_FLAT_MW, index=raw24.index)
     stats_2024 = calc_stats(s24, feat24, raw24["Solar"], pd.Series(0.0, index=raw24.index), flat_dc_series, base_price=78.0)
     stats_2024["curtailment_twh"] = 0.45
     stats_2024["dc_avg_price_eur_mwh"] = 87.1

@@ -16,7 +16,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from gridstress import features, score, signing  # noqa: E402
+from gridstress import features, scheduler, score, signing  # noqa: E402
 from gridstress.sources import energy_charts, esios  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -69,40 +69,35 @@ def main():
     shortage_val = float(latest["shortage_score"] or 0.0)
     spot_val = float(latest["price"] or 65.0)
 
-    # Spanish Tariff period estimation based on hour and season
-    h_int = last_t.hour
-    is_summer = last_t.month in [6, 7, 8]
-    is_winter = last_t.month in [1, 2, 11, 12]
-    is_weekend = last_t.dayofweek >= 5
-    if is_weekend or h_int < 8:
-        tariff_period = "P6 (Valley)"
-        tariff_eur = 6.9
-    elif (is_winter and (9 <= h_int < 14 or 18 <= h_int < 22)) or (is_summer and (10 <= h_int < 14 or 18 <= h_int < 21)):
-        tariff_period = "P1 (Peak)"
-        tariff_eur = 41.0
-    else:
-        tariff_period = "P2/P3 (Mid)"
-        tariff_eur = 22.5
+    tariff_eur, tariff_period = scheduler.tariff_at(last_t)
 
+    # Directive as fractions of the facility's flexible headroom; /api/v1 turns them into MW for any site.
+    # Example facility in this static file: 500 MW connection, 200 MW firm.
+    FIRM, CONN = 200.0, 500.0
+    HEAD = CONN - FIRM
     if shortage_val >= 70.0:
         action = "PAUSE_FLEXIBLE_LOAD"
-        target_mw = 200.0
+        flex_frac = 0.0
+        target_mw = FIRM
         flex_mw = 0.0
         directive = "DRAIN_FLEXIBLE_QUEUE"
     elif shortage_val >= 40.0:
         action = "LIMIT_FLEXIBLE_COMPUTE"
-        target_mw = 305.0
-        flex_mw = 105.0
-        directive = "THROTTLE_50_PCT"
+        flex_frac = 0.35
+        target_mw = FIRM + HEAD * 0.35
+        flex_mw = HEAD * 0.35
+        directive = "THROTTLE_35_PCT"
     elif surplus_val >= 50.0 and shortage_val < 35.0:
         action = "DISPATCH_FULL_WORKLOAD"
-        target_mw = 500.0
-        flex_mw = 300.0
+        flex_frac = 1.0
+        target_mw = CONN
+        flex_mw = HEAD
         directive = "BOOST_MAX_COMPUTE"
     else:
         action = "NORMAL_OPERATION"
-        target_mw = 380.0
-        flex_mw = 180.0
+        flex_frac = 0.6
+        target_mw = FIRM + HEAD * 0.6
+        flex_mw = HEAD * 0.6
         directive = "NOMINAL_EXECUTION"
 
     # 70% PPA + 30% Spot delivered rate
@@ -135,9 +130,10 @@ def main():
             "target_cluster_power_mw": target_mw,
             "allocated_firm_power_mw": 200.0,
             "allocated_flexible_power_mw": flex_mw,
+            "flex_fraction_of_headroom": flex_frac,
             "ramp_constraints": {
                 "max_ramp_rate_mw_per_minute": 20.0,
-                "ramp_duration_minutes": int(abs(target_mw - 380.0) / 20.0) + 1,
+                "ramp_duration_minutes": int(abs(target_mw - (FIRM + HEAD * 0.6)) / 20.0) + 1,
                 "recommended_curve": "trapezoidal_chiller_safe"
             },
             "workload_directives": {

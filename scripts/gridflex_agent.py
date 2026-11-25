@@ -48,6 +48,8 @@ class GridFlexAgent:
         pre_drain_warning_min: int = 10,
         secret_key: str = "",
         require_signature: bool = False,
+        contracted_mw: float = 0.0,
+        max_age_sec: int = 7200,
         dry_run: bool = True
     ):
         self.endpoint = endpoint
@@ -61,6 +63,9 @@ class GridFlexAgent:
         self.pre_drain_warning_min = pre_drain_warning_min
         self.secret_key = (secret_key or os.environ.get("GRIDFLEX_HMAC_KEY", "")).encode("utf-8")
         self.require_signature = require_signature
+        self.contracted_mw = contracted_mw if contracted_mw > 0 else connection_mw
+        self.max_age_sec = max_age_sec
+        self.last_nonce = None
         self.dry_run = dry_run
 
         self.last_valid_heartbeat = time.time()
@@ -93,6 +98,34 @@ class GridFlexAgent:
         logger.warning("Directive is unsigned: accepted in open/advisory mode only")
         return True
 
+    def check_fresh(self, data: dict) -> bool:
+        """Reject expired or replayed directives (a signed payload is only valid until valid_until)."""
+        from datetime import datetime, timezone
+
+        def ts(v):
+            return datetime.fromisoformat(v.replace("Z", "+00:00")).replace(tzinfo=timezone.utc) if v and v.endswith("Z") \
+                else (datetime.fromisoformat(v) if v else None)
+        now = datetime.now(timezone.utc)
+        try:
+            valid_until, gen = ts(data.get("valid_until")), ts(data.get("generated_at"))
+        except ValueError:
+            valid_until = gen = None
+        if valid_until is not None and now > valid_until:
+            logger.error(f"Directive expired at {valid_until.isoformat()}: rejected")
+            return False
+        if gen is not None and (now - gen).total_seconds() > self.max_age_sec:
+            logger.error("Directive older than max age: rejected")
+            return False
+        nonce = (data.get("security") or {}).get("nonce")
+        if nonce and nonce == self.last_nonce:
+            return True  # same directive re-read: harmless
+        if nonce and self.last_nonce and nonce < self.last_nonce:
+            logger.error("Directive nonce older than the last accepted one (replay?): rejected")
+            return False
+        if nonce:
+            self.last_nonce = nonce
+        return True
+
     def fetch_telemetry(self) -> dict:
         """Fetch live dispatch telemetry with timeout and backoff."""
         if os.path.exists(self.endpoint):
@@ -102,6 +135,8 @@ class GridFlexAgent:
                 if not self.verify_signature(payload, ""):
                     raise ValueError("Signature check failed on local directive")
                 data = json.loads(payload.decode("utf-8"))
+                if not self.check_fresh(data):
+                    return None
                 self.last_valid_heartbeat = time.time()
                 return data
             except Exception as e:
@@ -119,6 +154,8 @@ class GridFlexAgent:
                 if not self.verify_signature(payload, sig):
                     raise ValueError("Cryptographic signature mismatch on telemetry payload")
                 data = json.loads(payload.decode("utf-8"))
+                if not self.check_fresh(data):
+                    raise ValueError("stale or replayed directive")
                 self.last_valid_heartbeat = time.time()
                 if self.failsafe_active:
                     logger.info("VALID TELEMETRY RESTORED. Exiting Fail-Safe mode.")
@@ -160,6 +197,11 @@ class GridFlexAgent:
 
     def execute_ramp(self, target_mw: float, reason: str):
         """Ramp governor: Move power in controlled steps (max MW/min)."""
+        cap = min(self.connection_mw, self.contracted_mw)
+        if target_mw > cap:
+            logger.warning(f"Target {target_mw:.1f} MW above contracted/connection cap {cap:.1f} MW: clamped")
+            target_mw = cap
+        target_mw = max(target_mw, self.firm_mw if reason != "EMERGENCY" else 0.0)
         delta = target_mw - self.current_allocated_mw
         if abs(delta) < 1.0:
             return
@@ -274,6 +316,8 @@ def main():
     parser.add_argument("--firm", type=float, default=200.0)
     parser.add_argument("--ramp-max", type=float, default=25.0)
     parser.add_argument("--dry-run", action="store_true", default=True)
+    parser.add_argument("--contracted", type=float, default=0.0, help="contracted capacity MW (default: --power)")
+    parser.add_argument("--max-age", type=int, default=7200, help="reject directives older than this many seconds")
     parser.add_argument("--daemon", action="store_true", help="Run continuously in background")
     parser.add_argument("--require-signature", action="store_true",
                         help="Reject directives without a valid HMAC (key from GRIDFLEX_HMAC_KEY)")
@@ -286,6 +330,8 @@ def main():
         firm_mw=args.firm,
         max_ramp_mw_min=args.ramp_max,
         require_signature=args.require_signature,
+        contracted_mw=args.contracted,
+        max_age_sec=args.max_age,
         dry_run=args.dry_run
     )
 
