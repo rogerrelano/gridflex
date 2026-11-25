@@ -6,7 +6,7 @@
 <title>GridFlex Enterprise · AI Workload & Power Orchestrator</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<link rel="stylesheet" href="css/ops.css?v=9">
+<link rel="stylesheet" href="css/ops.css?v=10">
 <style>
   :root {
     --bg: #090d16;
@@ -1064,7 +1064,7 @@
             <input type="range" id="roi_flex" min="10" max="80" step="5" value="50">
           </div>
           <div class="form-group">
-            <label>Wholesale Spot Reference (€/MWh): <b id="roi_price_val" style="color:#fff">85 €</b></label>
+            <label>Average wholesale price (€/MWh): <b id="roi_price_val" style="color:#fff">85 €</b></label>
             <input type="range" id="roi_price" min="40" max="130" step="5" value="85">
           </div>
         </div>
@@ -1221,8 +1221,8 @@ python3 scripts/gridflex_agent.py \
 
 <div class="tooltip" id="tooltip"></div>
 
-<script src="js/planner2030.js?v=9"></script>
-<script src="js/gridflex-ops.js?v=9"></script>
+<script src="js/planner2030.js?v=10"></script>
+<script src="js/gridflex-ops.js?v=10"></script>
 <script>
 const C = { run: '#10b981', normal: '#64748b', limit: '#f59e0b', pause: '#ef4444' };
 const LABELS = {
@@ -1544,8 +1544,19 @@ function setupRoiTab(sch) {
     const scale = mw / 500.0;
     const flexScale = flexPct / 0.5;
 
-    const savingsM = (activeModel.savings.cost_eur_m * scale * (price / 85.0) * flexScale).toFixed(1);
-    const costPct = (activeModel.savings.cost_pct * 100).toFixed(1);
+    // Savings = spot part (moves with the wholesale price, only on the spot-exposed share) + tariff part (does not).
+    const refSpot = sch.baseline.avg_wholesale_spot_eur_mwh || 88;
+    const ppaShare = (sch.enterprise_ppa && sch.enterprise_ppa.data_center) ? (sch.enterprise_ppa.data_center.ppa_share || 0) : 0;
+    const spotSav = sch.savings.cost_eur_m;                       // spot-only model: no tariffs, no PPA
+    const entSav = sch.enterprise_ppa ? sch.enterprise_ppa.savings.cost_eur_m : spotSav;
+    const tariffSav = Math.max(0, entSav - (1 - ppaShare) * spotSav);
+    const baseCost = activeModel.baseline.cost_eur_m;
+    const perUnit = roiBillingMode === 'enterprise' && sch.enterprise_ppa
+      ? (1 - ppaShare) * spotSav * (price / refSpot) + tariffSav
+      : spotSav * (price / refSpot);
+    const savingsVal = perUnit * scale * flexScale;
+    const savingsM = savingsVal.toFixed(1);
+    const costPct = (savingsVal / (baseCost * scale * (roiBillingMode === 'spot' ? price / refSpot : 1)) * 100).toFixed(1);
     const co2Kt = (activeModel.savings.co2_kt * scale * flexScale).toFixed(1);
     const surplusGWh = (activeModel.savings.extra_surplus_gwh_soaked * scale * flexScale).toFixed(1);
     const shortageGWh = (activeModel.savings.shortage_gwh_avoided * scale * flexScale).toFixed(1);
@@ -1554,9 +1565,9 @@ function setupRoiTab(sch) {
 
     document.getElementById('roi_savings_val').textContent = '€' + savingsM + 'M';
     const subEl = document.getElementById('roi_savings_sub');
-    if (subEl) subEl.textContent = `${costPct}% all-in delivered power savings`;
+    if (subEl) subEl.textContent = `${costPct}% of the power bill · indicative: scaled from the 500 MW study`;
     const rateEl = document.getElementById('roi_rate_val');
-    if (rateEl) rateEl.textContent = '-€' + (rateDiscount * (price / 85.0)).toFixed(1) + '/MWh';
+    if (rateEl) rateEl.textContent = '-€' + (savingsVal * 1e6 / (activeModel.smart.energy_gwh * 1000 * scale)).toFixed(1) + '/MWh';
     document.getElementById('roi_co2_val').textContent = co2Kt + ' kt';
     document.getElementById('roi_surplus_val').textContent = surplusGWh + ' GWh';
     document.getElementById('roi_shortage_val').textContent = shortageGWh + ' GWh';
