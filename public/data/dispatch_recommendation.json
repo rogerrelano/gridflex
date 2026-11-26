@@ -1,17 +1,17 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-11-26T15:29:34.125048Z",
-  "valid_until": "2026-11-26T16:14:34.125053Z",
+  "generated_at": "2026-11-26T16:23:49.968765Z",
+  "valid_until": "2026-11-26T17:08:49.968769Z",
   "grid_telemetry": {
-    "composite_stress_score": 32.7,
-    "surplus_score": 32.7,
-    "shortage_score": 24.9,
-    "stress_classification": "calm_surplus",
-    "primary_driver": "inverter_share",
-    "ree_inertia_gw": 16.089,
+    "composite_stress_score": 37.4,
+    "surplus_score": 15.0,
+    "shortage_score": 37.4,
+    "stress_classification": "calm_shortage",
+    "primary_driver": "residual_load_gw",
+    "ree_inertia_gw": 23.92,
     "system_inertia_status": "nominal",
-    "spot_price_eur_mwh": 183.58,
+    "spot_price_eur_mwh": 223.11,
     "tariff_period": "P2"
   },
   "dispatch_instruction": {
@@ -32,16 +32,16 @@
     }
   },
   "financial_projection": {
-    "effective_delivered_rate_eur_mwh": 110.17,
-    "wholesale_spot_eur_mwh": 183.58,
+    "effective_delivered_rate_eur_mwh": 122.03,
+    "wholesale_spot_eur_mwh": 223.11,
     "access_tariff_62td_eur_mwh": 28.5,
     "ppa_strike_eur_mwh": 38.0,
-    "projected_savings_vs_flat_eur_per_hour": 64175.4
+    "projected_savings_vs_flat_eur_per_hour": 79433.6
   },
   "security": {
-    "nonce": "gf-1795706400",
+    "nonce": "gf-1795709700",
     "signed": true,
     "algorithm": "HMAC-SHA256",
-    "signature": "hmac_sha256:d6350029451d1148e2a47e7ce71acd25524cad0de1a3d93fd2cf291aa1c16310"
+    "signature": "hmac_sha256:83fc8d51cc4ddb3931e2d34c871c28e3691f2955eaaee8584171d2099615ae47"
   }
 }
