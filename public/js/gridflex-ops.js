@@ -50,9 +50,20 @@ const Ops = (() => {
       contract: +opt.dataset.contract, ramp: Math.round(85 * (+opt.dataset.mw) / 500) }, keepCustom && saved ? saved : {});
     $('q_fac').value = FAC.mw; $('q_firm').value = FAC.firm; $('q_contract').value = FAC.contract; $('q_ramp').value = FAC.ramp;
   }
+  // single illustrative campus: size and flexible share are edited in the header
+  const SITE = window.SITE = Object.assign({ mw: 500, flex: 0.25 }, store.get('site', {}));
+  function applySite(reset) {
+    SITE.mw = Math.max(10, Math.min(5000, Math.round(+SITE.mw || 500))); SITE.flex = Math.max(0, Math.min(0.6, +SITE.flex || 0));
+    store.set('site', { mw: SITE.mw, flex: SITE.flex });
+    const opt = $('facility_select').options[0];
+    opt.dataset.mw = SITE.mw; opt.dataset.firm = Math.round(SITE.mw * (1 - SITE.flex)); opt.dataset.contract = SITE.mw;
+    store.set('fac_' + opt.value, null);
+    loadFacility(opt, false);
+    if (reset) { store.set('jobs_' + FAC.id, null); loadJobs(); }
+  }
   function onFacilityInputs() {
     const v = id => Math.max(0, +$(id).value || 0);
-    FAC.mw = Math.max(1, v('q_fac')); FAC.firm = Math.min(v('q_firm'), FAC.mw); FAC.contract = Math.max(FAC.firm, v('q_contract')); FAC.ramp = Math.max(1, v('q_ramp'));
+    FAC.contract = Math.max(FAC.firm, v('q_contract')); FAC.ramp = Math.max(1, v('q_ramp'));
     store.set('fac_' + FAC.id, { mw: FAC.mw, firm: FAC.firm, contract: FAC.contract, ramp: FAC.ramp });
     refreshAll();
   }
@@ -62,10 +73,18 @@ const Ops = (() => {
   function buildHorizon() {
     const now = Date.now();
     H = (FORECAST ? FORECAST.hourly : []).filter(h => new Date(h.t) > now - 3600e3).slice(0, 168).map((h, i) => {
-      const tr = tariff(h.t);
-      return { ...h, i, act: getAction(h.surplus, h.shortage, h.p_stressed), period: tr.period, tariff: tr.eur };
+      const tr = tariff(h.t), sv = svAt(h.t);
+      return { ...h, i, act: getAction(h.surplus, h.shortage, h.p_stressed), period: tr.period, tariff: tr.eur, sN: sv ? sv.s : undefined, wN: sv ? sv.w : undefined };
     });
   }
+  // portfolio output forecast (normalised, long-run mean 1), joined by hour
+  let SVMAP = null;
+  function svAt(t) {
+    if (!SVMAP) { SVMAP = new Map(); if (typeof SITEVIEW !== 'undefined' && SITEVIEW) SITEVIEW.forecast.forEach(r => SVMAP.set(new Date(r.t).getTime(), r)); }
+    return SVMAP.get(new Date(t).getTime());
+  }
+  const mixNow = () => (typeof CompUI !== 'undefined' && CompUI.params) ? CompUI.params().solarShare : 0.5;
+  const genOf = h => (h.sN === undefined ? undefined : mixNow() * h.sN + (1 - mixNow()) * h.wN);
 
   // ---------- queue ----------
   const CLS = {
@@ -95,7 +114,14 @@ const Ops = (() => {
     if (!valid) schedule(); else recomputeUsed();
   }
 
-  const want = h => h.surplus - h.shortage - h.tariff * 0.8 + (h.act === 'run' ? 10 : 0) - (h.act === 'limit' ? 25 : 0);
+  // Objective: put flexible work where the campus portfolio produces most (hourly renewable match), stay out of tight grid hours,
+  // then prefer cheaper tariff periods. Weights are design choices, not fitted.
+  const want = h => {
+    const g = genOf(h);
+    if (g === undefined) return h.surplus - h.shortage - h.tariff * 0.8 + (h.act === 'run' ? 10 : 0) - (h.act === 'limit' ? 25 : 0);
+    return 30 * Math.min(g, 3) + 0.3 * (h.surplus - h.shortage) - 0.3 * h.tariff - (h.act === 'limit' ? 25 : 0);
+  };
+  const isClean = h => { const g = genOf(h); return g === undefined ? h.act === 'run' : g >= 1; };
   function recomputeUsed() {
     USED = new Float64Array(H.length);
     JOBS.forEach(j => j.blocks.forEach(b => { for (let i = b.s; i < b.s + b.len && i < H.length; i++) USED[i] += j.mw; }));
@@ -137,7 +163,7 @@ const Ops = (() => {
   }
   function jobStats(j) {
     const dl = hourIdx(j.deadline); let hrs = 0, clean = 0, throttle = 0, late = 0;
-    j.blocks.forEach(b => { for (let i = b.s; i < b.s + b.len; i++) { hrs++; if (H[i]?.act === 'run') clean++; if (H[i] && (H[i].act === 'pause' || H[i].act === 'limit')) throttle++; if (i > dl) late++; } });
+    j.blocks.forEach(b => { for (let i = b.s; i < b.s + b.len; i++) { hrs++; if (H[i] && isClean(H[i])) clean++; if (H[i] && (H[i].act === 'pause' || H[i].act === 'limit')) throttle++; if (i > dl) late++; } });
     const short = j.blocks.filter(b => b.len < CLS[j.cls].min).length;
     return { hrs, mwh: hrs * j.mw, clean, throttle, late, short, checkpoints: Math.max(0, j.blocks.length - 1) };
   }
@@ -151,7 +177,7 @@ const Ops = (() => {
         <td>${s.hrs ? Math.round(s.clean / s.hrs * 100) : 0}%</td><td>${status}</td>
         <td><button class="btn" style="padding:3px 8px;font-size:11px" data-del="${esc(j.id)}" aria-label="Remove ${esc(j.name)}">✕</button></td></tr>`;
     }).join('');
-    $('q_table').innerHTML = `<thead><tr><th>Job</th><th>Class</th><th>MW</th><th>MWh</th><th>Deadline</th><th>Placed</th><th>Clean hrs</th><th>Status</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="9" style="color:var(--text-muted)">Queue is empty. Add a job.</td></tr>'}</tbody>`;
+    $('q_table').innerHTML = `<thead><tr><th>Job</th><th>Class</th><th>MW</th><th>MWh</th><th>Deadline</th><th>Placed</th><th>High-output hrs</th><th>Status</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="9" style="color:var(--text-muted)">Queue is empty. Add a job.</td></tr>'}</tbody>`;
     $('q_table').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { JOBS = JOBS.filter(j => j.id !== b.dataset.del); recomputeUsed(); saveJobs(); refreshQueueViews(); });
 
     const warns = [];
@@ -169,7 +195,7 @@ const Ops = (() => {
     const tot = JOBS.reduce((a, j) => { const s = jobStats(j); a.mwh += s.mwh; a.hrs += s.hrs; a.clean += s.clean; return a; }, { mwh: 0, hrs: 0, clean: 0 });
     const next = USED.findIndex(u => u > 0);
     $('queue_summary').innerHTML = JOBS.length
-      ? `${JOBS.length} jobs · ${n0(tot.mwh)} MWh placed · ${tot.hrs ? Math.round(tot.clean / tot.hrs * 100) : 0}% in clean-surplus hours${next >= 0 ? ` · next block <b>${dd(H[next].t)} ${hh(H[next].t)}</b>` : ''}${warns.length ? ` · <span style="color:var(--limit)">${warns.length} warning(s)</span>` : ''}`
+      ? `${JOBS.length} jobs · ${n0(tot.mwh)} MWh placed · ${tot.hrs ? Math.round(tot.clean / tot.hrs * 100) : 0}% in high-output hours${next >= 0 ? ` · next block <b>${dd(H[next].t)} ${hh(H[next].t)}</b>` : ''}${warns.length ? ` · <span style="color:var(--limit)">${warns.length} warning(s)</span>` : ''}`
       : 'No jobs queued.';
   }
 
@@ -182,6 +208,7 @@ const Ops = (() => {
     let axis = ''; let span = 0, startI = 0;
     H.forEach((h, i) => { if (dayStarts[i] && i) { axis += `<div style="grid-column:span ${span}">${dd(H[startI].t)}</div>`; span = 0; startI = i; } span++; });
     axis += `<div style="grid-column:span ${span}">${dd(H[startI].t)}</div>`;
+    const portRow = H.map(h => { const g = genOf(h); return `<div style="background:rgba(250,204,21,${g === undefined ? 0 : Math.min(0.9, g / 2.2)});" title="${dd(h.t)} ${hh(h.t)} · portfolio output ${g === undefined ? '–' : n1(g)}× its average"></div>`; }).join('');
     const gridRow = H.map(h => `<div style="background:${C[h.act]};opacity:.55" title="${dd(h.t)} ${hh(h.t)} · ${LABELS[h.act]}"></div>`).join('');
     const capRow = H.map((h, i) => `<div style="position:relative"><div class="g-cap${USED[i] > hd + 1e-6 ? ' over' : ''}" style="left:0;right:0;height:${Math.min(100, USED[i] / Math.max(hd, 1) * 100)}%"></div></div>`).join('');
     const jobRows = JOBS.map(j => {
@@ -195,6 +222,7 @@ const Ops = (() => {
         <div style="position:absolute;top:0;bottom:0;left:${(dl + 1) / n * 100}%;border-left:2px dashed var(--pause);opacity:.7" title="Deadline"></div>${bars}</div></div>`;
     }).join('');
     g.innerHTML = `<div class="g-row" style="min-height:22px"><div class="g-label"><small>Day</small></div><div class="g-axis" style="grid-template-columns:${cols}">${axis}</div></div>
+      <div class="g-row" style="min-height:18px"><div class="g-label"><small>Portfolio output (forecast)</small></div><div class="g-track"><div class="g-bg" style="grid-template-columns:${cols}">${portRow}</div></div></div>
       <div class="g-row" style="min-height:18px"><div class="g-label"><small>Grid advisory</small></div><div class="g-track"><div class="g-bg" style="grid-template-columns:${cols}">${gridRow}</div></div></div>
       ${jobRows}
       <div class="g-row" style="min-height:40px"><div class="g-label"><b>Flex load</b><small>of ${n0(hd)} MW headroom</small></div><div class="g-track"><div class="g-bg" style="grid-template-columns:${cols}">${capRow}</div></div></div>`;
@@ -379,81 +407,6 @@ const Ops = (() => {
     $('badge_contract').innerHTML = `📐 Contract <b>${n0(FAC.contract)} MW</b> · firm ${n0(FAC.firm)} MW`;
   }
 
-  // ---------- 2030 sliders ----------
-  let PROFILE = null, RUN = null, raf = 0;
-  const NAT = [
-    ['solarGW', 'Solar PV (GW)', 20, 120, 1], ['windGW', 'Wind (GW)', 20, 100, 1], ['nuclearGW', 'Nuclear (GW)', 0, 7.1, 0.1],
-    ['storageGW', 'Battery power (GW) · PNIEC 22 GW = 12 GW BESS + pumped hydro', 0, 40, 1], ['storageHours', 'Battery duration (h)', 1, 10, 0.5], ['demandGrowthPct', 'Demand growth vs 2024 (%)', 0, 40, 1],
-    ['exportGW', 'Export capacity (GW)', 2, 15, 0.5], ['dcFleetGW', 'National DC fleet (GW)', 0, 10, 0.1], ['dcFlexShare', 'DC flexible share', 0, 0.9, 0.05],
-  ];
-  const SITE = [['siteMW', 'Site connection (MW)', 50, 2000, 50], ['siteFlexShare', 'Site flexible share', 0, 0.9, 0.05],
-    ['siteBessMW', 'Co-located battery (MW)', 0, 500, 10], ['siteBessHours', 'Battery duration (h)', 1, 8, 1], ['valueEur', 'Value of soaked energy (€/MWh)', 0, 150, 5]];
-  const PRESETS = {
-    baseline_2024: { solarGW: 30.5, windGW: 31, nuclearGW: 7.1, storageGW: 3.3, storageHours: 6, demandGrowthPct: 0, dcFleetGW: 0.5, dcSmart: false },
-    unmanaged_2030: { solarGW: 76, windGW: 62, nuclearGW: 5, storageGW: 0, storageHours: 4, demandGrowthPct: 15, dcFleetGW: 3, dcSmart: false },
-    pniec_2030: { solarGW: 76, windGW: 62, nuclearGW: 5, storageGW: 12, storageHours: 4, demandGrowthPct: 15, dcFleetGW: 3, dcSmart: false },
-    gridflex_2030: { solarGW: 76, windGW: 62, nuclearGW: 5, storageGW: 12, storageHours: 4, demandGrowthPct: 15, dcFleetGW: 3, dcSmart: true },
-  };
-  let INP = Object.assign({}, window.Planner2030 ? Planner2030.DEFAULTS : {}, { valueEur: 50 }, store.get('p2030', {}));
-  function sliderHTML(list) {
-    return list.map(([k, label, lo, hi, st]) => `<div><label for="sl_${k}">${label} <b id="slv_${k}"></b></label><input type="range" id="sl_${k}" min="${lo}" max="${hi}" step="${st}" value="${INP[k]}"></div>`).join('');
-  }
-  function setup2030(sc) {
-    if (!$('sl_national')) return;
-    $('sl_national').innerHTML = sliderHTML(NAT) + `<div><label class="toggle" style="margin-top:14px"><input type="checkbox" id="sl_dcSmart"${INP.dcSmart ? ' checked' : ''}> GridFlex orchestration for the DC fleet</label></div>`;
-    $('sl_site').innerHTML = sliderHTML(SITE);
-    [...NAT, ...SITE].forEach(([k]) => $('sl_' + k).addEventListener('input', e => { INP[k] = +e.target.value; schedule2030(); }));
-    $('sl_dcSmart').addEventListener('change', e => { INP.dcSmart = e.target.checked; schedule2030(); });
-    document.querySelectorAll('.scenario-btn').forEach(btn => btn.addEventListener('click', () => {
-      Object.assign(INP, PRESETS[btn.dataset.scen] || {});
-      [...NAT, ...SITE].forEach(([k]) => $('sl_' + k).value = INP[k]); $('sl_dcSmart').checked = INP.dcSmart; schedule2030();
-    }));
-    fetch('data/profile_2024_hourly.json', { cache: 'no-store' }).then(r => r.json()).then(p => { PROFILE = p; schedule2030(); })
-      .catch(() => { $('sl_out').innerHTML = '<div class="note">Hourly profile could not be loaded.</div>'; });
-  }
-  function schedule2030() { cancelAnimationFrame(raf); raf = requestAnimationFrame(run2030); }
-  function run2030() {
-    [...NAT, ...SITE].forEach(([k, , , , st]) => $('slv_' + k).textContent = st < 1 ? (k.includes('Share') ? Math.round(INP[k] * 100) + '%' : INP[k].toFixed(1)) : n0(INP[k]));
-    store.set('p2030', INP);
-    if (!PROFILE) return;
-    RUN = Planner2030.run(PROFILE, INP);
-    $('sl_out').innerHTML = statBox('Clean energy curtailed', n1(RUN.curtailment_twh) + ' TWh', `${n0(RUN.curtailment_hours)} hours with curtailment`, 'var(--limit)')
-      + statBox('Hours needing gas or imports', n0(RUN.deficit_hours), `${n1(RUN.deficit_twh)} TWh after batteries`)
-      + statBox('Grid clean share', Math.round(RUN.clean_share * 100) + '%', `exports ${n1(RUN.export_twh)} TWh`, 'var(--brand)')
-      + statBox('DC fleet clean share', Math.round(RUN.dc_clean_share * 100) + '%', `${n1(RUN.dc_energy_twh)} TWh consumed`, 'var(--accent)');
-    const value = RUN.site_soaked_gwh * 1000 * INP.valueEur / 1e6;
-    $('sl_site_out').innerHTML = statBox('Your site soaks', n0(RUN.site_soaked_gwh) + ' GWh/yr', 'of would-be curtailed clean power', 'var(--brand)')
-      + statBox('Value at your assumption', '€' + n1(value) + 'M/yr', `${INP.valueEur} €/MWh × soaked energy`)
-      + statBox('Hours at full flex', n0(RUN.site_full_flex_hours), 'flexible partition fully on curtailed power')
-      + statBox('Battery cycles / yr', INP.siteBessMW > 0 ? n0(RUN.site_bess_cycles) : '–', INP.siteBessMW > 0 ? `${n0(RUN.site_bess_soaked_gwh)} GWh shifted to night` : 'no co-located battery');
-    render2030Week();
-    if (!run2030.noted) { run2030.noted = true; setTimeout(note2030, 0); }
-  }
-  let weekChart = null;
-  function render2030Week() {
-    if (!$('chart_2030')) return;
-    if (!RUN || !$('tab-2030').classList.contains('active') && weekChart) return;
-    const t0 = new Date(PROFILE.start).getTime(), s0 = Math.round((new Date('2024-06-17T00:00:00+02:00').getTime() - t0) / 3600e3);
-    const S = RUN.series, pts = arr => Array.from({ length: 168 }, (_, k) => ({ x: t0 + (s0 + k) * 3600e3, y: arr[s0 + k] }));
-    const ds = [
-      { label: 'Solar', data: pts(S.solar), borderColor: '#facc15', backgroundColor: 'rgba(250,204,21,.15)', fill: true },
-      { label: 'Wind', data: pts(S.wind), borderColor: '#38bdf8' },
-      { label: 'Demand incl. DC', data: pts(S.load), borderColor: '#f1f5f9', borderWidth: 2 },
-      { label: 'DC fleet load', data: pts(S.dc), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.25)', fill: true },
-      { label: 'Battery charging', data: pts(S.charge), borderColor: '#a855f7', borderDash: [4, 3] },
-      { label: 'Curtailed', data: pts(S.curt), borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,.25)', fill: true },
-    ].map(d => Object.assign({ pointRadius: 0, borderWidth: 1.6, tension: 0.25, fill: false }, d));
-    if (weekChart) { weekChart.data.datasets.forEach((d, k) => d.data = ds[k].data); weekChart.update('none'); return; }
-    if (window.scenChartInstance) scenChartInstance.destroy();
-    weekChart = new Chart($('chart_2030').getContext('2d'), { type: 'line', data: { datasets: ds }, options: {
-      responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: '#94a3b8', font: { size: 11 } } },
-        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y, 1)} GW` } } },
-      scales: { x: { type: 'time', time: { displayFormats: { day: 'EEE dd MMM', hour: 'HH:mm' } }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
-        y: { title: { display: true, text: 'GW', color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } } } } });
-  }
-
-
   // ---------- alerts drawer ----------
   let drawerOpener = null;
   function openDrawer(open) {
@@ -481,66 +434,14 @@ const Ops = (() => {
   }
   function renderTrust() {
     if (!$('story_acc')) return;
-    const d1 = TRACK && TRACK.by_lead && TRACK.by_lead.find(b => b.lead_days === 1);
-    const bt = TRACK && TRACK.backtest && TRACK.backtest.by_lead.find(b => b.lead_days === 1);
-    $('story_acc').textContent = d1 ? `${n1(d1.mae)} pts` : '–';
-    $('story_acc_sub').innerHTML = d1 ? `Average next-day error on ${n0(d1.hours)} live hours${bt ? ` (backtest ${n1(bt.mae)}; a naive guess ${n1(bt.baseline_mae)})` : ''}. Hours ranked at ${d1.within_day_rank ?? '–'}.` : 'Live scorecard not available yet.';
+    const q = (typeof SITEVIEW !== 'undefined' && SITEVIEW) ? SITEVIEW.validation : null, d1 = TRACK && TRACK.by_lead && TRACK.by_lead.find(b => b.lead_days === 1);
+    $('story_acc').textContent = q ? `${q.solar_d1.corr.toFixed(2)} solar · ${q.wind_d1.corr.toFixed(2)} wind` : '–';
+    $('story_acc_sub').innerHTML = q
+      ? `<b>Forecast of what your portfolio produces</b> (1 = perfect match with what happened, next day). Solar stays at ${q.solar_d7.corr.toFixed(2)} at 7 days, wind falls to ${q.wind_d7.corr.toFixed(2)}, so wind-driven plans beyond ~3 days are weak.`
+      : 'Generation forecast not available.';
     const sig = DISPATCH_REC && DISPATCH_REC.security && DISPATCH_REC.security.signed, age = dataAgeMin();
-    $('story_trust').innerHTML = `Data ${Number.isFinite(age) ? (age < 60 ? age + ' min' : Math.round(age / 60) + ' h') + ' old' : 'age unknown'} · feed ${sig ? '<b style="color:var(--brand)">signed</b>' : '<b style="color:var(--limit)">unsigned</b>'} · the forecast tends to understate peaks, so alerts also use the stress probability.`;
+    $('story_trust').innerHTML = `<b>Grid-tightness forecast</b> (used to avoid adding load in tight hours): average next-day error ${d1 ? n1(d1.mae) + ' points on a 0–100 scale, vs ' + (TRACK.backtest ? n1(TRACK.backtest.by_lead.find(b => b.lead_days === 1).baseline_mae) + ' for a naive guess' : '–') : 'not available'}; it tends to understate peaks. Data ${Number.isFinite(age) ? (age < 60 ? age + ' min' : Math.round(age / 60) + ' h') + ' old' : 'age unknown'} · feed ${sig ? '<b style="color:var(--brand)">signed</b>' : '<b style="color:var(--limit)">unsigned</b>'}.`;
   }
-  function note2030() {
-    if (!PROFILE || !SCEN2030 || !$('note_2030')) return;
-    const f = o => Planner2030.run(PROFILE, Object.assign({}, INP, o)).curtailment_twh;
-    const here = [f(PRESETS.unmanaged_2030), f(PRESETS.pniec_2030), f(PRESETS.gridflex_2030)].map(n1);
-    const sc = SCEN2030.scenarios;
-    $('note_2030').innerHTML = `Browser model at the three presets: curtailment ${here.join(' / ')} TWh, against ${[sc.unmanaged_2030, sc.pniec_2030, sc.gridflex_2030].map(x => n1(x.curtailment_twh)).join(' / ')} TWh in the full Python model (hourly vs 15-minute steps). Sizing tool, not a grid study: no transmission limits inside Spain, no price response.`;
-  }
-
-  // ---------- grid services ----------
-  const SERVICES = [
-    ['Technical constraint resolution', 'P.O. 3.2', 'Raise load in surplus / overvoltage hours, cut it in shortage hours, scheduled day-ahead', 'partial', 'Signed hourly plan exists. REE must accept the site as a constraint-resolution resource.'],
-    ['Voltage control', 'P.O. 7.4 (revised 2025)', 'Reactive power from UPS / power-electronics front ends at the 400 kV connection', 'gap', 'Needs inverter-capable hardware, a reactive-power controller and qualification. GridFlex only forecasts voltage-stress hours today.'],
-    ['Automatic frequency restoration (aFRR)', 'P.O. 7.2', 'Follow a 4-second REE setpoint on flexible partitions', 'gap', 'Needs a BSP, real-time telemetry to REE and second-level control. The agent works in minutes.'],
-    ['Manual frequency restoration (mFRR)', 'P.O. 7.3', 'Activate a bid within about 12.5 min (up: cut load, down: add load)', 'partial', 'The agent can drain or boost in ≤15 min with checkpointing. Needs BSP bidding and prequalification.'],
-    ['Replacement reserve (RR)', 'P.O. 3.3', 'Slower block activation, tens of minutes', 'partial', 'Fits checkpointable pre-training well. Needs BSP and prequalification.'],
-    ['Active demand response (SRAD)', 'REE SRAD auctions', 'Cut load on REE order during system stress, paid for availability', 'partial', 'Throttle path and watchdog exist. Needs auction registration and metering per partition.'],
-  ];
-  const LABEL = { ready: ['svc-ready', 'Ready'], partial: ['svc-partial', 'Partial'], gap: ['svc-gap', 'Gap'] };
-  function setupServices() {
-    if (!$('svc_table')) return;
-    $('svc_table').innerHTML = `<thead><tr><th>Service</th><th>Procedure</th><th>What the campus does</th><th>GridFlex today</th><th>What is missing</th></tr></thead><tbody>${
-      SERVICES.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="${LABEL[r[3]][0]}">${LABEL[r[3]][1]}</td><td style="color:var(--text-muted)">${r[4]}</td></tr>`).join('')}</tbody>`;
-    const calc = () => {
-      const v = id => Math.max(0, +$(id).value || 0);
-      const mw = v('v_mw'), avail = mw * v('v_avail'), act = mw * v('v_hours') * v('v_act'), soak = mw * v('v_soak') * v('v_soakp');
-      const gross = avail + act + soak, net = gross * (1 - Math.min(100, v('v_fee')) / 100);
-      const ent = SCHEDULER && (SCHEDULER.enterprise_ppa || SCHEDULER).savings;
-      const savings = ent ? ent.cost_eur_m * FAC.mw / 500 : null;
-      $('v_out').innerHTML = statBox('Availability', '€' + n1(avail / 1e6) + 'M', 'per year') + statBox('Activation', '€' + n1(act / 1e6) + 'M', `${n0(mw * v('v_hours'))} MWh`)
-        + statBox('Constraint soak', '€' + n1(soak / 1e6) + 'M', `${n0(mw * v('v_soak'))} MWh`)
-        + statBox('Net after fee', '€' + n1(net / 1e6) + 'M', savings != null ? `vs €${n1(savings)}M/yr energy savings at ${n0(FAC.mw)} MW (enterprise billing)` : '', 'var(--brand)');
-    };
-    ['v_mw', 'v_avail', 'v_hours', 'v_act', 'v_soak', 'v_soakp', 'v_fee'].forEach(id => $(id).addEventListener('input', calc));
-    $('v_mw').value = Math.round(head() * 0.5);
-    calc(); Ops._svcCalc = calc;
-  }
-  function renderChecklist() {
-    if (!$('svc_check')) return;
-    const signed = typeof DISPATCH_REC !== 'undefined' && DISPATCH_REC?.security?.signed;
-    const items = [
-      ['Signed dispatch directives (HMAC)', signed ? 'ready' : 'partial', signed ? 'Feed is signed.' : 'Code ready. Set the GRIDFLEX_HMAC_KEY secret to turn it on.'],
-      ['Contracted-capacity guard', 'ready', 'Scheduler, queue and API never plan above potencia contratada.'],
-      ['Ramp governor + checkpoint pre-drain', 'ready', 'Agent ramps at ≤20 MW/min and signals Slurm 10 min before a drain.'],
-      ['BRP nomination export', 'ready', 'Hourly deltas with gate closure (queue tab, /api/v1?view=nomination).'],
-      ['Watchdog fail-safe', 'ready', 'Agent reverts to firm load after 30 min without a valid directive.'],
-      ['Per-partition fiscal metering (telemedida)', 'partial', 'Needed to prove delivered flexibility. Site metering project.'],
-      ['Audit log of executed directives', 'partial', 'Agent logs locally. Needs tamper-evident storage for REE and auditors.'],
-      ['BSP / aggregator agreement', 'gap', 'Commercial: a balancing service provider bids the campus into REE markets.'],
-      ['REE prequalification test', 'gap', 'Per-service activation test once the BSP is in place.'],
-    ];
-    $('svc_check').innerHTML = items.map(([t, s, d]) => `<div class="feed-item" style="grid-template-columns:70px 1fr"><span class="${LABEL[s][0]}">${LABEL[s][1]}</span><div><b>${t}</b><div style="font-size:12px;color:var(--text-muted)">${d}</div></div></div>`).join('');
-  }
-
   // ---------- API console ----------
   function setupApi() {
     const ids = ['a_view', 'a_fac', 'a_firm', 'a_con', 'a_ppa', 'a_hours'];
@@ -632,16 +533,19 @@ const Ops = (() => {
   function refreshQueueViews() { renderQueue(); renderGantt(); buildNomination(); syncHeatmap(); renderAlerts(); }
   function refreshAll() {
     if (LATEST) renderLiveHero(LATEST, FORECAST);
-    renderStatus(); refreshQueueViews(); renderChecklist(); renderStory(); if (typeof CompUI !== 'undefined') CompUI.refresh();
-    if (Ops._svcCalc) Ops._svcCalc(); if (Ops._apiSync) Ops._apiSync();
+    renderStatus(); refreshQueueViews(); renderStory(); if (typeof CompUI !== 'undefined') CompUI.refresh();
+    if (Ops._apiSync) Ops._apiSync();
   }
   function init() {
-    const sel = $('facility_select');
-    const savedFac = store.get('facility', null); if (savedFac && [...sel.options].some(o => o.value === savedFac)) sel.value = savedFac;
     buildHorizon();
-    loadFacility(sel.selectedOptions[0], true);
-    sel.addEventListener('change', () => { store.set('facility', sel.value); loadFacility(sel.selectedOptions[0], true); loadJobs(); refreshAll(); toast(`Switched to ${FAC.name}`); });
-    ['q_fac', 'q_firm', 'q_contract', 'q_ramp'].forEach(id => $(id).addEventListener('change', onFacilityInputs));
+    $('site_mw').value = SITE.mw; $('site_flex').value = Math.round(SITE.flex * 100);
+    applySite(false);
+    ['site_mw', 'site_flex'].forEach(id => $(id).addEventListener('change', () => {
+      SITE.mw = +$('site_mw').value; SITE.flex = (+$('site_flex').value) / 100; applySite(true);
+      $('site_mw').value = SITE.mw; $('site_flex').value = Math.round(SITE.flex * 100);
+      refreshAll(); toast(`Campus set to ${SITE.mw} MW, ${Math.round(SITE.flex * 100)}% flexible`);
+    }));
+    ['q_contract', 'q_ramp'].forEach(id => $(id).addEventListener('change', onFacilityInputs));
     $('j_deadline').innerHTML = H.map((h, i) => `<option value="${h.t}"${i === Math.min(H.length - 1, 72) ? ' selected' : ''}>${dd(h.t)} ${hh(h.t)}</option>`).join('');
     $('j_add').onclick = () => {
       const mw = +$('j_mw').value, mwh = +$('j_mwh').value;
@@ -661,12 +565,11 @@ const Ops = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tab-alerts').classList.contains('open')) openDrawer(false); });
     fetch('data/scheduler_week.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(w => { WEEK_STUDY = w; renderStory(); }).catch(() => {});
     $('heatmap_container').addEventListener('click', e => { const t = e.target.dataset && e.target.dataset.t; if (t) hourDetail(t); });
-    setupAlerts(); setupServices(); setupApi(); if (typeof CompUI !== 'undefined') CompUI.init();
-    if (SCEN2030) setup2030(SCEN2030);
+    setupAlerts(); setupApi(); if (typeof CompUI !== 'undefined') CompUI.init();
     loadJobs();
     refreshAll();
     fetch('data/forecast_track.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(renderTrack).catch(() => renderTrack(null));
     setInterval(() => { renderStatus(); renderAlerts(); buildNomination(); }, 60000);
   }
-  return { init, render2030Week, hourDetail, toast, loadEvidence, openDrawer };
+  return { init, hourDetail, toast, loadEvidence, openDrawer };
 })();

@@ -39,6 +39,7 @@ jobs:
         run: |
           python scripts/update_live.py
           python scripts/build_nomination.py
+          python scripts/build_site_view.py || echo "site view failed (non-fatal)"
           python scripts/track_forecast.py
       - name: Data center simulation and trend (daily)
         if: github.event.schedule == '47 3 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.task == 'daily' || inputs.task == 'all'))

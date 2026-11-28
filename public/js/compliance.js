@@ -61,6 +61,26 @@
     return { flat: score(ctx, flat, gen, p), sched: score(ctx, sched, gen, p) };
   }
 
-  root.Compliance = { TARGET, RATE, prep, run, DEFAULTS: { cover: 1.0, solarShare: 0.5, storageMWh: 0, flexShare: 0.25, util: 0.6 } };
+
+  // ---- real time windows (month so far, next 7 days) -------------------------------------------------
+  // times: ISO strings in Madrid time; sShape / wShape: solar and wind output normalised so their long-run mean is 1.
+  // avoid[i] = true marks hours the grid is tight: the flexible load is placed there last.
+  function runWindow(times, sShape, wShape, p, avoid) {
+    const n = times.length, dayKey = new Map(), day = new Uint16Array(n), month = new Uint8Array(n);
+    times.forEach((t, i) => { const k = t.slice(0, 10); if (!dayKey.has(k)) dayKey.set(k, dayKey.size); day[i] = dayKey.get(k); });
+    const ctx = { n, day, month };
+    const F = p.siteMW * (1 - p.flexShare), X = p.siteMW * p.flexShare, util = p.util, L = F + X * util;
+    const gen = new Float64Array(n), flat = new Float64Array(n).fill(L);
+    for (let i = 0; i < n; i++) gen[i] = p.cover * L * (p.solarShare * sShape[i] + (1 - p.solarShare) * wShape[i]);
+    let planned = flat;
+    if (X > 0) {
+      const key = gen.map((g, i) => (avoid && avoid[i] ? g - 1e6 : g));
+      const v = schedule(ctx, key, X, util, Math.max(20, 0.17 * p.siteMW));
+      planned = new Float64Array(n); for (let i = 0; i < n; i++) planned[i] = F + v[i];
+    }
+    return { gen, flat, planned, flatScore: score(ctx, flat, gen, p), planScore: score(ctx, planned, gen, p), times };
+  }
+
+  root.Compliance = { TARGET, RATE, prep, run, runWindow, DEFAULTS: { cover: 1.0, solarShare: 0.5, storageMWh: 0, flexShare: 0.25, util: 0.6 } };
   if (typeof module !== 'undefined') module.exports = root.Compliance;
 })(typeof window !== 'undefined' ? window : globalThis);

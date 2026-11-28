@@ -38,8 +38,8 @@
 </head>
 <body>
 <header>
-  <h1>⚡ Grid Stress Score – Spain · Evidence</h1>
-  <div class="sub">How the score was built and tested. <a href="index.html">← Back to the planner</a></div>
+  <h1>⚡ Evidence behind the campus tool</h1>
+  <div class="sub">How the grid-stress score was built and tested, and what the compliance planner shows. The score is the <b>grid-friendliness</b> layer; the compliance planner answers the decree. <a href="index.html">← Back to the planner</a></div>
 </header>
 <main>
   <section class="card now">
@@ -70,6 +70,19 @@
     <canvas id="backtest"></canvas>
     <div class="note" id="btnote"></div>
   </section>
+  <section class="card wide" id="compliance_ev">
+    <h2>Hourly renewable matching: what closes the gap (RD 1032/2026)</h2>
+    <div class="prose">
+      <p style="margin-top:0">Spain's data-center decree (in force 22 Nov 2026, sites of 10 MW or more) asks for 80% of annual consumption from <i>new</i> renewables and for each
+      hour to be backed at least 80% by renewable electricity generated that same hour. Companies that report matching on an <i>annual</i> basis, as Amazon does today, now face an hourly test.</p>
+      <p>We simulated a 500 MW campus whose renewable contracts equal 100% of its yearly consumption, using real national solar and wind output as a stand-in for the portfolio's hourly shape.
+      The table shows the hourly match for different portfolios and shares of flexible load.</p>
+    </div>
+    <div style="overflow-x:auto;max-width:760px;margin:12px auto 0">
+      <table id="cp_ev" style="width:100%;border-collapse:collapse;font-size:13px"></table>
+    </div>
+    <div class="note" style="max-width:920px;margin:12px auto 0">Reading: the <b>portfolio mix matters more than flexibility</b>. A wind-heavy portfolio reaches 80% with no flexible load; flexibility adds about 1.5 points per 10% of flexible load and is the cheapest last few points near the threshold. Caveats: national averages are smoother than a single farm, so real matching is probably lower; no storage here; penalties and exact rules should be confirmed in the BOE.</div>
+  </section>
   <section class="card wide" id="whynot">
     <h2>Why is the score high today without a blackout? What changed since 28 April 2025</h2>
     <div class="prose">
@@ -98,7 +111,7 @@
     <div class="note" id="trendnote"></div>
   </section>
   <section class="card wide">
-    <h2>500 MW AI data center: flat plan vs. smart plan (last 12 months)</h2>
+    <h2>500 MW hyperscale campus (25% flexible): flat plan vs. flexible plan (last 12 months)</h2>
     <div class="grid" id="dckpis"></div>
     <canvas id="dcweek" style="margin-top:16px"></canvas>
     <div class="note" id="dcnote"></div>
@@ -108,6 +121,7 @@
   Side project, not an official source. Data: <a href="https://energy-charts.info">Energy-Charts.info, Fraunhofer ISE</a> (CC BY 4.0).
   Score = percentile of each signal vs. 2024. Voltage data is not public, so the score uses stand-ins.
 </footer>
+<script src="js/compliance.js?v=18"></script>
 <script>
 const COLORS = { calm:'#22c55e', busy:'#f59e0b', stressed:'#ef4444' };
 const fmt = (v,d=1) => v==null ? '–' : Number(v).toFixed(d);
@@ -171,6 +185,16 @@ async function load(){
     `At 12:30 on 28 April 2025 the surplus score was ${fmt(s.surplus_score,0)} (${s.level}). ` +
     `From ${s.stressed_streak_start.slice(5)} the grid hit "stressed" every day (${s.stressed_streak_days} days in a row) — a two-week warning. ` +
     `But the score cannot say which day: 28 April ranked ${s.rank_of_28_april_daily_max_in_april} of ${s.days_in_april} April days.`;
+
+  try {
+    const prof = await (await fetch('data/profile_2024_hourly.json')).json();
+    const C = window.Compliance, ctx = C.prep(prof), T = C.TARGET;
+    const mixes = [0.7, 0.5, 0.3], flexes = [0, 0.1, 0.25, 0.5];
+    const cell = (m, f) => { const r = C.run(ctx, { siteMW: 500, cover: 1, solarShare: m, storageMWh: 0, storageMW: 0, flexShare: f, util: 0.6 }).sched.annual;
+      const col = r >= T ? '#22c55e' : r >= T - 0.05 ? '#f59e0b' : '#94a3b8'; return `<td style="padding:8px;text-align:center;font-weight:700;color:${col}">${Math.round(r * 100)}%</td>`; };
+    document.getElementById('cp_ev').innerHTML = '<thead><tr><th style="text-align:left;padding:8px;color:var(--muted)">Portfolio</th>' + flexes.map(f => `<th style="padding:8px;color:var(--muted)">${Math.round(f * 100)}% flexible</th>`).join('') + '</tr></thead><tbody>'
+      + mixes.map(m => `<tr style="border-top:1px solid #334155"><td style="padding:8px">${Math.round(m * 100)}% solar / ${Math.round((1 - m) * 100)}% wind</td>${flexes.map(f => cell(m, f)).join('')}</tr>`).join('') + '</tbody>';
+  } catch (e) { document.getElementById('cp_ev').innerHTML = '<tr><td>Not available</td></tr>'; }
 
   try {
     const v = await (await fetch('data/validation.json',{cache:'no-store'})).json();

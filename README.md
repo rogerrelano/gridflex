@@ -258,12 +258,20 @@ GET /api/v1?view=dispatch|forecast|nomination&facility_mw=500&firm_mw=200&contra
 
 ## Dashboard (`public/index.html`)
 
-First screen: directive + target MW, then **what it saves** (one figure, with an expandable table explaining the savings numbers)
-and **can I trust it** (live next-day error, data age, signature state). Tabs: Live Dispatcher · **Compliance planner** (RD 1032/2026) ·
-Workload Queue (job classes, auto-scheduler inside contracted capacity, drag-and-drop 7-day Gantt, BRP nomination table + CSV, savings
-calculator) · API & Slurm (live console) · Research Evidence (embedded). Alerts open as a side drawer from the bell (rules, feed, simulated
-Slack / PagerDuty / email payloads; nothing is sent). The facility selector (three illustrative sites) rescales every view. The live scorecard
-splits next-day error by model version, to check whether the REE net-load inputs hold up out of sample.
+One illustrative hyperscale campus in Aragón (size and flexible share are edited in the header; every view follows).
+First screen, **Campus overview**: compliance first. Month-so-far hourly match (flat load vs flexible load planned), forecast for the
+next 7 days, indicative penalty exposure, a chart of forecast portfolio output vs campus load, and three actions (run flexible jobs in
+these windows; grid tight, do not add load; weakest days). Below it, the grid signal now, the power-bill saving (secondary) and
+**can I trust it**: quality of the generation forecast (what the portfolio will produce) and of the grid-tightness forecast.
+Tabs: Campus overview · **Compliance planner** (RD 1032/2026) · Workload Queue (flexible jobs placed where the portfolio is forecast to
+produce most, outside tight grid hours, within contracted capacity; drag-and-drop Gantt, BRP nomination table + CSV, savings calculator) ·
+API & Slurm · Research Evidence (embedded; grid-stress validation + compliance table). Alerts open as a side drawer.
+
+**Portfolio forecast** (`scripts/build_site_view.py` -> `public/data/site_view.json`, hourly): actual national solar/wind output (stand-in for
+the PPA plants' shape) and a 7-day forecast of the same shape from weather forecasts (solar: radiation at four points; wind: capped, cubed
+100 m wind at four points), mapped to normalised output by an isotonic fit stored in `data/reference/site_shape.json`. Validation (fit on
+2025-11 to 2026-05, tested after): next-day correlation 0.97 solar, 0.82 wind; at 7 days solar 0.97, wind 0.59, only slightly better than the
+climatological mean for wind. The planner and the queue use it; the month-so-far view is simulated from actual national output, not metered.
 The UX audit brief for a sector designer is in `docs/ux_audit_prompt.md`.
 
 ## How the score works

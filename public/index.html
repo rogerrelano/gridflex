@@ -6,7 +6,7 @@
 <title>GridFlex Enterprise · AI Workload & Power Orchestrator</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<link rel="stylesheet" href="css/ops.css?v=17">
+<link rel="stylesheet" href="css/ops.css?v=18">
 <style>
   :root {
     --bg: #090d16;
@@ -615,14 +615,15 @@
     <span class="badge-env">Live REE/OMIE</span>
   </div>
 
-  <select class="facility-select" id="facility_select" aria-label="Site (illustrative)">
-    <option value="aragon500" data-mw="500" data-firm="375" data-contract="500">🏢 Hyperscale campus · Aragón (illustrative, 500 MW)</option>
-    <option value="aragon1200" data-mw="1200" data-firm="900" data-contract="1150">⚡ AI campus phase 2 · Aragón (illustrative, 1,200 MW)</option>
-    <option value="madrid150" data-mw="150" data-firm="135" data-contract="150">🏭 Colocation hall · Madrid (illustrative, 150 MW, 10% flexible)</option>
-  </select>
+  <div class="site-box" title="Illustrative hyperscale campus in Aragón. Change its size and flexible share here; every view follows.">
+    <span class="site-name">🏢 Aragón campus <i>(illustrative)</i></span>
+    <label>MW <input id="site_mw" type="number" min="10" max="5000" step="50" value="500" aria-label="Campus size in MW"></label>
+    <label>Flexible <input id="site_flex" type="number" min="0" max="60" step="5" value="25" aria-label="Flexible share in percent">%</label>
+  </div>
+  <select id="facility_select" hidden><option value="aragon" data-mw="500" data-firm="375" data-contract="500">Hyperscale campus · Aragón (illustrative)</option></select>
 
   <nav class="tabs">
-    <button class="tab-btn active" data-tab="tab-dispatch">⚡ Live Dispatcher</button>
+    <button class="tab-btn active" data-tab="tab-dispatch">🏠 Campus overview</button>
     <button class="tab-btn" data-tab="tab-compliance">✅ Compliance planner</button>
     <button class="tab-btn" data-tab="tab-queue">🗂 Workload Queue</button>
     <button class="tab-btn" data-tab="tab-api">🔌 API & Slurm</button>
@@ -651,6 +652,23 @@
   <!-- ================= TAB 1: LIVE DISPATCHER ================= -->
   <div id="alert_banner" class="alert-banner" hidden></div>
   <div id="tab-dispatch" class="tab-pane active">
+    <section class="card" id="ov_card" style="margin-bottom:16px" hidden>
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="ov_title">Campus compliance</h3>
+          <div class="card-desc" id="ov_desc">–</div>
+        </div>
+        <button class="btn" onclick="setTab('tab-compliance')">Edit portfolio →</button>
+      </div>
+      <div class="stat-card-group" id="ov_stats" style="margin-bottom:12px"></div>
+      <div class="grid">
+        <div class="c8"><div class="card-desc" style="margin-bottom:6px">Next 7 days: what the portfolio is forecast to produce vs the campus load</div><div style="height:250px"><canvas id="ov_chart"></canvas></div></div>
+        <div class="c4"><div class="subhead" style="margin-top:0">What to do</div><div id="ov_actions"></div></div>
+      </div>
+      <div class="note" id="ov_note" style="margin-top:12px"></div>
+    </section>
+
+    <div class="subhead" style="margin-top:4px">Grid signal now</div>
     <!-- Live Dispatch Hero -->
     <section class="dispatch-hero" id="dispatch_hero">
       <div class="dispatch-state">
@@ -693,13 +711,13 @@
     <!-- Story: what it saves / can I trust it -->
     <section class="story" id="story_strip">
       <div class="card story-card">
-        <div class="label">What it saves · this facility</div>
+        <div class="label">Power-bill saving · this campus (secondary)</div>
         <div class="story-num" id="story_sav">–</div>
         <div class="story-sub" id="story_sav_sub">–</div>
         <details class="story-more"><summary>Why are there different savings figures?</summary><div id="story_layers"></div></details>
       </div>
       <div class="card story-card">
-        <div class="label">Can I trust it · live forecast accuracy</div>
+        <div class="label">Can I trust it · forecast quality</div>
         <div class="story-num" id="story_acc">–</div>
         <div class="story-sub" id="story_acc_sub">–</div>
         <div class="story-sub" id="story_trust" style="margin-top:6px"></div>
@@ -865,10 +883,10 @@
     <div class="grid" style="margin-bottom:16px">
       <div class="card c4">
         <h3 class="card-title">Facility constraints</h3>
-        <div class="card-desc">Set from the facility selector. The scheduler never plans above contracted capacity (potencia contratada).</div>
+        <div class="card-desc">Size and flexible share come from the header. The scheduler never plans above contracted capacity (potencia contratada).</div>
         <div class="form-grid" style="margin-top:10px">
-          <div class="form-group"><label for="q_fac">Connection (MW)</label><input id="q_fac" type="number" min="10" max="5000"></div>
-          <div class="form-group"><label for="q_firm">Firm: inference + cooling (MW)</label><input id="q_firm" type="number" min="0" max="5000"></div>
+          <div class="form-group"><label for="q_fac">Connection (MW)</label><input id="q_fac" type="number" min="10" max="5000" disabled></div>
+          <div class="form-group"><label for="q_firm">Firm: inference + cooling (MW)</label><input id="q_firm" type="number" min="0" max="5000" disabled></div>
           <div class="form-group"><label for="q_contract">Contracted capacity (MW)</label><input id="q_contract" type="number" min="10" max="5000"></div>
           <div class="form-group"><label for="q_ramp">Hourly ramp limit (MW/h)</label><input id="q_ramp" type="number" min="5" max="2000"></div>
         </div>
@@ -895,7 +913,7 @@
         <div class="card-header">
           <div>
             <h3 class="card-title">Queue</h3>
-            <div class="card-desc">Jobs are placed in the best grid hours before their deadline. Inference is firm and never moved.</div>
+            <div class="card-desc">Jobs are placed in the hours the campus portfolio is forecast to produce most (hourly renewable match), outside tight grid hours, before their deadline. Inference is firm and never moved.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-primary" id="q_auto">⚡ Auto-schedule all</button>
@@ -1124,9 +1142,9 @@ python3 scripts/gridflex_agent.py \
 </footer>
 
 <div class="tooltip" id="tooltip"></div>
-<script src="js/compliance.js?v=17"></script>
-<script src="js/compliance-ui.js?v=17"></script>
-<script src="js/gridflex-ops.js?v=17"></script>
+<script src="js/compliance.js?v=18"></script>
+<script src="js/compliance-ui.js?v=18"></script>
+<script src="js/gridflex-ops.js?v=18"></script>
 <script>
 const C = { run: '#10b981', normal: '#64748b', limit: '#f59e0b', pause: '#ef4444' };
 const LABELS = {
@@ -1140,7 +1158,7 @@ const tz = { timeZone: 'Europe/Madrid' };
 const hh = t => new Date(t).toLocaleTimeString('en-GB', { ...tz, hour: '2-digit', minute: '2-digit' });
 const dd = t => new Date(t).toLocaleDateString('en-GB', { ...tz, weekday: 'short', day: 'numeric', month: 'short' });
 
-let LATEST = null, WEEK = null, FORECAST = null, SCEN2030 = null, SCHEDULER = null, DISPATCH_REC = null;
+let LATEST = null, WEEK = null, FORECAST = null, SCEN2030 = null, SCHEDULER = null, DISPATCH_REC = null, SITEVIEW = null;
 let PLAN_SET = new Set(), PLAN_ROWS = [];
 let mixChartInstance = null, scenChartInstance = null;
 
@@ -1178,16 +1196,17 @@ async function init() {
     document.getElementById('live_clock').textContent = new Date().toLocaleTimeString('en-GB', { ...tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }, 1000);
 
-  const [lat, wk, fc, sc, sch, rec] = await Promise.all([
+  const [lat, wk, fc, sc, sch, rec, sv] = await Promise.all([
     fetchJSON('data/latest.json'),
     fetchJSON('data/last7d.json'),
     fetchJSON('data/forecast.json').catch(() => null),
     Promise.resolve(null),
     fetchJSON('data/scheduler.json').catch(() => null),
     fetchJSON('data/dispatch_recommendation.json').catch(() => null),
+    fetchJSON('data/site_view.json').catch(() => null),
   ]);
 
-  LATEST = lat; WEEK = wk; FORECAST = fc; SCEN2030 = sc; SCHEDULER = sch; DISPATCH_REC = rec;
+  LATEST = lat; WEEK = wk; FORECAST = fc; SCEN2030 = sc; SCHEDULER = sch; DISPATCH_REC = rec; SITEVIEW = sv;
 
   renderLiveHeader(lat);
   renderLiveHero(lat, fc);

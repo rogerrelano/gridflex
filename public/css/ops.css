@@ -98,3 +98,8 @@ header .tabs { order: 10; flex: 1 1 100%; border-top: 1px solid var(--panel-bord
 .story-more summary { cursor: pointer; color: var(--accent); }
 .story-more table { margin-top: 8px; }
 @media (max-width: 900px) { .story { grid-template-columns: 1fr; } }
+/* single-campus box in the header */
+.site-box { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 5px 12px; font-size: 12.5px; flex-wrap: wrap; }
+.site-box .site-name i { color: var(--text-muted); font-style: normal; font-size: 11px; }
+.site-box label { color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+.site-box input { width: 64px; background: var(--panel); color: #fff; border: 1px solid var(--card-border); border-radius: 5px; padding: 3px 6px; font-size: 12.5px; }

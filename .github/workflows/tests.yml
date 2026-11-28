@@ -2,7 +2,7 @@ name: Tests
 on:
   push:
     branches: [main]
-    paths: ["src/**", "scripts/**", "tests/**", "requirements.txt", "api/**"]
+    paths: ["src/**", "scripts/**", "tests/**", "requirements.txt", "api/**", "public/js/**", "data/reference/**"]
   pull_request:
 jobs:
   pytest:
