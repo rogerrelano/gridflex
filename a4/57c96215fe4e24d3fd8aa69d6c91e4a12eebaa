@@ -1,0 +1,48 @@
+public/data/site_view.json
+  s_f9eeef42a59011::t_89fe70d1509c04 1
+public/js/compliance-ui.js
+  s_f9eeef42a59011::t_cf7ffe3a6a2c4e 19-20,26-28,36,68,72-137,145
+scripts/build_site_view.py
+  s_f9eeef42a59011::t_a088e947b3ec13 1-5,7-62,66-69,71-81
+  s_f9eeef42a59011::t_89fe70d1509c04 6,63-65,70
+public/js/gridflex-ops.js
+  s_f9eeef42a59011::t_9c64be2af9734e 198
+  s_f9eeef42a59011::t_7c9eba6aa6965e 536-537,541-548,568,574
+  s_f9eeef42a59011::t_a08a0943be875c 53-63,66,76-77,80-87,117-124,166,180,211,225,437-441,443
+public/css/ops.css
+  s_f9eeef42a59011::t_cf7ffe3a6a2c4e 101-105
+public/js/compliance.js
+  s_f9eeef42a59011::t_a7d5ef70b7e624 64-84
+public/evidence.html
+  s_f9eeef42a59011::t_9c64be2af9734e 41-42,73-85,114,124,189-197
+  s_f9eeef42a59011::t_d0aa3255b46d78 198
+.github/workflows/update.yml
+  s_f9eeef42a59011::t_f50500a2925dd1 42
+public/index.html
+  s_f9eeef42a59011::t_cf7ffe3a6a2c4e 9,618-623,626,655-671,714,720,886,888-889,916,1145-1147,1161,1199,1206,1209
+data/reference/site_shape.json
+  s_f9eeef42a59011::t_a088e947b3ec13 1-45,239-240,243-244
+  s_f9eeef42a59011::t_89fe70d1509c04 46-238,241-242
+tests/test_site_view.py
+  s_f9eeef42a59011::t_f50500a2925dd1 1-45
+.github/workflows/tests.yml
+  s_f9eeef42a59011::t_35b9c8f5e7616f 5
+README.md
+  s_f9eeef42a59011::t_fba56ccce3c63d 261-274
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a457c96215fe4e24d3fd8aa69d6c91e4a12eebaa",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
