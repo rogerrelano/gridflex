@@ -23,7 +23,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--facility-mw", type=float, default=500.0)
-    a.add_argument("--firm-mw", type=float, default=250.0)
+    a.add_argument("--firm-mw", type=float, default=375.0)
     a.add_argument("--contracted-mw", type=float, default=500.0)
     a.add_argument("--hours", type=int, default=48)
     args = a.parse_args()

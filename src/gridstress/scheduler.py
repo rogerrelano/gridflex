@@ -18,8 +18,8 @@ import pandas as pd
 @dataclass
 class DataCenter:
     connection_mw: float = 500.0
-    firm_mw: float = 250.0               # always-on inference, storage + cooling
-    flex_max_mw: float = 250.0           # flexible AI training partition (e.g. 16,000 GPUs)
+    firm_mw: float = 375.0               # always-on inference, SLA workloads, storage + cooling (75%)
+    flex_max_mw: float = 125.0           # flexible partition: checkpointable training, fine-tuning, batch (25%)
     flex_utilisation: float = 0.6        # daily training energy target = 60% of flex capacity x 24 h
     shortage_block: float = 70.0         # avoid hours with shortage score >= this
     max_ramp_mw_per_h: float = 85.0      # physical ramp governor (max MW change per hour)

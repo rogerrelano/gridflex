@@ -136,17 +136,19 @@ forecast scores, not prices; costs use real prices.
 
 | Plan | Cost saving vs flat | CO₂ saving | Use in grid-short hours |
 |---|---|---|---|
-| Plan tomorrow with the 1-day forecast | 11.3% | 8.0% | −34% |
-| **Plan Mon–Sun with the 7-day forecast** | **12.0% (≈ €38M/yr)** | **9.2%** | **−36%** |
-| Plan each day knowing the future (upper bound) | 11.4% | 8.3% | −36% |
-| Plan each week knowing the future (upper bound) | 12.9% | 10.1% | −38% |
+| Plan tomorrow with the 1-day forecast | 3.9% | 3.5% | −15% |
+| **Plan Mon–Sun with the 7-day forecast** | **4.2% (≈ €19M/yr)** | **4.1%** | **−16%** |
+| Plan each day knowing the future (upper bound) | 4.0% | 3.7% | −16% |
+| Plan each week knowing the future (upper bound) | 4.6% | 4.5% | −17% |
 
-Reading: the 1-day forecast gets almost all of the value a perfect forecast would. Planning a whole week adds
-about €2M/yr more, a small gain: most of the value is moving jobs into the sunny midday hours, which repeats every day.
+Base case: **25% of the site is flexible** (125 of 500 MW; 375 MW firm inference and SLA load). Earlier versions assumed 50%,
+which is more than public evidence supports (Duke 2025: curtailment ~0.25–1% of hours; Phoenix demo 2025: −25% for 3 h),
+so savings roughly halved. Reading: the forecast captures about 91% of what a perfect one would; most of the value is moving
+batch work into the sunny midday hours, which repeats every day.
 
 ## Data center scheduler & enterprise dispatch (`src/gridstress/scheduler.py`, `scripts/gridflex_agent.py`)
 
-Modeled 500 MW AI data center campus in Spain (200–250 MW firm inference + 250–300 MW flexible LLM training/fine-tuning).
+Modeled 500 MW hyperscale AI campus in Spain: **375 MW firm** (inference, SLAs, cooling) and **125 MW flexible** (checkpointable training, fine-tuning, batch), i.e. 25% flexible.
 
 ### Operational & Physical Modeling
 - **Physical Ramp Governor**: Substation transformer OLTC and chiller loop thermal inertia protected with trapezoidal ramp limiting (≤ 20–25 MW/min, max 85 MW/h).
@@ -156,16 +158,14 @@ Modeled 500 MW AI data center campus in Spain (200–250 MW firm inference + 250
 
 | Supply Model | Baseline Cost / yr | Smart Cost / yr | Cost Saved | Delivered Rate Discount | CO₂ Avoided | Checkpoint Overhead |
 |---|---|---|---|---|---|---|
-| **Enterprise Hybrid (70% PPA + 6.2TD Tariffs)** | €261.2M (€74.5/MWh) | €250.5M (€71.5/MWh) | **−€10.7M (−4.1%)** | **−€3.0/MWh** | **−19.8 kt (−8.1%)** | 15.1 GWh |
-| 100% OMIE Wholesale Spot | €325.9M (€93.0/MWh) | €291.0M (€83.1/MWh) | **−€34.9M (−10.7%)** | **−€9.9/MWh** | **−19.8 kt (−8.1%)** | 15.1 GWh |
+| **Enterprise Hybrid (70% PPA + 6.2TD Tariffs)** | €295.0M (€74.8/MWh) | €289.6M | **−€5.4M (−1.8%)** | **−€1.3/MWh** | **−10.1 kt (−3.7%)** | 7.7 GWh |
+| 100% OMIE Wholesale Spot | €370.3M (€93.9/MWh) | €352.7M | **−€17.6M (−4.8%)** | **−€4.4/MWh** | **−10.1 kt (−3.7%)** | 7.7 GWh |
 
-**Correction (25 Nov 2026).** Earlier versions of this table showed −€25.5M (−9.8%) and −€55.0M (−16.9%).
-Those came from a bug: after the ramp governor, the plan was capped at the flexible maximum *after* rescaling,
-so the smart plan delivered 194 GWh (5.5%) less energy than the flat baseline, and less energy looks cheaper.
-`plan()` now redistributes the energy into hours with headroom, so both plans deliver exactly 3,503 GWh.
-The 7-day planning study above (`simulate_week.py`, 12.0%) used its own planner and was not affected.
-The difference between 12.0% and 10.7% is the cost of the physical constraints: ramp limits, minimum blocks
-and regulated tariffs.
+Reading: with a realistic flexible share the **energy-cost saving is modest** (a PPA customer has only 30% of its energy exposed to spot
+prices). The stronger case for flexibility is **regulatory compliance and grid-friendliness** (see *Compliance planner*), not the power bill.
+
+**History of this table.** The first versions showed −€25.5M / −€55.0M, caused by a bug (the smart plan delivered 5.5% less energy than the flat one);
+fixed on 25 Nov 2026. The figures above also use the 25% flexible base case (previously 50%).
 
 ### Contracted capacity & BRP nomination
 - **Capacity guard**: `plan()` never schedules firm + flexible load above `contracted_mw` (potencia contratada).
@@ -189,7 +189,9 @@ Includes a production-grade dispatch daemon featuring:
 
 Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/scheduler.py`).
 
-## 2030 PNIEC scenario & AI data center impact (`scripts/simulate_2030.py`)
+## Exploratory: 2030 PNIEC scenario (`scripts/simulate_2030.py`, no longer in the dashboard)
+
+Kept as context for the presentation (surplus grows, flexibility is a contribution not a cure). It is **not** part of the product: a data center does not decide the national mix. The browser sliders were removed.
 
 Spain's 2030 targets under the official PNIEC:
 - Solar PV: **76 GW** (2.5× 2024 capacity)
@@ -215,12 +217,31 @@ Reading:
 
 Run: `python scripts/simulate_2030.py` (writes `public/data/scenario_2030.json`).
 
-**Interactive version.** `scripts/export_profile.py` writes the 2024 hourly profile
-(`public/data/profile_2024_hourly.json`), and `public/js/planner2030.js` replays the same dispatch logic in the
-browser with sliders for solar, wind, nuclear, battery power and duration, demand growth, export capacity, data
-center fleet and flexibility, plus one site (connection, flexible share, co-located battery). At the PNIEC
-defaults it gives 35.1 / 24.6 / 23.4 TWh curtailed against 35.7 / 25.1 / 23.9 TWh in the Python model (hourly vs
-15-minute steps).
+`scripts/export_profile.py` writes the 2024 hourly profile (`public/data/profile_2024_hourly.json`), reused by the compliance planner.
+
+## Compliance planner (RD 1032/2026) (`public/js/compliance.js`)
+
+Royal Decree 1032/2026 (BOE 21 Nov 2026, in force 22 Nov) conditions grid access for data centers of ≥ 10 MW on (1) 80% of annual
+consumption from new renewables (PPA/self-consumption) and (2) hourly correlation: each hour backed ≥ 80% by renewable
+generated in that hour (directly or via storage); shortfalls cost €2–16/MWh by monthly deviation (press summaries; confirm in the BOE).
+A transitional route (SRAP) softens the hourly target for sites that can cut to zero on the operator's order. The decree is contested
+(industry appeals, general election on 29 Nov 2026).
+
+The planner takes the site's portfolio (PPA size, solar/wind mix, battery) and flexible share, shifts the flexible partition day by day
+into the hours the portfolio produces most (within ramp limits, same total energy) and reports the hourly match, months below target,
+an indicative penalty and an SRAP back-up calculation. Proxy: the 2024 national hourly profile (a single farm is spikier, so real
+matching is probably lower).
+
+Annual hourly match, 500 MW site, PPA = 100% of load (national-profile proxy):
+
+| Portfolio | Flat | 25% flexible | 50% flexible |
+|---|---|---|---|
+| 70% solar / 30% wind | 64% | 68% | 73% |
+| 50% / 50% | 75% | 78% | 81% |
+| 30% solar / 70% wind | 81% | 83% | 83% |
+
+Findings: portfolio mix matters more than flexibility; flexibility adds ~1.5 points per 10% of flexible load and is the cheapest
+last few points near the threshold; a 10%-flexible colocation hall gains ~1 point. Flexibility complements PPAs and batteries.
 
 ## Live facility API (`api/v1.js`, Vercel serverless, no dependencies)
 
@@ -237,15 +258,12 @@ GET /api/v1?view=dispatch|forecast|nomination&facility_mw=500&firm_mw=200&contra
 
 ## Dashboard (`public/index.html`)
 
-First screen: directive + target MW, then **what it saves** (one figure, with an expandable table explaining the four
-savings numbers: idealised 12.0%, realistic 10.7% spot / 4.1% enterprise, 2030 1.6%) and **can I trust it** (live
-next-day error, data age, signature state). Tabs: Live Dispatcher · Workload Queue (job classes, auto-scheduler inside
-contracted capacity, drag-and-drop 7-day Gantt, BRP nomination table + CSV, savings calculator) · 2030 Capacity Planner
-(presets + sliders) · Grid Services (REE services map, readiness checklist, revenue estimator; notes in
-`docs/grid_services_regulatory.md`) · API & Slurm (live console) · Research Evidence (embedded). Alerts open as a side
-drawer from the bell (rules, feed, simulated Slack / PagerDuty / email payloads; nothing is sent). The facility selector
-rescales every view. Queue, alert rules and 2030 inputs are kept per browser. The live scorecard also splits next-day
-error by model version, to check whether the REE net-load inputs hold up out of sample.
+First screen: directive + target MW, then **what it saves** (one figure, with an expandable table explaining the savings numbers)
+and **can I trust it** (live next-day error, data age, signature state). Tabs: Live Dispatcher · **Compliance planner** (RD 1032/2026) ·
+Workload Queue (job classes, auto-scheduler inside contracted capacity, drag-and-drop 7-day Gantt, BRP nomination table + CSV, savings
+calculator) · API & Slurm (live console) · Research Evidence (embedded). Alerts open as a side drawer from the bell (rules, feed, simulated
+Slack / PagerDuty / email payloads; nothing is sent). The facility selector (three illustrative sites) rescales every view. The live scorecard
+splits next-day error by model version, to check whether the REE net-load inputs hold up out of sample.
 The UX audit brief for a sector designer is in `docs/ux_audit_prompt.md`.
 
 ## How the score works

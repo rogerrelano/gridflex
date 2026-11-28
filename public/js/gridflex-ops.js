@@ -399,6 +399,7 @@ const Ops = (() => {
     return list.map(([k, label, lo, hi, st]) => `<div><label for="sl_${k}">${label} <b id="slv_${k}"></b></label><input type="range" id="sl_${k}" min="${lo}" max="${hi}" step="${st}" value="${INP[k]}"></div>`).join('');
   }
   function setup2030(sc) {
+    if (!$('sl_national')) return;
     $('sl_national').innerHTML = sliderHTML(NAT) + `<div><label class="toggle" style="margin-top:14px"><input type="checkbox" id="sl_dcSmart"${INP.dcSmart ? ' checked' : ''}> GridFlex orchestration for the DC fleet</label></div>`;
     $('sl_site').innerHTML = sliderHTML(SITE);
     [...NAT, ...SITE].forEach(([k]) => $('sl_' + k).addEventListener('input', e => { INP[k] = +e.target.value; schedule2030(); }));
@@ -430,6 +431,7 @@ const Ops = (() => {
   }
   let weekChart = null;
   function render2030Week() {
+    if (!$('chart_2030')) return;
     if (!RUN || !$('tab-2030').classList.contains('active') && weekChart) return;
     const t0 = new Date(PROFILE.start).getTime(), s0 = Math.round((new Date('2024-06-17T00:00:00+02:00').getTime() - t0) / 3600e3);
     const S = RUN.series, pts = arr => Array.from({ length: 168 }, (_, k) => ({ x: t0 + (s0 + k) * 3600e3, y: arr[s0 + k] }));
@@ -470,10 +472,10 @@ const Ops = (() => {
     $('story_sav').textContent = '€' + n1(savE) + 'M / yr';
     $('story_sav_sub').innerHTML = `${n1(ent.savings.cost_pct * 100)}% of the power bill with a 70% PPA + 6.2TD tariffs, ${n1(ent.savings.co2_pct * 100)}% less CO₂. On pure spot: €${n1(savS)}M (${n1(spot.savings.cost_pct * 100)}%). Scaled from a 500 MW study to ${n0(FAC.mw)} MW.`;
     const rows = [];
-    if (WEEK_STUDY) rows.push(['Idealised week-ahead planning', n1(WEEK_STUDY.plans.week_forecast.saving_vs_flat_pct * 100) + '%', 'Spot prices, no ramp limits, no tariffs. Shows the value of the forecast: a perfect one gives ' + n1(WEEK_STUDY.plans.week_perfect.saving_vs_flat_pct * 100) + '%.']);
+    if (WEEK_STUDY) rows.push(['Planning a week ahead with the forecast', n1(WEEK_STUDY.plans.week_forecast.saving_vs_flat_pct * 100) + '%', 'Spot prices, forecast only (never trained on the test year). A perfect forecast would give ' + n1(WEEK_STUDY.plans.week_perfect.saving_vs_flat_pct * 100) + '%.']);
     rows.push(['Realistic scheduler, spot billing', n1(spot.savings.cost_pct * 100) + '%', 'Adds ramp limits, ≥3 h blocks, checkpoint overhead, 6.2TD tariffs. This is what the queue and agent do.']);
     rows.push(['Realistic scheduler, enterprise billing', n1(ent.savings.cost_pct * 100) + '%', 'Same plan, but 70% of the energy is on a fixed PPA, so only 30% responds to the spot price. The figure to use for a PPA customer.']);
-    if (SCEN2030) { const v = SCEN2030.value_delivered, c = SCEN2030.scenarios.pniec_2030; rows.push(['2030 PNIEC scenario', n1(v.annual_energy_savings_eur_m / c.dc_annual_cost_eur_m * 100) + '%', 'A 3 GW fleet in 2030 on a synthetic price model: order of magnitude only. Its value is the ' + n1(v.clean_curtailment_soaked_twh) + ' TWh of clean power soaked.']); }
+    if (false && SCEN2030) { const v = SCEN2030.value_delivered, c = SCEN2030.scenarios.pniec_2030; rows.push(['2030 PNIEC scenario', n1(v.annual_energy_savings_eur_m / c.dc_annual_cost_eur_m * 100) + '%', 'A 3 GW fleet in 2030 on a synthetic price model: order of magnitude only. Its value is the ' + n1(v.clean_curtailment_soaked_twh) + ' TWh of clean power soaked.']); }
     $('story_layers').innerHTML = `<table class="tbl"><thead><tr><th>Figure</th><th>Saving</th><th>What it includes</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="color:var(--text-muted)">${r[2]}</td></tr>`).join('')}</tbody></table>`;
     renderTrust();
   }
@@ -505,6 +507,7 @@ const Ops = (() => {
   ];
   const LABEL = { ready: ['svc-ready', 'Ready'], partial: ['svc-partial', 'Partial'], gap: ['svc-gap', 'Gap'] };
   function setupServices() {
+    if (!$('svc_table')) return;
     $('svc_table').innerHTML = `<thead><tr><th>Service</th><th>Procedure</th><th>What the campus does</th><th>GridFlex today</th><th>What is missing</th></tr></thead><tbody>${
       SERVICES.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="${LABEL[r[3]][0]}">${LABEL[r[3]][1]}</td><td style="color:var(--text-muted)">${r[4]}</td></tr>`).join('')}</tbody>`;
     const calc = () => {
@@ -522,6 +525,7 @@ const Ops = (() => {
     calc(); Ops._svcCalc = calc;
   }
   function renderChecklist() {
+    if (!$('svc_check')) return;
     const signed = typeof DISPATCH_REC !== 'undefined' && DISPATCH_REC?.security?.signed;
     const items = [
       ['Signed dispatch directives (HMAC)', signed ? 'ready' : 'partial', signed ? 'Feed is signed.' : 'Code ready. Set the GRIDFLEX_HMAC_KEY secret to turn it on.'],
@@ -628,7 +632,7 @@ const Ops = (() => {
   function refreshQueueViews() { renderQueue(); renderGantt(); buildNomination(); syncHeatmap(); renderAlerts(); }
   function refreshAll() {
     if (LATEST) renderLiveHero(LATEST, FORECAST);
-    renderStatus(); refreshQueueViews(); renderChecklist(); renderStory();
+    renderStatus(); refreshQueueViews(); renderChecklist(); renderStory(); if (typeof CompUI !== 'undefined') CompUI.refresh();
     if (Ops._svcCalc) Ops._svcCalc(); if (Ops._apiSync) Ops._apiSync();
   }
   function init() {
@@ -657,7 +661,7 @@ const Ops = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tab-alerts').classList.contains('open')) openDrawer(false); });
     fetch('data/scheduler_week.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(w => { WEEK_STUDY = w; renderStory(); }).catch(() => {});
     $('heatmap_container').addEventListener('click', e => { const t = e.target.dataset && e.target.dataset.t; if (t) hourDetail(t); });
-    setupAlerts(); setupServices(); setupApi();
+    setupAlerts(); setupServices(); setupApi(); if (typeof CompUI !== 'undefined') CompUI.init();
     if (SCEN2030) setup2030(SCEN2030);
     loadJobs();
     refreshAll();

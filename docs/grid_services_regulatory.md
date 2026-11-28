@@ -1,4 +1,4 @@
-# Grid services and regulation: how a flexible AI campus fits Spain's system
+# Grid services and regulation: how a flexible AI campus fits Spain's system (background notes; the Grid Services tab was removed from the dashboard)
 
 Working notes behind the **Grid Services** tab. They describe the shape of each service, not legal text.
 Several operating procedures (P.O.) were revised after the 28 April 2025 blackout, so **check the current
