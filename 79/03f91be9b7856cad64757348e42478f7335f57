@@ -1,0 +1,31 @@
+public/evidence.html
+  s_f9eeef42a59011::t_a1393589b7f595 84
+README.md
+  s_f9eeef42a59011::t_a1393589b7f595 226-228,233
+public/js/compliance.js
+  s_f9eeef42a59011::t_16d9271e390146 9
+  s_f9eeef42a59011::t_76e63f1a8e221e 6,39,48-49,52-55
+public/js/compliance-ui.js
+  s_f9eeef42a59011::t_8e284f5147a869 135
+  s_f9eeef42a59011::t_a1393589b7f595 43
+tests/test_site_view.py
+  s_f9eeef42a59011::t_a1393589b7f595 38,44
+public/index.html
+  s_f9eeef42a59011::t_a1393589b7f595 845
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7903f91be9b7856cad64757348e42478f7335f57",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
