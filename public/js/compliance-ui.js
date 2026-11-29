@@ -40,7 +40,7 @@ const CompUI = (() => {
     $('cp_stats').innerHTML =
       box('Hourly match, flat load', pct(f.annual), `${f.monthsBelow} of 12 months below the 80% target`, ok(f.annual) ? 'var(--brand)' : 'var(--limit)')
       + box('Hourly match, with flexibility', pct(s.annual), `${s.monthsBelow} of 12 months below · +${n1((s.annual - f.annual) * 100)} pts`, ok(s.annual) ? 'var(--brand)' : 'var(--accent)')
-      + box('Indicative penalty / yr', `€${n1(f.penaltyEurM)}M → €${n1(s.penaltyEurM)}M`, 'flat → flexible; assumes the published €2–16/MWh brackets', 'var(--text)')
+      + box('Indicative penalty / yr', `€${n1(f.penaltyEurM)}M → €${n1(s.penaltyEurM)}M`, 'flat → flexible; BOE art. 9.3: bracket rate × all monthly energy, moves in steps', 'var(--text)')
       + box('Additionality (80% of annual load)', p.cover >= 0.8 ? 'Covered' : 'Short', `PPA = ${pct(p.cover)} of load; new plants only, ≥6-year contracts`, p.cover >= 0.8 ? 'var(--brand)' : 'var(--pause)');
     const gap = Math.max(0, T - s.annual);
     $('cp_reading').innerHTML = gap > 0
@@ -132,7 +132,7 @@ const CompUI = (() => {
       + li('var(--pause)', 'Grid tight: do not add load', avoidWin.length ? avoidWin.map(([a, b]) => `${dayLabel(ft[a])} ${hourLabel(ft[a])}–${hourLabel(new Date(new Date(ft[b]).getTime() + 3600e3))}`).join('<br>') : 'No tight hours forecast.')
       + li('var(--limit)', `Below 80% on ${below} of ${days.length} days`, days.length ? `Weakest: ${days.slice(0, 2).map(d => `${dayLabel(d.t)} ${pct(d.v)}`).join(' · ')}. ${below ? 'A windier mix, more PPA or a battery would close it (Compliance planner).' : ''}` : '');
     const q = SITEVIEW.validation;
-    $('ov_note').innerHTML = `<b>How to read:</b> simulated, not metered. The month-so-far uses real national solar and wind output as a stand-in for your PPA plants, scaled to your portfolio; the forecast comes from weather forecasts (solar correlation ${q.solar_d1.corr.toFixed(2)} next day, wind ${q.wind_d1.corr.toFixed(2)}, ${q.wind_d7.corr.toFixed(2)} at 7 days). Flexible load moves within each day, keeps total energy, respects ramp limits and avoids hours the grid is forecast to be tight. Penalty uses the published €2–16/MWh brackets (confirm in the BOE).`;
+    $('ov_note').innerHTML = `<b>How to read:</b> simulated, not metered. The month-so-far uses real national solar and wind output as a stand-in for your PPA plants, scaled to your portfolio; the forecast comes from weather forecasts (solar correlation ${q.solar_d1.corr.toFixed(2)} next day, wind ${q.wind_d1.corr.toFixed(2)}, ${q.wind_d7.corr.toFixed(2)} at 7 days). Flexible load moves within each day, keeps total energy, respects ramp limits and avoids hours the grid is forecast to be tight. Penalty follows BOE art. 9.3: a €2–16/MWh bracket, set by the mean hourly shortfall, on all energy used.`;
   }
 
   async function init() {

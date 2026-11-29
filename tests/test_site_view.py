@@ -35,11 +35,12 @@ const r=C.run(ctx,p);
 const times=Array.from({length:72},(_,i)=>new Date(Date.UTC(2026,0,1,i)).toISOString());
 const w=C.runWindow(times,times.map((_,i)=>Math.max(0,Math.sin(i/24*Math.PI*2))),times.map(()=>0.5),p);
 const sum=a=>a.reduce((x,y)=>x+y,0);
-console.log(JSON.stringify({flat:r.flat.annual,sched:r.sched.annual,eFlat:sum(w.flat),ePlan:sum(w.planned),maxPlan:Math.max(...w.planned)}));
+console.log(JSON.stringify({pen:r.flat.penaltyEurM,flat:r.flat.annual,sched:r.sched.annual,eFlat:sum(w.flat),ePlan:sum(w.planned),maxPlan:Math.max(...w.planned)}));
 """
     out = subprocess.run(["node", "-e", js], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
     r = json.loads(out.stdout)
     assert 0.60 < r["flat"] < 0.68 and r["sched"] > r["flat"] + 0.02   # 70/30 mix: ~64% flat, ~68% with 25% flexible
+    assert 40 < r["pen"] < 47                                         # BOE art. 9.3: 11 EUR/MWh on ~3.95 TWh at 70/30 flat
     assert abs(r["eFlat"] - r["ePlan"]) / r["eFlat"] < 1e-6            # flexible plan keeps total energy
     assert r["maxPlan"] <= 500.0 + 1e-6                                 # never above the site size

@@ -3,10 +3,10 @@
 // renewable (PPA) portfolio produces most. Optional battery. Runs on the 2024 national hourly profile
 // (public/data/profile_2024_hourly.json) as a proxy for the portfolio's hourly shape.
 // Limits: national aggregates are smoother than a single wind/solar farm, so matching is probably overstated;
-// no battery degradation; penalty brackets from press summaries of the decree (confirm in the BOE).
+// no battery degradation; penalty follows BOE art. 9.3 (hourly deviation, monthly mean, rate x all energy). Hours with no renewable backing count 100%.
 (function (root) {
   const TARGET = 0.8;
-  const RATE = pts => (pts < 5 ? 2 : pts < 10 ? 5 : pts < 20 ? 8 : pts < 50 ? 11 : 16); // EUR/MWh by monthly deviation (pts)
+  const RATE = pct => (pct <= 1e-9 ? 0 : pct < 5 ? 2 : pct < 10 ? 5 : pct < 20 ? 8 : pct < 50 ? 11 : 16); // EUR/MWh by the month's mean hourly deviation (%), RD 1032/2026 art. 9.3
 
   function prep(prof) {
     const n = prof.hours, t0 = Date.parse(prof.start), month = new Uint8Array(n), day = new Uint16Array(n);
@@ -36,7 +36,7 @@
   }
 
   function score(ctx, load, gen, p) {
-    const n = ctx.n, mMatched = new Float64Array(12), mLoad = new Float64Array(12);
+    const n = ctx.n, mMatched = new Float64Array(12), mLoad = new Float64Array(12), mDev = new Float64Array(12), mHours = new Float64Array(12);
     const cap = p.storageMWh, pw = p.storageMW, e = Math.sqrt(0.88); let soc = 0, matched = 0, total = 0, gap = 0;
     for (let i = 0; i < n; i++) {
       const l = load[i], g = gen[i], d = Math.min(l, g);
@@ -45,11 +45,14 @@
       else if (l > g && soc > 0) { const dis = Math.max(0, Math.min(l - g, pw, soc * e)); soc -= dis / e; m += dis; }
       matched += m; total += l; mMatched[ctx.month[i]] += m; mLoad[ctx.month[i]] += l;
       if (m < TARGET * l - 1e-9) gap++;
+      // RD 1032/2026 art. 9.3: hourly deviation is 0 when the hour is >=80% backed, 100% when nothing backs it, linear in between
+      const k = ctx.month[i]; mDev[k] += m >= TARGET * l - 1e-9 ? 0 : (1 - m / (TARGET * l)) * 100; mHours[k]++;
     }
     const monthly = Array.from(mMatched, (m, k) => (mLoad[k] ? m / mLoad[k] : 0));
-    let penalty = 0, below = 0;
-    monthly.forEach((c, k) => { const dev = TARGET - c; if (dev > 0) { below++; penalty += RATE(dev * 100) * dev * mLoad[k]; } });
-    return { annual: matched / total, monthly, monthsBelow: below, gapShare: gap / n, penaltyEurM: penalty / 1e6, energyGWh: total / 1000 };
+    // Charge = bracket rate (by the month's mean hourly deviation, in %) x ALL energy the site used that month.
+    let penalty = 0, below = 0; const monthlyDev = Array.from(mDev, (d, k) => (mHours[k] ? d / mHours[k] : 0));
+    monthly.forEach((c, k) => { if (c < TARGET) below++; if (mLoad[k]) penalty += RATE(monthlyDev[k]) * mLoad[k]; });
+    return { annual: matched / total, monthly, monthlyDev, monthsBelow: below, gapShare: gap / n, penaltyEurM: penalty / 1e6, energyGWh: total / 1000 };
   }
 
   function run(ctx, p) {

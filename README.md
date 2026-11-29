@@ -223,13 +223,14 @@ Run: `python scripts/simulate_2030.py` (writes `public/data/scenario_2030.json`)
 
 Royal Decree 1032/2026 (BOE 21 Nov 2026, in force 22 Nov) conditions grid access for data centers of ≥ 10 MW on (1) 80% of annual
 consumption from new renewables (PPA/self-consumption) and (2) hourly correlation: each hour backed ≥ 80% by renewable
-generated in that hour (directly or via storage); shortfalls cost €2–16/MWh by monthly deviation (press summaries; confirm in the BOE).
-A transitional route (SRAP) softens the hourly target for sites that can cut to zero on the operator's order. The decree is contested
+generated in that hour (directly or via storage); shortfalls are charged (art. 9.3) €2/5/8/11/16 per MWh of **all** energy used in the month, by the month's mean hourly deviation
+(an hour backed ≥ 80% counts 0%, an hour with no renewable backing 100%, linear in between). A transitional five-year route (SRAP)
+softens the hourly target (60% in P1 hours to 2028, then 70% P1 / 60% P2) for sites that can cut to zero on the operator's signal. The decree is contested
 (industry appeals, general election on 29 Nov 2026).
 
 The planner takes the site's portfolio (PPA size, solar/wind mix, battery) and flexible share, shifts the flexible partition day by day
 into the hours the portfolio produces most (within ramp limits, same total energy) and reports the hourly match, months below target,
-an indicative penalty and an SRAP back-up calculation. Proxy: the 2024 national hourly profile (a single farm is spikier, so real
+the shortfall charge under the BOE rule (the bracket makes it step-like: flexibility only lowers it when a month drops a bracket) and an SRAP back-up calculation. Proxy: the 2024 national hourly profile (a single farm is spikier, so real
 matching is probably lower).
 
 Annual hourly match, 500 MW site, PPA = 100% of load (national-profile proxy):
