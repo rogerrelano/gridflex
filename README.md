@@ -1,7 +1,7 @@
 # GridFlex
 
-[![Tests](https://github.com/rogerrelano/spanish-electricity-grid-stress/actions/workflows/tests.yml/badge.svg)](https://github.com/rogerrelano/spanish-electricity-grid-stress/actions/workflows/tests.yml)
-[![Update](https://github.com/rogerrelano/spanish-electricity-grid-stress/actions/workflows/update.yml/badge.svg)](https://github.com/rogerrelano/spanish-electricity-grid-stress/actions/workflows/update.yml)
+[![Tests](https://github.com/rogerrelano/gridflex/actions/workflows/tests.yml/badge.svg)](https://github.com/rogerrelano/gridflex/actions/workflows/tests.yml)
+[![Update](https://github.com/rogerrelano/gridflex/actions/workflows/update.yml/badge.svg)](https://github.com/rogerrelano/gridflex/actions/workflows/update.yml)
 ![License](https://img.shields.io/badge/licence-MIT-blue)
 
 **An hourly stress score for Spain's power grid, a 7-day forecast of it, and a load planner for AI data centers.**
