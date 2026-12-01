@@ -20,8 +20,6 @@
   <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-blue">
 </p>
 
-<p align="center"><img src="docs/img/overview.png" alt="GridFlex campus overview" width="860"></p>
-
 ## Table of contents
 
 [Overview](#overview) · [Architecture](#architecture) · [Data sources](#data-sources) · [Results](#results) · [Run it](#build--run-locally) · [API](#api) · [Automation](#automation) · [Configuration](#configuration) · [Testing](#testing) · [Deployment](#deployment--rollback) · [Limitations](#limitations) · [Layout](#repository-layout)

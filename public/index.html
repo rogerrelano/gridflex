@@ -471,58 +471,6 @@
     box-shadow: 0 0 0 2px var(--brand-glow);
   }
 
-  /* 2030 Planner View */
-  .scenario-banner {
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(15, 22, 36, 0.95) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .pniec-targets {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-  }
-  .pniec-pill {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11.5px;
-    color: var(--text-muted);
-  }
-  .pniec-pill b { color: #fff; }
-  .scenario-toggle {
-    display: flex;
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 3px;
-    gap: 4px;
-    margin-bottom: 16px;
-  }
-  .scenario-btn {
-    background: transparent;
-    border: 0;
-    color: var(--text-muted);
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .scenario-btn.active {
-    background: var(--panel);
-    color: #fff;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
-  }
-
   .stat-card-group {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -1158,7 +1106,7 @@ const tz = { timeZone: 'Europe/Madrid' };
 const hh = t => new Date(t).toLocaleTimeString('en-GB', { ...tz, hour: '2-digit', minute: '2-digit' });
 const dd = t => new Date(t).toLocaleDateString('en-GB', { ...tz, weekday: 'short', day: 'numeric', month: 'short' });
 
-let LATEST = null, WEEK = null, FORECAST = null, SCEN2030 = null, SCHEDULER = null, DISPATCH_REC = null, SITEVIEW = null;
+let LATEST = null, WEEK = null, FORECAST = null, SCHEDULER = null, DISPATCH_REC = null, SITEVIEW = null;
 let PLAN_SET = new Set(), PLAN_ROWS = [];
 let mixChartInstance = null, scenChartInstance = null;
 
@@ -1196,17 +1144,16 @@ async function init() {
     document.getElementById('live_clock').textContent = new Date().toLocaleTimeString('en-GB', { ...tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }, 1000);
 
-  const [lat, wk, fc, sc, sch, rec, sv] = await Promise.all([
+  const [lat, wk, fc, sch, rec, sv] = await Promise.all([
     fetchJSON('data/latest.json'),
     fetchJSON('data/last7d.json'),
     fetchJSON('data/forecast.json').catch(() => null),
-    Promise.resolve(null),
     fetchJSON('data/scheduler.json').catch(() => null),
     fetchJSON('data/dispatch_recommendation.json').catch(() => null),
     fetchJSON('data/site_view.json').catch(() => null),
   ]);
 
-  LATEST = lat; WEEK = wk; FORECAST = fc; SCEN2030 = sc; SCHEDULER = sch; DISPATCH_REC = rec; SITEVIEW = sv;
+  LATEST = lat; WEEK = wk; FORECAST = fc; SCHEDULER = sch; DISPATCH_REC = rec; SITEVIEW = sv;
 
   renderLiveHeader(lat);
   renderLiveHero(lat, fc);

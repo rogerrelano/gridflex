@@ -1,6 +1,6 @@
 // GridFlex operations layer: facility, workload queue + gantt, BRP nomination, alerts,
-// 2030 sensitivity sliders, grid services, live API console.
-// Relies on globals from index.html: LATEST, FORECAST, SCEN2030, SCHEDULER, PLAN_SET,
+// live API console.
+// Relies on globals from index.html: LATEST, FORECAST, SCHEDULER, PLAN_SET,
 // getAction, renderHeatmap, renderLiveHero, LABELS, C, fmt, hh, dd, tz, setTab.
 const Ops = (() => {
   const $ = id => document.getElementById(id);
@@ -428,7 +428,6 @@ const Ops = (() => {
     if (WEEK_STUDY) rows.push(['Planning a week ahead with the forecast', n1(WEEK_STUDY.plans.week_forecast.saving_vs_flat_pct * 100) + '%', 'Spot prices, forecast only (never trained on the test year). A perfect forecast would give ' + n1(WEEK_STUDY.plans.week_perfect.saving_vs_flat_pct * 100) + '%.']);
     rows.push(['Realistic scheduler, spot billing', n1(spot.savings.cost_pct * 100) + '%', 'Adds ramp limits, ≥3 h blocks, checkpoint overhead, 6.2TD tariffs. This is what the queue and agent do.']);
     rows.push(['Realistic scheduler, enterprise billing', n1(ent.savings.cost_pct * 100) + '%', 'Same plan, but 70% of the energy is on a fixed PPA, so only 30% responds to the spot price. The figure to use for a PPA customer.']);
-    if (false && SCEN2030) { const v = SCEN2030.value_delivered, c = SCEN2030.scenarios.pniec_2030; rows.push(['2030 PNIEC scenario', n1(v.annual_energy_savings_eur_m / c.dc_annual_cost_eur_m * 100) + '%', 'A 3 GW fleet in 2030 on a synthetic price model: order of magnitude only. Its value is the ' + n1(v.clean_curtailment_soaked_twh) + ' TWh of clean power soaked.']); }
     $('story_layers').innerHTML = `<table class="tbl"><thead><tr><th>Figure</th><th>Saving</th><th>What it includes</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="color:var(--text-muted)">${r[2]}</td></tr>`).join('')}</tbody></table>`;
     renderTrust();
   }

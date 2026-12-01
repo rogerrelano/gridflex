@@ -175,34 +175,6 @@ Includes a production-grade dispatch daemon featuring:
 
 Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/scheduler.py`).
 
-## Exploratory: 2030 PNIEC scenario (`scripts/simulate_2030.py`, no longer in the dashboard)
-
-Kept as context (surplus grows, flexibility is a contribution not a cure). It is **not** part of the product: a data center does not decide the national mix. The browser sliders were removed.
-
-Spain's 2030 targets under the official PNIEC:
-- Solar PV: **76 GW** (2.5× 2024 capacity)
-- Wind: **62 GW** (2.0× 2024 capacity)
-- Nuclear: **5.0 GW** (approx −30% as Almaraz retirements begin)
-- Storage: **22 GW** (12 GW utility BESS + 10 GW pumped hydro)
-- AI Data Centers: **3.0 GW** grid connection requests (Madrid, Aragón)
-
-| Metric | 2024 Baseline | 2030 Unmanaged (No Storage) | 2030 PNIEC Standard (Flat DC) | 2030 GridFlex AI (Flexible DC) |
-|---|---|---|---|---|
-| Surplus-stressed time | 5.0% | 26.9% | 27.3% | **27.1%** |
-| Clean energy curtailment | 0.45 TWh | 35.7 TWh | 25.1 TWh | **23.9 TWh (−1.15 TWh)** |
-| 3 GW DC power bill / yr | €229M (scale ref) | €1,319M | €1,112M | **€1,094M (−€17.3M / −1.6%)** |
-| DC average electricity rate | €87.1 / MWh | €62.6 / MWh | €52.7 / MWh | **€51.9 / MWh** |
-| DC clean energy share | 55.8% | 68.8% | 68.8% | **70.9%** |
-
-Reading:
-1. Under 2030 PNIEC conditions, Spain's solar output peaks over 50 GW, generating massive midday surpluses exceeding national demand by >25 GW.
-2. Even with 22 GW of storage, 25.1 TWh of clean solar/wind would be curtailed (wasted) annually.
-3. Flexible AI data centers (1.5 GW firm + 1.5 GW flexible) soak up **1.15 TWh of would-be curtailed clean power** and cut the bill by about **€17M/yr (1.6%)** versus the same energy at a flat profile. The 2030 price is a stylised synthetic formula (solar depresses it, stress raises it), not a market forecast, so read the € as an order of magnitude.
-
-**Correction (25 Nov 2026).** Earlier versions claimed −€295M (−21.2%): the flat scenarios were billed at 3.0 GW while the grid model and the smart plan use 2.4 GW average, so the two bills covered different energy.
-
-Run: `python scripts/simulate_2030.py` (writes `public/data/scenario_2030.json`).
-
 `scripts/export_profile.py` writes the 2024 hourly profile (`public/data/profile_2024_hourly.json`), reused by the compliance planner.
 
 ## Compliance planner (RD 1032/2026) (`public/js/compliance.js`)
@@ -259,94 +231,6 @@ the PPA plants' shape) and a 7-day forecast of the same shape from weather forec
 100 m wind at four points), mapped to normalised output by an isotonic fit stored in `data/reference/site_shape.json`. Validation (fit on
 2025-11 to 2026-05, tested after): next-day correlation 0.97 solar, 0.82 wind; at 7 days solar 0.97, wind 0.59, only slightly better than the
 climatological mean for wind. The planner and the queue use it; the month-so-far view is simulated from actual national output, not metered.
-A design brief for reviewing the dashboard is in `docs/ux_audit_prompt.md`.
-
-## How the score works
-
-Two kinds of stress:
-
-| Kind | Pattern | Signals | Data center should |
-|---|---|---|---|
-| **Surplus** | Lots of solar, few spinning plants (the 28 April pattern) | Low synchronous generation, high solar+wind share, big exports, very low prices, heavy pumping | Run flexible jobs to soak up spare power |
-| **Shortage** | Demand not covered by solar/wind | High residual load, high prices, imports | Pause heavy jobs |
-
-1. Each signal → its percentile in the reference year (2024).
-2. Weighted sum → raw side score.
-3. Raw side score → its percentile in 2024 → mapped to 0–100:
-
-| Score | Level | Meaning |
-|---|---|---|
-| 0–40 | Calm | The usual 80% of 2024 |
-| 40–70 | Busy | Top 20% to top 5% of 2024 |
-| 70–100 | Stressed | The most extreme 5% of 2024 |
-
-**Score = the higher of the two sides.** Weights are in `src/gridstress/score.py`. Reference in `data/reference/thresholds.json`.
-
-**Limit:** voltage data (the real cause of the blackout) is not public. The score uses stand-ins.
-
-## Is it getting worse? (`scripts/stress_trend.py`)
-
-| Year | Surplus-stressed time | Negative-price hours | Avg solar+wind share |
-|---|---|---|---|
-| 2019–2022 | 0–0.1% | 0 | 27–33% |
-| 2023 | 1.9% | 109 | 39% |
-| 2024 (reference) | 5.0% | 784 | 41% |
-| 2025 | 3.0% | 790 | 40% |
-| 2026 (to 21 Nov) | **9.7%** | **1,068** | 42% |
-
-The 2025 dip matches the months after the blackout, when Red Eléctrica ran more gas plants (avg spinning plants 16.3 → 17.2 GW).
-
-## Blackout test (`scripts/backtest_blackout.py`)
-
-- 12:30 on 28 April 2025: surplus score **92, stressed**.
-- 1–14 April: no stressed days. **From 15 April: stressed every day, 14 days in a row** until the blackout.
-- The score gives a two-week warning, but it cannot pick the day: 28 April ranked 4th of 28 April days.
-
-## Project structure
-
-```
-spanish-electricity-grid-stress/
-├── src/gridstress/
-│   ├── sources/energy_charts.py   # data download (no key needed)
-│   ├── features.py                # raw MW -> score signals
-│   └── score.py                   # the stress score
-├── scripts/
-│   ├── build_reference.py         # 2024 percentiles (run once)
-│   ├── update_live.py             # hourly: fetch, score, write JSON
-│   └── backtest_blackout.py       # April 2025 test
-├── data/
-│   ├── reference/thresholds.json
-│   └── history/YYYY-MM.csv        # grows every hour
-├── public/                        # Vercel serves this folder
-│   ├── index.html                 # dashboard
-│   └── data/*.json                # written by the scripts
-└── .github/workflows/update.yml   # hourly GitHub Action
-```
-
-## How it runs
-
-```
-GitHub Action (every hour) -> update_live.py -> commit public/data + data/history -> Vercel redeploys dashboard
-```
-
-## Run locally
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/update_live.py          # live score
-python scripts/backtest_blackout.py    # blackout test
-python3 -m http.server 8000 --bind 127.0.0.1 --directory public   # open http://127.0.0.1:8000
-```
-
-Tokens (ESIOS, ENTSO-E) go in `.env` locally and in GitHub **Settings → Secrets → Actions**. Never commit them.
-
-## Data sources
-
-- [Energy-Charts.info](https://energy-charts.info), Fraunhofer ISE – generation, load, cross-border trade, day-ahead price (CC BY 4.0)
-- [ESIOS](https://www.esios.ree.es), Red Eléctrica – live 5-min data, used first when `ESIOS_TOKEN` is set (falls back to Energy-Charts)
-- [Open-Meteo](https://open-meteo.com) – weather forecasts (and the forecasts issued k days earlier) used by the 7-day model
-- [ENTSO-E Transparency](https://transparency.entsoe.eu) – cross-check for the peer benchmark (`--source entsoe`)
 
 ## How the score works
 

@@ -1,9 +1,9 @@
-"""Export the 2024 reference year as a compact hourly profile for the in-browser 2030 planner.
+"""Export the 2024 reference year as a compact hourly profile for the in-browser compliance planner.
 
     python scripts/export_profile.py
 Writes public/data/profile_2024_hourly.json (GW, hourly, Europe/Madrid).
-The dashboard rescales these curves with the user's sliders (solar, wind, nuclear,
-storage, data center size) and replays the same dispatch logic as scripts/simulate_2030.py.
+The compliance planner (public/js/compliance.js) rescales these curves to the user's PPA portfolio
+and replays the hourly matching rule.
 """
 import json
 import os
