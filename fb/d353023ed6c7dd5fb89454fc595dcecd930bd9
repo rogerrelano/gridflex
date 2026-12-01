@@ -1,0 +1,26 @@
+public/index.html
+  s_f9eeef42a59011::t_6033e9057ce88e 1134
+LICENSE
+  s_f9eeef42a59011::t_6033e9057ce88e 1-21
+public/evidence.html
+  s_f9eeef42a59011::t_6033e9057ce88e 121
+README.md
+  s_f9eeef42a59011::t_6033e9057ce88e 1,3,5-26,32-38,215,297,385-396
+  s_f9eeef42a59011::t_8656f851a1424e 397
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fbd353023ed6c7dd5fb89454fc595dcecd930bd9",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano"
+    }
+  }
+}
