@@ -1,0 +1,19 @@
+docs/methodology.md
+  s_f9eeef42a59011::t_0487b4a00074d0 348-349
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9026af5f4f77f62dc923a658138d2d0a2e3f6249",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano <339037579+rogerrelano@users.noreply.github.com>"
+    }
+  }
+}
