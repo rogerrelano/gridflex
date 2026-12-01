@@ -44,20 +44,47 @@ data center's load. It also checks a site against Spain's hourly clean-power rul
 
 ## Architecture
 
-```
- Energy-Charts · ESIOS · Open-Meteo · ENTSO-E
-              │  GitHub Actions (hourly / daily / evening / weekly)
-              ▼
-  update_live.py ─► score ─► forecast ─► scheduler ─► public/data/*.json + data/history
-                                  ▲                          │
-                 models/ (weekly retrain + gate)             ▼
-                                                  Vercel: dashboard + /api/v1
-                                                             │  signed feed
-                                                             ▼
-                                                  on-site agent (Slurm / K8s)
+```mermaid
+flowchart LR
+    cron(["cron-job.org<br/>hourly / daily / weekly"]) -->|workflow_dispatch| ga{{"GitHub Actions"}}
+
+    subgraph SRC["Public data"]
+        ec[("Energy-Charts<br/>generation, load, prices")]
+        es[("ESIOS<br/>live data, REE forecasts")]
+        om[("Open-Meteo<br/>weather forecasts")]
+        en[("ENTSO-E<br/>cross-checks")]
+    end
+
+    ga --> upd["update_live.py<br/>score, forecast, schedule"]
+    ga --> trn["train_forecast.py<br/>weekly retrain + safety gate"]
+    ec --> upd
+    es --> upd
+    om --> upd
+    om --> trn
+    en -.-> upd
+
+    trn -->|"passes gate"| mdl[("models/<br/>forecast.joblib")]
+    mdl --> upd
+    upd -->|"commit"| dat[("public/data + data/history<br/>JSON in git")]
+
+    dat -->|"push triggers deploy"| ver["Vercel"]
+    ver --> dash["Dashboard<br/>index.html"]
+    ver --> api["/api/v1<br/>dispatch, forecast, nomination"]
+
+    user(["Data center operator<br/>(browser)"]) --> dash
+    api -->|"HMAC-signed feed"| agt["On-site agent<br/>Slurm / Kubernetes"]
+    agt -->|"run, slow down, pause flexible jobs"| cl(["GPU cluster"])
+
+    classDef ext fill:#ede9fe,stroke:#7c3aed,color:#1e1b4b;
+    classDef proc fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e;
+    classDef store fill:#ecfccb,stroke:#4d7c0f,color:#1a2e05;
+    class ec,es,om,en,cron,user,cl ext;
+    class upd,trn,api,agt,dash,ver proc;
+    class mdl,dat store;
+    style SRC fill:#fafafa,stroke:#cbd5e1,color:#334155
 ```
 
-The site is static files plus one serverless function. Everything is recomputed by GitHub Actions and committed, so there are no servers to run.
+The site is static files plus one serverless function. GitHub Actions recompute everything and commit it, and Vercel redeploys on each commit, so there are no servers to run. The dotted line is an optional cross-check.
 
 ## Data sources
 
