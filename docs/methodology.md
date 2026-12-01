@@ -345,7 +345,8 @@ Tokens (ESIOS, ENTSO-E) go in `.env` locally and in GitHub **Settings → Secret
 
 - [Energy-Charts.info](https://energy-charts.info), Fraunhofer ISE – generation, load, cross-border trade, day-ahead price (CC BY 4.0)
 - [ESIOS](https://www.esios.ree.es), Red Eléctrica – live 5-min data, used first when `ESIOS_TOKEN` is set (falls back to Energy-Charts)
-- Planned: ENTSO-E Transparency, Open-Meteo
+- [Open-Meteo](https://open-meteo.com) – weather forecasts (and the forecasts issued k days earlier) used by the 7-day model
+- [ENTSO-E Transparency](https://transparency.entsoe.eu) – cross-check for the peer benchmark (`--source entsoe`)
 
 ## How the score works
 
