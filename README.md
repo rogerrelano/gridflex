@@ -1,20 +1,41 @@
-# ⚡ Grid Stress Score – Spain
+# GridFlex: Spain grid stress score and AI data-center load planner
 
-Side project: Spain grid stress score and AI data-center planner.
+**Live dashboard:** https://spanish-electricity-grid-stress.vercel.app
 
-How stressed is Spain's power grid right now, and what should an AI data center do about it?
+A side project that asks one question: *when the Spanish grid is under strain, what should a large AI data center do about it?*
+It scores how stressed the peninsular grid is every hour (0–100), forecasts that score a week ahead, and turns it into
+a schedule for the flexible part of a data center's load. Since November 2026 it also checks a site against Spain's new
+hourly clean-power rule for data centers (Royal Decree 1032/2026).
+
+I built it out of curiosity. Spain now runs on a lot of solar and wind, the April 2025 blackout showed that a renewable-heavy
+grid can fail in ways that headline "% renewable" figures do not capture, and AI data centers are a large new load that,
+unlike most, can sometimes move in time. Everything runs on public data, hourly, with no servers to maintain.
+
+![Campus overview in the dashboard](docs/img/overview.png)
+
+## Contents
+
+- [What it does](#what-it-does)
+- [How it runs](#how-it-runs)
+- [Quick start](#run-locally)
+- [Forecast, validation and findings](#7-day-forecast-scriptstrain_forecastpy-scriptsforecast_livepy)
+- [Scheduler and dispatch agent](#data-center-scheduler--enterprise-dispatch-srcgridstressschedulerpy-scriptsgridflex_agentpy)
+- [Compliance planner (RD 1032/2026)](#compliance-planner-rd-10322026-publicjscompliancejs)
+- [API](#live-facility-api-apiv1js-vercel-serverless-no-dependencies)
+- [Limitations](#limitations)
+- [Data sources and licence](#data-sources)
 
 ## What it does
 
 | Step | Part | What it does |
 |---|---|---|
-| 1 | Read | Pulls Spanish grid data every hour (15-min values) |
-| 2 | Score | Gives the grid a stress score from 0 to 100 |
-| 3 | Advise | Tells a data center to run, slow down or pause heavy AI jobs |
-| 4 | Test | Runs the score on the days before the 28 April 2025 blackout |
-| 5 | Show | Publishes a dashboard on Vercel |
-
-Coming next: forecast of tomorrow's score (ML + weather).
+| 1 | Read | Pulls Spanish grid data every hour (15-min values) from Energy-Charts and ESIOS |
+| 2 | Score | Gives the grid a stress score from 0 to 100, split into *surplus* stress (too much solar/wind, too few spinning plants) and *shortage* stress |
+| 3 | Forecast | Predicts the score for each hour of the next 7 days (gradient-boosted trees, retrained weekly behind a safety gate) |
+| 4 | Advise | Tells a data center to run, slow down or pause flexible AI jobs, with a signed feed and a Slurm/Kubernetes agent |
+| 5 | Comply | Checks a site against the 80% hourly renewable-matching rule and shows what portfolio, battery and flexibility change |
+| 6 | Test | Replays the days before the 28 April 2025 blackout and checks the score against Red Eléctrica's own corrective actions |
+| 7 | Show | Publishes a dashboard on Vercel, rebuilt every hour by GitHub Actions |
 
 ## 7-day forecast (`scripts/train_forecast.py`, `scripts/forecast_live.py`)
 
@@ -191,7 +212,7 @@ Run: `python scripts/simulate_datacenter.py` (assumptions in `src/gridstress/sch
 
 ## Exploratory: 2030 PNIEC scenario (`scripts/simulate_2030.py`, no longer in the dashboard)
 
-Kept as context for the presentation (surplus grows, flexibility is a contribution not a cure). It is **not** part of the product: a data center does not decide the national mix. The browser sliders were removed.
+Kept as context (surplus grows, flexibility is a contribution not a cure). It is **not** part of the product: a data center does not decide the national mix. The browser sliders were removed.
 
 Spain's 2030 targets under the official PNIEC:
 - Solar PV: **76 GW** (2.5× 2024 capacity)
@@ -273,7 +294,7 @@ the PPA plants' shape) and a 7-day forecast of the same shape from weather forec
 100 m wind at four points), mapped to normalised output by an isotonic fit stored in `data/reference/site_shape.json`. Validation (fit on
 2025-11 to 2026-05, tested after): next-day correlation 0.97 solar, 0.82 wind; at 7 days solar 0.97, wind 0.59, only slightly better than the
 climatological mean for wind. The planner and the queue use it; the month-so-far view is simulated from actual national output, not metered.
-The UX audit brief for a sector designer is in `docs/ux_audit_prompt.md`.
+A design brief for reviewing the dashboard is in `docs/ux_audit_prompt.md`.
 
 ## How the score works
 
@@ -360,6 +381,19 @@ Tokens (ESIOS, ENTSO-E) go in `.env` locally and in GitHub **Settings → Secret
 - [Energy-Charts.info](https://energy-charts.info), Fraunhofer ISE – generation, load, cross-border trade, day-ahead price (CC BY 4.0)
 - [ESIOS](https://www.esios.ree.es), Red Eléctrica – live 5-min data, used first when `ESIOS_TOKEN` is set (falls back to Energy-Charts)
 - Planned: ENTSO-E Transparency, Open-Meteo
+
+## Limitations
+
+- **The score is a stand-in.** Voltage and reactive-power data, the real cause of the April 2025 blackout, are not public. The score uses proxies and works as a warning light, not a prediction of the day.
+- **The data-center numbers are modelled, not metered.** The 500 MW campus, the 25% flexible share, PPA shapes and prices are assumptions (listed in the code and in the tables above). Public evidence supports a small flexible share, so energy-cost savings are modest.
+- **The compliance planner uses the 2024 national hourly profile** as a proxy for a site's renewable portfolio. A single wind or solar farm is spikier than the national aggregate, so real matching is probably lower and the real shortfall charge higher.
+- **The forecast under-predicts peaks** and its wind input beyond three days is weak (correlation 0.59 at 7 days).
+- **RD 1032/2026 is contested** (industry appeals, a general election on 29 Nov 2026); the planner follows the published text and may need updating.
+- This is a personal project, not a product, and not investment, legal or operational advice. Do not drive real load with it without your own validation.
+
+## Licence
+
+MIT (see `LICENSE`). Data from Energy-Charts.info (Fraunhofer ISE) is CC BY 4.0; ESIOS data belongs to Red Eléctrica.
 
 ## Tests
 
