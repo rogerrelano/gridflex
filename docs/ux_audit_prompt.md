@@ -16,7 +16,7 @@ and Datadog. You are blunt: you rank problems by operational risk, not by taste.
 
 ## The product
 
-**GridFlex** (https://spanish-electricity-grid-stress.vercel.app) tells an AI data center operator in Spain
+**GridFlex** (https://gridflex-spain.vercel.app) tells an AI data center operator in Spain
 when to run, throttle or pause flexible compute (LLM pre-training, fine-tuning, embeddings) based on a live
 **grid stress score** (0–100, split into *surplus* stress = overvoltage / too much solar, and *shortage*
 stress = tight supply), a 7-day ML forecast, Spanish 6.2TD tariffs and the site's contracted capacity.

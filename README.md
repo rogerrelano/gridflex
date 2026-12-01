@@ -6,7 +6,7 @@
 
 **An hourly stress score for Spain's power grid, a 7-day forecast of it, and a load planner for AI data centers.**
 
-[Live dashboard](https://spanish-electricity-grid-stress.vercel.app) · [Methodology](docs/methodology.md) · [API](#api)
+[Live dashboard](https://gridflex-spain.vercel.app) · [Methodology](docs/methodology.md) · [API](#api)
 
 ![Campus overview](docs/img/overview.png)
 

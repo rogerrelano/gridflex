@@ -38,7 +38,7 @@ logger = logging.getLogger("GridFlexAgent")
 class GridFlexAgent:
     def __init__(
         self,
-        endpoint: str = "https://spanish-electricity-grid-stress.vercel.app/data/latest.json",
+        endpoint: str = "https://gridflex-spain.vercel.app/data/latest.json",
         facility_id: str = "madrid-south-01",
         connection_mw: float = 500.0,
         firm_mw: float = 200.0,

@@ -1115,7 +1115,7 @@
 <pre># Run production daemon with 30-min hardware watchdog and trapezoidal ramp governor
 export GRIDFLEX_HMAC_KEY=...   # shared secret, delivered out of band
 python3 scripts/gridflex_agent.py \
-  --endpoint "https://spanish-electricity-grid-stress.vercel.app/api/v1?view=dispatch&amp;facility_mw=500&amp;firm_mw=200" \
+  --endpoint "https://gridflex-spain.vercel.app/api/v1?view=dispatch&amp;facility_mw=500&amp;firm_mw=200" \
   --facility madrid-south-01 --power 500.0 --firm 200.0 --ramp-max 20.0 \
   --require-signature --daemon
 
