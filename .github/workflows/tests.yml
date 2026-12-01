@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths: ["src/**", "scripts/**", "tests/**", "requirements.txt", "api/**", "public/js/**", "data/reference/**"]
   pull_request:
+  workflow_dispatch:
 jobs:
   pytest:
     runs-on: ubuntu-latest
