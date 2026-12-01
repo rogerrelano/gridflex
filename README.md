@@ -24,7 +24,7 @@
 
 ## Table of contents
 
-[Overview](#overview) · [Architecture](#architecture) · [Data sources](#data-sources) · [Results](#results) · [Run it](#build--run-locally) · [API](#api) · [Automation](#automation) · [Configuration](#configuration) · [Limitations](#limitations) · [Layout](#repository-layout)
+[Overview](#overview) · [Architecture](#architecture) · [Data sources](#data-sources) · [Results](#results) · [Run it](#build--run-locally) · [API](#api) · [Automation](#automation) · [Configuration](#configuration) · [Testing](#testing) · [Deployment](#deployment--rollback) · [Limitations](#limitations) · [Layout](#repository-layout)
 
 ## Overview
 
@@ -106,13 +106,14 @@ python -m pytest tests                                     # run the tests
 
 ## Automation
 
+> [!NOTE]
+> Merging to `main` redeploys the site on Vercel, and scheduled jobs run whatever is on `main` when they fire. Data commits come from the Actions bot, so pull before you push.
+
 | Workflow | Trigger | Effect |
 |---|---|---|
 | `update.yml` | hourly; daily; evening (Spain); manual | Live score; simulation and trend; 7-day forecast; commits `public/data` and `data/history` |
 | `retrain.yml` | weekly (Mon); manual | Retrains the forecast; a copy trained without the last 28 days must pass the gate or the old model stays |
 | `tests.yml` | push, pull request, manual | pytest suite |
-
-Merging to `main` redeploys the site on Vercel. Scheduled jobs run whatever is on `main` when they fire.
 
 ## Configuration
 
@@ -124,6 +125,55 @@ Merging to `main` redeploys the site on Vercel. Scheduled jobs run whatever is o
 | `GRIDFLEX_API_KEYS` | Vercel (optional) | Comma-separated API keys for `/api/v1` |
 
 Never commit `.env` (it is in `.gitignore`).
+
+## Testing
+
+```bash
+python -m pytest tests          # CI runs the same command (.github/workflows/tests.yml)
+```
+
+The suite covers the scheduler (energy conserved between flat and smart plans, ramp limits, contracted-capacity guard), 6.2TD tariff periods, nomination netting, HMAC signing and tamper checks, agent expiry/replay/clamp, forecast-feature leakage and history integrity.
+
+> [!WARNING]
+> `scripts/gridflex_agent.py` controls real load when pointed at a cluster. Run it against the demo feed and a Slurm test partition first, and use `--require-signature` outside demos.
+
+## Deployment & rollback
+
+| Piece | How it ships |
+|---|---|
+| Dashboard and API | Vercel project `gridflex`, deployed automatically on every push to `main` (including the hourly data commits) |
+| Data and forecast | GitHub Actions commit `public/data`, `data/history` and `models/`; Vercel then redeploys |
+| Model | Replaced only if the retrain safety gate passes; a rejection keeps the old model and opens an issue |
+
+**Rollback.** Revert the commit on `main`, or promote an earlier deployment in Vercel (Deployments → Promote to production). To go back to a previous model, revert the `model: weekly retrain` commit.
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+- **Dashboard says data is old.** Check the latest run of *Update grid stress score* in the Actions tab; the dashboard flags data older than 2 h and the agent then holds firm load.
+- **Retrain failed.** The safety gate rejected the new model or the data was incomplete; the previous model stays live. Re-run `retrain.yml` with mode `weekly`.
+- **API returns unsigned data.** `GRIDFLEX_HMAC_KEY` is missing on Vercel; add it and redeploy.
+- **Cron trigger returns 403.** The token lacks *Actions: read and write* on this repository.
+
+</details>
+
+## Conventions
+
+- Branch off `main` and open a pull request; the tests must pass.
+- Pull before you push: the Actions bot commits data every hour.
+- Never commit `.env`, tokens or keys.
+- Do not invent facts about a real site: tariffs, PPA shapes and prices are labelled assumptions in the code.
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Surplus / shortage stress | The two sides of the score: too much solar/wind for the spinning plants on, or demand not covered |
+| Flexible partition | The part of a data center's load (checkpointable training, batch) that can move in time |
+| PPA | Power purchase agreement: a long-term contract for renewable output |
+| RD 1032/2026 | Spanish decree requiring 80% hourly renewable matching for data centers of 10 MW or more |
+| SRAP | Transitional route in the decree with softer hourly targets for sites that can cut to zero on the operator's signal |
+| BRP | Balance-responsible party: the trader that nominates the load and pays imbalances |
 
 ## Limitations
 
