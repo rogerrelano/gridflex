@@ -1,0 +1,19 @@
+.github/workflows/tests.yml
+  s_f9eeef42a59011::t_978fe7c4881064 8-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cabc1b9ee5854f7710558b249c7b6b15ab14ce87",
+  "prompts": {},
+  "sessions": {
+    "s_f9eeef42a59011": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ba76bf8-2452-48f7-993e-55e6a6f5dcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano <339037579+rogerrelano@users.noreply.github.com>"
+    }
+  }
+}
