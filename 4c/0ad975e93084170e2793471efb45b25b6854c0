@@ -1,0 +1,14 @@
+.github/workflows/tests.yml
+  h_7ba41e5ab8c42e 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4c0ad975e93084170e2793471efb45b25b6854c0",
+  "prompts": {},
+  "humans": {
+    "h_7ba41e5ab8c42e": {
+      "author": "rogerrelano <339037579+rogerrelano@users.noreply.github.com>"
+    }
+  }
+}
