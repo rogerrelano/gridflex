@@ -5,6 +5,9 @@ on:
     paths: ["src/**", "scripts/**", "tests/**", "requirements.txt", "api/**", "public/js/**", "data/reference/**"]
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
