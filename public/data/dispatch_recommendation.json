@@ -1,8 +1,8 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-12-02T16:23:58.634833Z",
-  "valid_until": "2026-12-02T17:08:58.634837Z",
+  "generated_at": "2026-12-02T16:24:57.468881Z",
+  "valid_until": "2026-12-02T17:09:57.468885Z",
   "grid_telemetry": {
     "composite_stress_score": 49.7,
     "surplus_score": 8.2,
@@ -42,6 +42,6 @@
     "nonce": "gf-1796228100",
     "signed": true,
     "algorithm": "HMAC-SHA256",
-    "signature": "hmac_sha256:9cf556ffe3944e1ca379b0cb7853c3444af5218547a3889fcea0ec47a69f2d87"
+    "signature": "hmac_sha256:39d74a37b5c94c9f466575ad71fb6ef0aa4d5a080fa78f338860d7557866a47d"
   }
 }
