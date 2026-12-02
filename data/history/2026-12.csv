@@ -168,4 +168,7 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-02 17:30:00+01:00,50.6,3.7,50.6,shortage,busy,residual_load_gw,Demand high: run normal work only.,2.039,2.103,35.615,6.101,15.865,32.232,0.114,1.073,0.0,252.02
 2026-12-02 17:45:00+01:00,50.7,2.6,50.7,shortage,busy,residual_load_gw,Demand high: run normal work only.,1.01,2.086,35.838,6.102,15.975,32.971,0.086,0.538,0.0,261.96
 2026-12-02 18:00:00+01:00,50.8,2.0,50.8,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.487,2.105,35.917,6.099,15.717,33.092,0.073,0.1,0.0,259.36
-2026-12-02 18:15:00+01:00,81.0,0.1,81.0,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.26,2.099,35.983,6.1,15.546,33.222,0.066,0.0,0.169,264.66
+2026-12-02 18:15:00+01:00,79.0,0.1,79.0,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.232,2.079,36.114,6.099,15.636,33.448,0.065,0.0,0.056,264.66
+2026-12-02 18:30:00+01:00,78.3,0.1,78.3,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.192,2.055,36.447,6.1,15.782,33.819,0.062,0.0,0.014,265.16
+2026-12-02 18:45:00+01:00,51.0,1.8,51.0,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.185,2.057,36.622,6.1,15.918,34.003,0.062,0.012,0.0,275.0
+2026-12-02 19:00:00+01:00,51.0,1.8,51.0,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.182,2.07,36.567,6.099,15.767,33.888,0.062,0.052,0.0,275.0
