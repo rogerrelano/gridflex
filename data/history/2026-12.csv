@@ -276,4 +276,5 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-03 20:30:00+01:00,92.3,0.0,92.3,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.099,1.726,37.551,6.1,16.102,34.395,0.05,0.0,1.017,308.31
 2026-12-03 20:45:00+01:00,90.6,0.0,90.6,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.096,1.724,37.493,6.101,16.266,34.523,0.05,0.0,0.879,306.01
 2026-12-03 21:00:00+01:00,87.6,0.0,87.6,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.095,1.764,37.075,6.102,16.3,34.32,0.051,0.0,0.644,302.01
-2026-12-03 21:15:00+01:00,91.8,0.0,91.8,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.092,1.786,37.125,6.101,16.208,34.088,0.052,0.0,0.988,300.0
+2026-12-03 21:15:00+01:00,89.2,0.0,89.2,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.091,1.793,36.861,6.1,16.118,33.999,0.052,0.0,0.768,300.0
+2026-12-03 21:30:00+01:00,88.3,0.0,88.3,shortage,stressed,residual_load_gw,Grid short of power: pause heavy AI jobs.,0.085,1.781,36.467,6.103,15.911,33.625,0.053,0.0,0.717,278.66
