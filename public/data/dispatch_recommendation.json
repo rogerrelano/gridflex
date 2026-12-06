@@ -1,15 +1,15 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-12-06T13:23:45.707125Z",
-  "valid_until": "2026-12-06T14:08:45.707130Z",
+  "generated_at": "2026-12-06T14:23:43.625105Z",
+  "valid_until": "2026-12-06T15:08:43.625110Z",
   "grid_telemetry": {
-    "composite_stress_score": 33.0,
-    "surplus_score": 33.0,
-    "shortage_score": 26.8,
+    "composite_stress_score": 30.4,
+    "surplus_score": 30.4,
+    "shortage_score": 28.0,
     "stress_classification": "calm_surplus",
     "primary_driver": "inverter_share",
-    "ree_inertia_gw": 14.983,
+    "ree_inertia_gw": 16.062,
     "system_inertia_status": "nominal",
     "spot_price_eur_mwh": 180.0,
     "tariff_period": "P6"
@@ -39,9 +39,9 @@
     "projected_savings_vs_flat_eur_per_hour": 60200.0
   },
   "security": {
-    "nonce": "gf-1796562900",
+    "nonce": "gf-1796566500",
     "signed": true,
     "algorithm": "HMAC-SHA256",
-    "signature": "hmac_sha256:be22a9a1188d6e734096d3f91ff70d860a09dcce917806ecba424a6dd7521d64"
+    "signature": "hmac_sha256:c71d1b786ebb75fb73b675e04a5ae7202f26fa1a7792d983ee6750df490ba9e2"
   }
 }
