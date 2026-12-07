@@ -341,7 +341,7 @@
    "rank_d1": 0.778,
    "pred_std": 15.26,
    "actual_stressed_hours_d1": 86,
-   "gate_limit_d1": 13.46
+   "gate_limit_d1": 13.39
   },
   "status": "saved",
   "cadence": "weekly"
