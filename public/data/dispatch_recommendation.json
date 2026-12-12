@@ -1,47 +1,47 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-12-12T14:23:40.636401Z",
-  "valid_until": "2026-12-12T15:08:40.636406Z",
+  "generated_at": "2026-12-12T15:23:41.265104Z",
+  "valid_until": "2026-12-12T16:08:41.265107Z",
   "grid_telemetry": {
-    "composite_stress_score": 57.9,
-    "surplus_score": 57.9,
-    "shortage_score": 17.2,
-    "stress_classification": "busy_surplus",
-    "primary_driver": "sync_gw",
-    "ree_inertia_gw": 11.685,
-    "system_inertia_status": "warning_low_inertia",
-    "spot_price_eur_mwh": 177.35,
+    "composite_stress_score": 37.0,
+    "surplus_score": 37.0,
+    "shortage_score": 22.3,
+    "stress_classification": "calm_surplus",
+    "primary_driver": "inverter_share",
+    "ree_inertia_gw": 14.082,
+    "system_inertia_status": "nominal",
+    "spot_price_eur_mwh": 186.57,
     "tariff_period": "P6"
   },
   "dispatch_instruction": {
-    "action": "DISPATCH_FULL_WORKLOAD",
-    "target_cluster_power_mw": 500.0,
+    "action": "NORMAL_OPERATION",
+    "target_cluster_power_mw": 380.0,
     "allocated_firm_power_mw": 200.0,
-    "allocated_flexible_power_mw": 300.0,
-    "flex_fraction_of_headroom": 1.0,
+    "allocated_flexible_power_mw": 180.0,
+    "flex_fraction_of_headroom": 0.6,
     "ramp_constraints": {
       "max_ramp_rate_mw_per_minute": 20.0,
-      "ramp_duration_minutes": 7,
+      "ramp_duration_minutes": 1,
       "recommended_curve": "trapezoidal_chiller_safe"
     },
     "workload_directives": {
       "inference_partition": "NOMINAL_100_PCT",
-      "llm_pretraining_partition": "BOOST_MAX_COMPUTE",
+      "llm_pretraining_partition": "NOMINAL_EXECUTION",
       "allow_new_batch_submissions": true
     }
   },
   "financial_projection": {
-    "effective_delivered_rate_eur_mwh": 86.7,
-    "wholesale_spot_eur_mwh": 177.35,
+    "effective_delivered_rate_eur_mwh": 89.47,
+    "wholesale_spot_eur_mwh": 186.57,
     "access_tariff_62td_eur_mwh": 6.9,
     "ppa_strike_eur_mwh": 38.0,
-    "projected_savings_vs_flat_eur_per_hour": 48775.0
+    "projected_savings_vs_flat_eur_per_hour": 62736.4
   },
   "security": {
-    "nonce": "gf-1797084900",
+    "nonce": "gf-1797088500",
     "signed": true,
     "algorithm": "HMAC-SHA256",
-    "signature": "hmac_sha256:88a25b7192032e25ca83a95c565520404ae52ff157e8b372721d8548ebad806a"
+    "signature": "hmac_sha256:2861affafad54f84120a83e7bc685e4dd5e8b3bf8d8b9d79530a7b6ec58986c2"
   }
 }

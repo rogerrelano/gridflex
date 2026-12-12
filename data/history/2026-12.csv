@@ -1116,4 +1116,8 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-12 14:30:00+01:00,60.5,60.5,17.0,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.449,6.613,33.397,6.107,2.777,11.381,0.738,6.621,0.0,173.0
 2026-12-12 14:45:00+01:00,60.5,60.5,17.0,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.204,6.528,33.114,6.111,2.777,11.374,0.736,6.523,0.0,173.2
 2026-12-12 15:00:00+01:00,59.0,59.0,17.1,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,24.915,6.461,33.286,6.11,2.969,11.557,0.731,6.209,0.0,175.1
-2026-12-12 15:15:00+01:00,57.9,57.9,17.2,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,24.646,6.395,33.245,6.106,3.101,11.685,0.727,6.084,0.0,177.35
+2026-12-12 15:15:00+01:00,57.2,57.2,17.3,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,24.487,6.292,33.202,6.108,3.178,11.765,0.723,6.025,0.0,177.35
+2026-12-12 15:30:00+01:00,54.7,54.7,17.6,surplus,busy,inverter_share,Spare power building up: good time for flexible jobs.,23.652,6.208,32.889,6.103,3.523,12.104,0.712,6.279,0.0,178.48
+2026-12-12 15:45:00+01:00,48.7,48.7,18.7,surplus,busy,inverter_share,Spare power building up: good time for flexible jobs.,21.925,6.101,32.389,6.109,4.066,12.651,0.689,6.432,0.0,179.39
+2026-12-12 16:00:00+01:00,39.6,39.6,20.7,surplus,calm,inverter_share,Grid calm: run any workload.,19.899,6.008,32.048,6.107,4.764,13.349,0.66,6.254,0.0,179.85
+2026-12-12 16:15:00+01:00,37.0,37.0,22.3,surplus,calm,inverter_share,Grid calm: run any workload.,18.47,5.962,31.838,6.109,5.493,14.082,0.634,6.136,0.0,186.57
