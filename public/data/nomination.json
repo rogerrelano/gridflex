@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T09:23:43.462822Z",
+ "generated_at": "2026-12-12T10:23:41.303811Z",
  "forecast_issued_at": "2026-12-11T20:41:55.570364Z",
  "facility": {
   "connection_mw": 500.0,
@@ -12,23 +12,13 @@
   "imbalance_buffer_eur_mwh": 5.0
  },
  "totals": {
-  "buy_mwh": 1358.2,
-  "sell_mwh": 1358.1,
-  "net_mwh": 0.1,
-  "untraded_exposure_eur": 13581.0,
+  "buy_mwh": 1360.4,
+  "sell_mwh": 1360.7,
+  "net_mwh": -0.3,
+  "untraded_exposure_eur": 13606.0,
   "peak_planned_mw": 500.0
  },
  "hours": [
-  {
-   "delivery_start": "2026-12-12T11:00:00+01:00",
-   "nominated_mwh": 450.0,
-   "planned_mwh": 500.0,
-   "delta_mwh": 50.0,
-   "side": "BUY",
-   "gate_closure": "2026-12-12T10:00:00+01:00",
-   "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 250.0
-  },
   {
    "delivery_start": "2026-12-12T12:00:00+01:00",
    "nominated_mwh": 450.0,
@@ -82,22 +72,22 @@
   {
    "delivery_start": "2026-12-12T17:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 488.8,
-   "delta_mwh": 38.8,
+   "planned_mwh": 500.0,
+   "delta_mwh": 50.0,
    "side": "BUY",
    "gate_closure": "2026-12-12T16:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 194.0
+   "deviation_cost_if_untraded_eur": 250.0
   },
   {
    "delivery_start": "2026-12-12T18:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 375.0,
-   "delta_mwh": -75.0,
+   "planned_mwh": 409.8,
+   "delta_mwh": -40.2,
    "side": "SELL",
    "gate_closure": "2026-12-12T17:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 375.0
+   "deviation_cost_if_untraded_eur": 201.0
   },
   {
    "delivery_start": "2026-12-12T19:00:00+01:00",
@@ -142,12 +132,12 @@
   {
    "delivery_start": "2026-12-12T23:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 488.8,
-   "delta_mwh": 38.8,
+   "planned_mwh": 493.4,
+   "delta_mwh": 43.4,
    "side": "BUY",
    "gate_closure": "2026-12-12T22:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 194.0
+   "deviation_cost_if_untraded_eur": 217.0
   },
   {
    "delivery_start": "2026-12-13T00:00:00+01:00",
@@ -172,12 +162,12 @@
   {
    "delivery_start": "2026-12-13T02:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 441.9,
-   "delta_mwh": -8.1,
+   "planned_mwh": 444.7,
+   "delta_mwh": -5.3,
    "side": "SELL",
    "gate_closure": "2026-12-13T01:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 40.0
+   "deviation_cost_if_untraded_eur": 27.0
   },
   {
    "delivery_start": "2026-12-13T03:00:00+01:00",
@@ -222,12 +212,12 @@
   {
    "delivery_start": "2026-12-13T07:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 488.8,
-   "delta_mwh": 38.8,
+   "planned_mwh": 493.4,
+   "delta_mwh": 43.4,
    "side": "BUY",
    "gate_closure": "2026-12-13T06:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 194.0
+   "deviation_cost_if_untraded_eur": 217.0
   },
   {
    "delivery_start": "2026-12-13T08:00:00+01:00",
@@ -242,12 +232,12 @@
   {
    "delivery_start": "2026-12-13T09:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 488.8,
-   "delta_mwh": 38.8,
+   "planned_mwh": 493.4,
+   "delta_mwh": 43.4,
    "side": "BUY",
    "gate_closure": "2026-12-13T08:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 194.0
+   "deviation_cost_if_untraded_eur": 217.0
   },
   {
    "delivery_start": "2026-12-13T10:00:00+01:00",
@@ -322,12 +312,12 @@
   {
    "delivery_start": "2026-12-13T17:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 488.8,
-   "delta_mwh": 38.8,
+   "planned_mwh": 493.4,
+   "delta_mwh": 43.4,
    "side": "BUY",
    "gate_closure": "2026-12-13T16:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 194.0
+   "deviation_cost_if_untraded_eur": 217.0
   },
   {
    "delivery_start": "2026-12-13T18:00:00+01:00",
@@ -392,12 +382,12 @@
   {
    "delivery_start": "2026-12-14T00:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 488.8,
-   "delta_mwh": 38.8,
+   "planned_mwh": 493.4,
+   "delta_mwh": 43.4,
    "side": "BUY",
    "gate_closure": "2026-12-13T23:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 194.0
+   "deviation_cost_if_untraded_eur": 217.0
   },
   {
    "delivery_start": "2026-12-14T01:00:00+01:00",
@@ -452,12 +442,12 @@
   {
    "delivery_start": "2026-12-14T06:00:00+01:00",
    "nominated_mwh": 450.0,
-   "planned_mwh": 475.4,
-   "delta_mwh": 25.4,
-   "side": "BUY",
+   "planned_mwh": 409.8,
+   "delta_mwh": -40.2,
+   "side": "SELL",
    "gate_closure": "2026-12-14T05:00:00+01:00",
    "market": "MIC (intraday continuous)",
-   "deviation_cost_if_untraded_eur": 127.0
+   "deviation_cost_if_untraded_eur": 201.0
   },
   {
    "delivery_start": "2026-12-14T07:00:00+01:00",
@@ -498,6 +488,16 @@
    "gate_closure": "2026-12-14T09:00:00+01:00",
    "market": "MIC (intraday continuous)",
    "deviation_cost_if_untraded_eur": 375.0
+  },
+  {
+   "delivery_start": "2026-12-14T11:00:00+01:00",
+   "nominated_mwh": 450.0,
+   "planned_mwh": 493.4,
+   "delta_mwh": 43.4,
+   "side": "BUY",
+   "gate_closure": "2026-12-14T10:00:00+01:00",
+   "market": "MIC (intraday continuous)",
+   "deviation_cost_if_untraded_eur": 217.0
   }
  ]
 }
