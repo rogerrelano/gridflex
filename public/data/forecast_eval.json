@@ -331,17 +331,17 @@
  },
  "note": "Test on hours the model never saw. Weather = forecasts really issued k days before.",
  "latest_retrain": {
-  "mode": "full",
-  "trained_until": "2026-12-06",
+  "mode": "weekly",
+  "trained_until": "2026-12-13",
   "gate": {
-   "holdout_start": "2026-11-09",
-   "holdout_rows": 4690,
-   "mae_all_leads": 10.79,
-   "mae_d1": 9.23,
-   "rank_d1": 0.778,
-   "pred_std": 15.26,
-   "actual_stressed_hours_d1": 86,
-   "gate_limit_d1": 13.39
+   "holdout_start": "2026-11-16",
+   "holdout_rows": 4704,
+   "mae_all_leads": 9.89,
+   "mae_d1": 9.4,
+   "rank_d1": 0.83,
+   "pred_std": 15.38,
+   "actual_stressed_hours_d1": 69,
+   "gate_limit_d1": 13.29
   },
   "status": "saved",
   "cadence": "weekly"
