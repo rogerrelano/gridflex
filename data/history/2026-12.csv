@@ -1795,5 +1795,9 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-19 16:15:00+01:00,95.0,95.0,3.9,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",6.824,21.063,30.406,6.102,2.982,10.412,0.728,5.504,0.0,15.0
 2026-12-19 16:30:00+01:00,91.7,91.7,5.1,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",5.33,21.351,30.145,6.102,2.962,10.397,0.72,4.722,0.0,27.51
 2026-12-19 16:45:00+01:00,79.6,79.6,8.1,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",4.024,21.404,29.841,6.105,3.343,10.803,0.702,4.181,0.0,45.0
-2026-12-19 17:00:00+01:00,74.2,74.2,9.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",2.686,21.762,29.769,6.102,3.124,10.641,0.697,3.927,0.0,50.26
-2026-12-19 17:15:00+01:00,69.9,69.9,11.0,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,2.049,22.016,29.832,6.105,2.747,10.291,0.7,4.355,0.0,58.75
+2026-12-19 17:00:00+01:00,74.6,74.6,9.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",2.686,21.762,29.769,6.102,3.124,10.641,0.697,3.927,0.0,50.26
+2026-12-19 17:15:00+01:00,69.2,69.2,11.6,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,1.682,21.876,29.842,6.105,2.516,10.069,0.701,3.869,0.0,58.75
+2026-12-19 17:30:00+01:00,64.1,64.1,12.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.825,21.903,29.914,6.104,2.445,10.616,0.682,3.467,0.0,59.25
+2026-12-19 17:45:00+01:00,52.0,52.0,13.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.335,22.145,30.35,6.106,2.51,11.565,0.66,3.713,0.0,60.2
+2026-12-19 18:00:00+01:00,43.9,43.9,14.6,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.127,22.092,30.74,6.104,2.246,12.188,0.646,3.748,0.0,60.2
+2026-12-19 18:15:00+01:00,39.2,39.2,16.9,surplus,calm,sync_gw,Grid calm: run any workload.,0.045,22.34,30.905,6.102,2.006,12.507,0.642,4.049,0.0,82.73
