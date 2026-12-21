@@ -1980,4 +1980,8 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-21 14:30:00+01:00,31.4,31.4,27.5,surplus,calm,inverter_share,Grid calm: run any workload.,7.884,16.612,37.37,6.11,6.836,16.46,0.598,3.81,0.0,133.97
 2026-12-21 14:45:00+01:00,31.4,31.4,27.6,surplus,calm,inverter_share,Grid calm: run any workload.,7.606,16.697,37.092,6.112,6.571,16.342,0.598,3.816,0.0,138.41
 2026-12-21 15:00:00+01:00,32.0,32.0,27.1,surplus,calm,inverter_share,Grid calm: run any workload.,7.428,16.629,36.757,6.113,6.523,15.874,0.602,3.411,0.0,129.86
-2026-12-21 15:15:00+01:00,31.6,31.6,27.8,surplus,calm,inverter_share,Grid calm: run any workload.,7.266,16.492,36.676,6.112,6.74,16.02,0.597,3.362,0.0,140.0
+2026-12-21 15:15:00+01:00,31.3,31.3,28.2,surplus,calm,inverter_share,Grid calm: run any workload.,6.997,16.398,36.654,6.113,6.734,16.032,0.593,3.021,0.0,140.0
+2026-12-21 15:30:00+01:00,30.3,30.3,28.9,surplus,calm,inverter_share,Grid calm: run any workload.,6.333,16.337,36.386,6.113,6.719,16.202,0.583,2.826,0.0,142.37
+2026-12-21 15:45:00+01:00,29.3,28.2,29.3,shortage,calm,price,Grid calm: run any workload.,6.004,16.539,36.233,6.114,6.68,17.195,0.567,3.81,0.0,158.29
+2026-12-21 16:00:00+01:00,29.7,26.4,29.7,shortage,calm,price,Grid calm: run any workload.,5.418,16.603,36.115,6.115,6.501,17.759,0.554,3.859,0.0,150.5
+2026-12-21 16:15:00+01:00,30.2,25.9,30.2,shortage,calm,price,Grid calm: run any workload.,4.815,16.777,35.992,6.113,6.359,18.029,0.545,3.954,0.0,160.0
