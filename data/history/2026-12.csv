@@ -2072,4 +2072,8 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-22 13:30:00+01:00,89.6,89.6,7.7,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.152,17.5,36.43,6.109,2.114,10.215,0.772,5.967,0.0,57.67
 2026-12-22 13:45:00+01:00,91.1,91.1,7.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.238,17.693,36.229,6.108,1.967,10.063,0.776,6.14,0.0,57.57
 2026-12-22 14:00:00+01:00,91.2,91.2,7.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.256,17.867,36.236,6.108,1.959,10.052,0.777,6.15,0.0,57.57
-2026-12-22 14:15:00+01:00,91.2,91.2,7.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.608,17.848,36.446,6.107,1.969,10.06,0.779,6.231,0.0,57.57
+2026-12-22 14:15:00+01:00,91.1,91.1,7.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.691,17.806,36.552,6.108,1.984,10.074,0.779,6.245,0.0,57.57
+2026-12-22 14:30:00+01:00,90.7,90.7,7.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.335,17.662,36.434,6.111,1.995,10.09,0.776,5.996,0.0,57.57
+2026-12-22 14:45:00+01:00,90.6,90.6,7.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.168,17.635,36.166,6.11,2.016,10.119,0.775,6.07,0.0,57.78
+2026-12-22 15:00:00+01:00,90.2,90.2,7.7,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",16.882,17.413,36.0,6.11,2.071,10.171,0.771,6.136,0.0,58.0
+2026-12-22 15:15:00+01:00,88.6,88.6,8.0,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",16.982,17.174,36.042,6.106,2.251,10.346,0.768,6.218,0.0,60.11
