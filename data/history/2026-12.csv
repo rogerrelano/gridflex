@@ -2080,4 +2080,8 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-22 15:30:00+01:00,79.5,79.5,9.7,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",16.055,17.115,35.69,6.111,2.616,10.733,0.756,6.53,0.0,71.53
 2026-12-22 15:45:00+01:00,66.4,66.4,11.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,14.923,16.848,35.562,6.111,3.333,11.466,0.735,6.498,0.0,80.13
 2026-12-22 16:00:00+01:00,59.8,59.8,14.0,surplus,busy,inverter_share,Spare power building up: good time for flexible jobs.,13.552,16.788,35.486,6.11,3.77,11.994,0.717,6.554,0.0,90.0
-2026-12-22 16:15:00+01:00,55.4,55.4,16.3,surplus,busy,inverter_share,Spare power building up: good time for flexible jobs.,12.285,16.702,35.372,6.108,4.067,12.333,0.702,6.183,0.0,99.1
+2026-12-22 16:15:00+01:00,51.6,51.6,17.1,surplus,busy,inverter_share,Spare power building up: good time for flexible jobs.,11.393,16.612,35.105,6.111,4.076,12.612,0.689,5.835,0.0,99.1
+2026-12-22 16:30:00+01:00,36.8,36.8,20.3,surplus,calm,inverter_share,Grid calm: run any workload.,9.506,16.643,34.846,6.113,4.422,14.404,0.645,5.992,0.0,106.5
+2026-12-22 16:45:00+01:00,32.0,32.0,25.5,surplus,calm,inverter_share,Grid calm: run any workload.,7.4,16.669,34.828,6.111,4.842,15.619,0.606,5.081,0.0,145.74
+2026-12-22 17:00:00+01:00,27.9,27.5,27.9,shortage,calm,price,Grid calm: run any workload.,5.212,16.44,34.647,6.114,5.51,17.376,0.555,4.658,0.0,141.68
+2026-12-22 17:15:00+01:00,30.0,22.6,30.0,shortage,calm,price,Grid calm: run any workload.,3.851,16.238,34.445,6.11,6.133,18.958,0.514,4.943,0.0,151.44
