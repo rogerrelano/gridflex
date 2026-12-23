@@ -2116,4 +2116,5 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2026-12-23 00:30:00+01:00,29.6,21.2,29.6,shortage,calm,price,Grid calm: run any workload.,0.053,12.57,26.824,6.115,3.077,17.726,0.416,3.674,0.0,143.33
 2026-12-23 00:45:00+01:00,28.5,21.7,28.5,shortage,calm,price,Grid calm: run any workload.,0.045,12.695,26.183,6.116,2.617,17.656,0.419,4.334,0.0,143.37
 2026-12-23 01:00:00+01:00,27.7,22.6,27.7,shortage,calm,price,Grid calm: run any workload.,0.041,12.759,25.615,6.119,2.955,17.181,0.427,4.446,0.0,141.92
-2026-12-23 01:15:00+01:00,27.6,23.0,27.6,shortage,calm,price,Grid calm: run any workload.,0.041,12.75,25.519,6.116,2.946,16.937,0.43,4.418,0.0,141.6
+2026-12-23 01:15:00+01:00,27.3,23.6,27.3,shortage,calm,price,Grid calm: run any workload.,0.041,12.835,25.32,6.117,2.848,16.679,0.436,4.414,0.0,141.6
+2026-12-23 01:30:00+01:00,26.6,24.8,26.6,shortage,calm,price,Grid calm: run any workload.,0.04,13.036,25.008,6.116,2.716,15.99,0.45,4.208,0.0,141.44
