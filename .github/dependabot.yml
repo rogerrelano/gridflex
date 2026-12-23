@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # GitHub Actions used by the workflows: weekly version updates
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+  # Python dependencies: security fixes only (versions are pinned on purpose, e.g. scikit-learn for the saved model)
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "deps"
