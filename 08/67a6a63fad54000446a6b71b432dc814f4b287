@@ -1,0 +1,23 @@
+.github/dependabot.yml
+  s_bdf6f4dc03a8a6::t_ff77b5aca287a2 1-17
+.github/workflows/codeql.yml
+  s_bdf6f4dc03a8a6::t_74bd83dcaa6ef1 1-28
+SECURITY.md
+  s_bdf6f4dc03a8a6::t_3e0825c5c9967f 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0867a6a63fad54000446a6b71b432dc814f4b287",
+  "prompts": {},
+  "sessions": {
+    "s_bdf6f4dc03a8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6e1dc31-aa5a-47a0-8432-b6c0aa768e52",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano <339037579+rogerrelano@users.noreply.github.com>"
+    }
+  }
+}
