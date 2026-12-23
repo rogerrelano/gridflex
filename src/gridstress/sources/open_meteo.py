@@ -39,7 +39,7 @@ def _chunks(start, end, months=4):
         s = ce + pd.Timedelta(days=1)
 
 
-def _get(url, params, retries=4):
+def _get(url, params, retries=6):
     for attempt in range(retries):
         try:
             r = requests.get(url, params=params, timeout=(20, 180))
@@ -51,7 +51,7 @@ def _get(url, params, retries=4):
         except requests.RequestException:
             if attempt == retries - 1:
                 raise
-            time.sleep(10 * (attempt + 1))
+            time.sleep(min(30 * (attempt + 1), 120))  # up to ~7 min in total: rides out a short Open-Meteo outage
     raise RuntimeError("Open-Meteo: too many retries")
 
 
