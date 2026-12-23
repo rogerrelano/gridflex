@@ -1,0 +1,25 @@
+.github/workflows/codeql.yml
+  s_bdf6f4dc03a8a6::t_7101271148ea6d 22
+.github/workflows/retrain.yml
+  s_bdf6f4dc03a8a6::t_4999a1a0cd3ebb 31
+.github/workflows/tests.yml
+  s_bdf6f4dc03a8a6::t_e58d717b6cb3c1 16
+.github/workflows/update.yml
+  s_bdf6f4dc03a8a6::t_bec2fa432c0584 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d15f7719c9b54104a58ba431a81ce5f7e3b5759a",
+  "prompts": {},
+  "sessions": {
+    "s_bdf6f4dc03a8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6e1dc31-aa5a-47a0-8432-b6c0aa768e52",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano <339037579+rogerrelano@users.noreply.github.com>"
+    }
+  }
+}
