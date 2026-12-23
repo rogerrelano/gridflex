@@ -1,0 +1,19 @@
+src/gridstress/sources/open_meteo.py
+  s_bdf6f4dc03a8a6::t_b12c989a8bebc2 42,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d062bdf2e4148a840c787877d27c9ad54da38bc1",
+  "prompts": {},
+  "sessions": {
+    "s_bdf6f4dc03a8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6e1dc31-aa5a-47a0-8432-b6c0aa768e52",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "rogerrelano <339037579+rogerrelano@users.noreply.github.com>"
+    }
+  }
+}
