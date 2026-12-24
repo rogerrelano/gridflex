@@ -1,47 +1,47 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-12-24T09:23:45.200099Z",
-  "valid_until": "2026-12-24T10:08:45.200103Z",
+  "generated_at": "2026-12-24T10:23:54.063199Z",
+  "valid_until": "2026-12-24T11:08:54.063203Z",
   "grid_telemetry": {
-    "composite_stress_score": 39.0,
-    "surplus_score": 39.0,
-    "shortage_score": 24.4,
-    "stress_classification": "calm_surplus",
+    "composite_stress_score": 62.6,
+    "surplus_score": 62.6,
+    "shortage_score": 16.4,
+    "stress_classification": "busy_surplus",
     "primary_driver": "sync_gw",
-    "ree_inertia_gw": 11.08,
+    "ree_inertia_gw": 9.603,
     "system_inertia_status": "warning_low_inertia",
-    "spot_price_eur_mwh": 119.86,
+    "spot_price_eur_mwh": 101.13,
     "tariff_period": "P1"
   },
   "dispatch_instruction": {
-    "action": "NORMAL_OPERATION",
-    "target_cluster_power_mw": 380.0,
+    "action": "DISPATCH_FULL_WORKLOAD",
+    "target_cluster_power_mw": 500.0,
     "allocated_firm_power_mw": 200.0,
-    "allocated_flexible_power_mw": 180.0,
-    "flex_fraction_of_headroom": 0.6,
+    "allocated_flexible_power_mw": 300.0,
+    "flex_fraction_of_headroom": 1.0,
     "ramp_constraints": {
       "max_ramp_rate_mw_per_minute": 20.0,
-      "ramp_duration_minutes": 1,
+      "ramp_duration_minutes": 7,
       "recommended_curve": "trapezoidal_chiller_safe"
     },
     "workload_directives": {
       "inference_partition": "NOMINAL_100_PCT",
-      "llm_pretraining_partition": "NOMINAL_EXECUTION",
+      "llm_pretraining_partition": "BOOST_MAX_COMPUTE",
       "allow_new_batch_submissions": true
     }
   },
   "financial_projection": {
-    "effective_delivered_rate_eur_mwh": 103.56,
-    "wholesale_spot_eur_mwh": 119.86,
+    "effective_delivered_rate_eur_mwh": 97.94,
+    "wholesale_spot_eur_mwh": 101.13,
     "access_tariff_62td_eur_mwh": 41.0,
     "ppa_strike_eur_mwh": 38.0,
-    "projected_savings_vs_flat_eur_per_hour": 41077.2
+    "projected_savings_vs_flat_eur_per_hour": 22095.0
   },
   "security": {
-    "nonce": "gf-1798103700",
+    "nonce": "gf-1798107300",
     "signed": true,
     "algorithm": "HMAC-SHA256",
-    "signature": "hmac_sha256:60405d0371a88557dab4c13ffca7e4025a1336e5e22abda7c4d5c3d0d980e947"
+    "signature": "hmac_sha256:d2f41c8d22051da5809e43fce8b57449d0715e56cf6716bf61cda1bf866379c3"
   }
 }
