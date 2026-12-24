@@ -2253,4 +2253,11 @@
 2026-12-24 10:45:00+01:00,59.0,59.0,16.9,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,23.721,2.927,33.515,6.112,1.401,9.43,0.739,1.402,0.0,99.83
 2026-12-24 11:00:00+01:00,61.5,61.5,16.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,24.616,2.797,33.463,6.11,1.457,9.474,0.743,1.779,0.0,101.95
 2026-12-24 11:15:00+01:00,64.6,64.6,15.9,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,24.991,2.812,33.376,6.112,1.645,9.662,0.742,2.42,0.0,101.13
-2026-12-24 11:30:00+01:00,66.1,66.1,14.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.523,2.888,33.153,6.111,1.546,9.562,0.748,2.729,0.0,99.8
+2026-12-24 11:30:00+01:00,67.5,67.5,14.5,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.807,2.841,33.117,6.112,1.58,9.592,0.749,3.16,0.0,99.8
+2026-12-24 11:45:00+01:00,68.0,68.0,14.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.792,2.645,32.982,6.11,1.668,9.676,0.746,3.399,0.0,99.0
+2026-12-24 12:00:00+01:00,67.7,67.7,14.7,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.64,2.494,32.74,6.109,1.731,9.692,0.744,3.325,0.0,100.0
+2026-12-24 12:15:00+01:00,67.9,67.9,14.3,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.568,2.416,32.393,6.111,1.562,9.515,0.746,3.283,0.0,98.74
+2026-12-24 12:30:00+01:00,67.9,67.9,14.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.552,2.351,32.196,6.111,1.506,9.468,0.747,3.37,0.0,100.0
+2026-12-24 12:45:00+01:00,66.6,66.6,14.9,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.107,2.143,32.111,6.114,1.595,9.561,0.74,2.976,0.0,100.0
+2026-12-24 13:00:00+01:00,67.9,67.9,14.7,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.196,2.056,31.845,6.115,1.753,9.717,0.737,3.469,0.0,100.0
+2026-12-24 13:15:00+01:00,68.0,68.0,14.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,25.355,2.049,31.864,6.111,1.734,9.693,0.739,3.709,0.0,101.51
