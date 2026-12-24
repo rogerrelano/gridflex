@@ -12,7 +12,7 @@ BASE = "https://api.energy-charts.info"
 TZ = "Europe/Madrid"
 
 
-def _get(path, params, retries=5):
+def _get(path, params, retries=6):
     for attempt in range(retries):
         try:
             r = requests.get(f"{BASE}/{path}", params=params, timeout=180)
@@ -20,6 +20,12 @@ def _get(path, params, retries=5):
                 retry_after = r.headers.get("Retry-After")
                 wait = int(retry_after) if retry_after and retry_after.isdigit() else 10 * (attempt + 1)
                 time.sleep(wait)
+                continue
+            if r.status_code >= 500:
+                # server-side outage (502/503/504): wait longer, it often lasts minutes
+                if attempt == retries - 1:
+                    r.raise_for_status()
+                time.sleep(min(30 * (attempt + 1), 120))
                 continue
             r.raise_for_status()
             return r.json()
