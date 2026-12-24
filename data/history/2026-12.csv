@@ -2273,4 +2273,7 @@
 2026-12-24 15:45:00+01:00,56.8,56.8,20.5,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,21.933,1.625,30.985,6.113,1.822,10.064,0.701,2.771,0.0,120.89
 2026-12-24 16:00:00+01:00,48.4,48.4,20.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,20.318,1.719,30.726,6.112,2.308,11.274,0.662,2.726,0.0,110.45
 2026-12-24 16:15:00+01:00,36.9,36.9,25.1,surplus,calm,sync_gw,Grid calm: run any workload.,17.971,1.823,30.511,6.11,2.898,12.495,0.613,1.921,0.0,136.21
-2026-12-24 16:30:00+01:00,32.2,32.2,27.7,surplus,calm,sync_gw,Grid calm: run any workload.,15.472,1.932,30.217,6.11,3.44,13.447,0.564,0.796,0.0,143.49
+2026-12-24 16:30:00+01:00,31.4,31.4,28.3,surplus,calm,sync_gw,Grid calm: run any workload.,14.934,1.947,30.115,6.109,3.516,13.633,0.553,0.557,0.0,143.49
+2026-12-24 16:45:00+01:00,40.3,22.2,40.3,shortage,busy,price,Demand high: run normal work only.,11.61,2.106,29.676,6.112,4.032,15.014,0.477,0.0,0.832,159.0
+2026-12-24 17:00:00+01:00,58.7,14.9,58.7,shortage,busy,residual_load_gw,Demand high: run normal work only.,8.561,2.344,29.434,6.112,4.253,16.572,0.397,0.0,1.817,158.08
+2026-12-24 17:15:00+01:00,66.8,10.6,66.8,shortage,busy,residual_load_gw,Demand high: run normal work only.,6.634,2.459,29.364,6.11,4.606,18.033,0.335,0.0,2.097,173.89
