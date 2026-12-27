@@ -2536,4 +2536,8 @@
 2026-12-27 09:30:00+01:00,47.2,47.2,13.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,7.651,9.476,25.684,6.47,3.292,11.257,0.603,1.427,0.0,52.23
 2026-12-27 09:45:00+01:00,59.0,59.0,10.6,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,10.4,8.945,26.338,6.477,3.148,11.08,0.636,2.423,0.0,39.3
 2026-12-27 10:00:00+01:00,69.3,69.3,9.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,13.084,9.28,27.243,6.486,2.809,10.768,0.675,3.737,0.0,53.28
-2026-12-27 10:15:00+01:00,84.5,84.5,7.2,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",14.525,9.431,27.987,6.492,2.246,10.225,0.701,4.036,0.0,40.1
+2026-12-27 10:15:00+01:00,85.7,85.7,6.9,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",15.161,9.166,28.072,6.492,2.232,10.178,0.705,4.115,0.0,40.1
+2026-12-27 10:30:00+01:00,93.9,93.9,4.2,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",16.737,8.792,28.415,6.491,2.144,10.061,0.717,4.523,0.0,18.0
+2026-12-27 10:45:00+01:00,96.5,96.5,3.5,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",17.963,8.844,28.688,6.496,2.112,10.023,0.728,5.33,0.0,12.69
+2026-12-27 11:00:00+01:00,97.0,97.0,3.4,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",18.454,9.207,29.113,6.505,2.102,10.008,0.734,5.649,0.0,11.76
+2026-12-27 11:15:00+01:00,97.6,97.6,2.9,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",18.78,9.25,29.341,6.503,2.051,9.949,0.738,5.632,0.0,7.69
