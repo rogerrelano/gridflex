@@ -332,15 +332,15 @@
  "note": "Test on hours the model never saw. Weather = forecasts really issued k days before.",
  "latest_retrain": {
   "mode": "weekly",
-  "trained_until": "2026-12-22",
+  "trained_until": "2026-12-27",
   "gate": {
-   "holdout_start": "2026-11-25",
-   "holdout_rows": 4704,
-   "mae_all_leads": 10.19,
-   "mae_d1": 9.9,
-   "rank_d1": 0.822,
-   "pred_std": 15.99,
-   "actual_stressed_hours_d1": 89,
+   "holdout_start": "2026-11-30",
+   "holdout_rows": 4662,
+   "mae_all_leads": 10.02,
+   "mae_d1": 10.01,
+   "rank_d1": 0.815,
+   "pred_std": 15.61,
+   "actual_stressed_hours_d1": 96,
    "gate_limit_d1": 12.51
   },
   "status": "saved",
