@@ -2732,4 +2732,20 @@
 2026-12-29 10:30:00+01:00,52.0,52.0,16.9,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,18.95,6.983,33.401,7.088,2.602,12.023,0.683,4.838,0.0,93.27
 2026-12-29 10:45:00+01:00,67.0,67.0,12.0,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,20.82,6.49,33.357,7.086,2.049,11.067,0.712,5.055,0.0,64.78
 2026-12-29 11:00:00+01:00,71.4,71.4,11.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",21.787,6.166,33.321,7.085,1.373,10.354,0.73,3.907,0.0,68.8
-2026-12-29 11:15:00+01:00,75.5,75.5,10.6,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",22.316,6.106,33.183,7.085,1.343,10.309,0.734,3.907,0.0,64.95
+2026-12-29 11:15:00+01:00,77.3,77.3,10.3,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",22.645,6.045,33.118,7.086,1.353,10.319,0.735,4.013,0.0,64.95
+2026-12-29 11:30:00+01:00,82.1,82.1,9.4,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",23.126,6.111,32.863,7.087,1.328,10.295,0.74,4.575,0.0,63.2
+2026-12-29 11:45:00+01:00,83.0,83.0,9.0,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",23.314,5.94,32.694,7.086,1.298,10.262,0.74,4.638,0.0,61.55
+2026-12-29 12:00:00+01:00,84.1,84.1,9.0,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",23.717,5.652,32.489,7.082,1.291,10.24,0.741,4.803,0.0,63.2
+2026-12-29 12:15:00+01:00,85.6,85.6,8.7,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",24.034,5.486,32.429,7.089,1.127,10.077,0.746,4.77,0.0,62.4
+2026-12-29 12:30:00+01:00,86.2,86.2,8.7,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",24.287,5.305,32.403,7.091,1.136,10.09,0.746,4.889,0.0,62.25
+2026-12-29 12:45:00+01:00,84.8,84.8,8.9,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",24.093,5.179,32.408,7.087,1.14,10.092,0.744,4.649,0.0,62.1
+2026-12-29 13:00:00+01:00,83.1,83.1,9.1,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",24.049,4.98,32.408,7.087,1.212,10.165,0.741,4.407,0.0,62.25
+2026-12-29 13:15:00+01:00,81.4,81.4,9.5,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",24.157,4.767,32.592,7.087,1.267,10.219,0.739,4.149,0.0,63.86
+2026-12-29 13:30:00+01:00,79.9,79.9,9.7,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",24.232,4.594,32.672,7.086,1.22,10.172,0.739,4.703,0.0,64.2
+2026-12-29 13:45:00+01:00,76.9,76.9,10.5,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",24.402,4.385,32.793,7.087,1.221,10.179,0.739,4.67,0.0,70.0
+2026-12-29 14:00:00+01:00,69.9,69.9,11.7,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,23.947,4.074,32.745,7.087,1.247,10.245,0.732,4.512,0.0,75.0
+2026-12-29 14:15:00+01:00,67.7,67.7,12.9,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,23.858,3.572,32.779,7.085,1.285,10.303,0.727,4.525,0.0,79.48
+2026-12-29 14:30:00+01:00,65.3,65.3,14.3,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,23.849,3.362,32.63,7.085,1.421,10.454,0.722,4.912,0.0,89.82
+2026-12-29 14:45:00+01:00,64.5,64.5,14.5,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,24.019,3.166,32.403,7.083,1.544,10.579,0.72,5.294,0.0,93.53
+2026-12-29 15:00:00+01:00,61.8,61.8,14.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,24.129,2.795,32.412,7.084,1.82,10.972,0.71,5.655,0.0,93.78
+2026-12-29 15:15:00+01:00,55.5,55.5,16.2,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,23.683,2.582,32.304,7.085,2.223,11.569,0.694,5.668,0.0,100.35
