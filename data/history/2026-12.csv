@@ -2868,4 +2868,8 @@
 2026-12-30 20:30:00+01:00,64.8,5.8,64.8,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.147,10.784,33.713,7.113,7.102,22.64,0.326,0.0,0.115,200.0
 2026-12-30 20:45:00+01:00,65.3,6.2,65.3,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.145,10.95,33.683,7.116,6.995,22.359,0.332,0.0,0.278,200.0
 2026-12-30 21:00:00+01:00,64.4,6.6,64.4,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.146,11.144,33.502,7.116,6.741,21.991,0.339,0.0,0.312,200.0
-2026-12-30 21:15:00+01:00,62.9,7.0,62.9,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.144,11.413,33.383,7.116,6.577,21.671,0.348,0.0,0.256,190.0
+2026-12-30 21:15:00+01:00,62.7,7.1,62.7,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.144,11.451,33.387,7.115,6.547,21.608,0.349,0.0,0.226,190.0
+2026-12-30 21:30:00+01:00,63.1,8.3,63.1,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.145,11.661,33.015,7.115,5.991,20.64,0.364,0.0,0.584,181.07
+2026-12-30 21:45:00+01:00,58.3,8.8,58.3,shortage,busy,residual_load_gw,Demand high: run normal work only.,0.145,11.856,32.436,7.117,6.014,20.261,0.372,0.0,0.207,173.87
+2026-12-30 22:00:00+01:00,37.5,13.1,37.5,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.145,11.759,31.627,7.116,6.148,19.703,0.377,0.013,0.0,170.0
+2026-12-30 22:15:00+01:00,36.5,14.6,36.5,shortage,calm,residual_load_gw,Grid calm: run any workload.,0.145,12.021,31.152,7.119,6.078,19.425,0.385,0.503,0.0,166.26
