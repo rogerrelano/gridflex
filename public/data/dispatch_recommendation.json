@@ -1,33 +1,33 @@
 {
   "status": "success",
   "facility_id": "madrid-south-01",
-  "generated_at": "2026-12-31T02:23:49.211912Z",
-  "valid_until": "2026-12-31T03:08:49.211916Z",
+  "generated_at": "2026-12-31T02:50:55.017988Z",
+  "valid_until": "2026-12-31T03:35:55.017992Z",
   "grid_telemetry": {
-    "composite_stress_score": 49.6,
-    "surplus_score": 49.6,
-    "shortage_score": 10.8,
+    "composite_stress_score": 51.3,
+    "surplus_score": 51.3,
+    "shortage_score": 10.2,
     "stress_classification": "busy_surplus",
     "primary_driver": "sync_gw",
-    "ree_inertia_gw": 11.401,
+    "ree_inertia_gw": 11.384,
     "system_inertia_status": "warning_low_inertia",
     "spot_price_eur_mwh": 51.81,
     "tariff_period": "P6"
   },
   "dispatch_instruction": {
-    "action": "NORMAL_OPERATION",
-    "target_cluster_power_mw": 380.0,
+    "action": "DISPATCH_FULL_WORKLOAD",
+    "target_cluster_power_mw": 500.0,
     "allocated_firm_power_mw": 200.0,
-    "allocated_flexible_power_mw": 180.0,
-    "flex_fraction_of_headroom": 0.6,
+    "allocated_flexible_power_mw": 300.0,
+    "flex_fraction_of_headroom": 1.0,
     "ramp_constraints": {
       "max_ramp_rate_mw_per_minute": 20.0,
-      "ramp_duration_minutes": 1,
+      "ramp_duration_minutes": 7,
       "recommended_curve": "trapezoidal_chiller_safe"
     },
     "workload_directives": {
       "inference_partition": "NOMINAL_100_PCT",
-      "llm_pretraining_partition": "NOMINAL_EXECUTION",
+      "llm_pretraining_partition": "BOOST_MAX_COMPUTE",
       "allow_new_batch_submissions": true
     }
   },
@@ -36,12 +36,12 @@
     "wholesale_spot_eur_mwh": 51.81,
     "access_tariff_62td_eur_mwh": 6.9,
     "ppa_strike_eur_mwh": 38.0,
-    "projected_savings_vs_flat_eur_per_hour": 10719.8
+    "projected_savings_vs_flat_eur_per_hour": 4835.0
   },
   "security": {
-    "nonce": "gf-1798683300",
+    "nonce": "gf-1798684800",
     "signed": true,
     "algorithm": "HMAC-SHA256",
-    "signature": "hmac_sha256:5506ecb3be900cb5309a0ef7db9a599384b7345a0feec9453a0daaaee308a54a"
+    "signature": "hmac_sha256:b212565012841fcbc6e9df0e3aa8b00478669fa47dfcf0062fdae92285308d28"
   }
 }
