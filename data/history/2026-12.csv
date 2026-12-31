@@ -2896,4 +2896,8 @@
 2026-12-31 03:30:00+01:00,50.8,50.8,10.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.082,20.994,7.116,2.809,11.395,0.572,3.244,0.0,51.81
 2026-12-31 03:45:00+01:00,52.0,52.0,9.9,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.308,20.892,7.117,2.793,11.377,0.576,3.329,0.0,50.68
 2026-12-31 04:00:00+01:00,52.7,52.7,9.7,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.304,20.865,7.116,2.736,11.312,0.577,3.273,0.0,50.0
-2026-12-31 04:15:00+01:00,52.7,52.7,9.6,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.292,20.9,7.122,2.737,11.316,0.577,3.211,0.0,48.42
+2026-12-31 04:15:00+01:00,53.0,53.0,9.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.343,20.843,7.119,2.743,11.312,0.578,3.295,0.0,48.42
+2026-12-31 04:30:00+01:00,52.9,52.9,9.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.24,20.682,7.117,2.756,11.32,0.576,3.379,0.0,48.42
+2026-12-31 04:45:00+01:00,51.9,51.9,9.5,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.061,20.656,7.119,2.826,11.382,0.572,3.264,0.0,47.29
+2026-12-31 05:00:00+01:00,51.1,51.1,10.2,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.135,15.035,20.782,7.117,2.819,11.386,0.571,3.122,0.0,51.39
+2026-12-31 05:15:00+01:00,50.8,50.8,10.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.134,15.043,20.919,7.116,2.811,11.385,0.571,3.025,0.0,51.39
