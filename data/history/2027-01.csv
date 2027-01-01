@@ -76,4 +76,8 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2027-01-01 18:30:00+01:00,47.1,47.1,13.8,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.238,19.607,27.423,7.109,2.019,12.093,0.621,4.636,0.0,62.86
 2027-01-01 18:45:00+01:00,45.0,45.0,14.1,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.226,19.679,27.594,7.11,2.185,12.359,0.617,4.753,0.0,64.44
 2027-01-01 19:00:00+01:00,40.7,40.7,14.6,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.225,19.671,27.822,7.112,2.463,12.638,0.612,4.693,0.0,66.07
-2027-01-01 19:15:00+01:00,39.9,39.9,14.6,surplus,calm,sync_gw,Grid calm: run any workload.,0.226,19.733,27.943,7.115,2.364,12.689,0.611,4.7,0.0,66.07
+2027-01-01 19:15:00+01:00,39.6,39.6,14.7,surplus,calm,sync_gw,Grid calm: run any workload.,0.217,19.752,28.028,7.113,2.329,12.796,0.609,4.798,0.0,66.07
+2027-01-01 19:30:00+01:00,39.6,39.6,14.8,surplus,calm,sync_gw,Grid calm: run any workload.,0.222,19.878,28.2,7.115,2.245,12.771,0.611,4.755,0.0,66.33
+2027-01-01 19:45:00+01:00,39.4,39.4,15.0,surplus,calm,sync_gw,Grid calm: run any workload.,0.215,19.921,28.336,7.114,2.255,12.867,0.61,4.799,0.0,68.07
+2027-01-01 20:00:00+01:00,38.9,38.9,15.5,surplus,calm,sync_gw,Grid calm: run any workload.,0.213,19.816,28.473,7.112,2.195,13.05,0.605,4.735,0.0,70.35
+2027-01-01 20:15:00+01:00,38.9,38.9,15.9,surplus,calm,sync_gw,Grid calm: run any workload.,0.215,19.877,28.717,7.107,2.133,12.953,0.608,4.432,0.0,71.55
