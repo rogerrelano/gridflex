@@ -12,4 +12,12 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2027-01-01 02:30:00+01:00,36.0,36.0,15.6,surplus,calm,sync_gw,Grid calm: run any workload.,0.192,10.832,21.575,7.119,4.198,12.475,0.469,0.711,0.0,45.2
 2027-01-01 02:45:00+01:00,36.3,36.3,14.7,surplus,calm,sync_gw,Grid calm: run any workload.,0.191,10.821,21.271,7.117,4.178,12.454,0.469,0.817,0.0,39.1
 2027-01-01 03:00:00+01:00,36.5,36.5,14.0,surplus,calm,sync_gw,Grid calm: run any workload.,0.191,11.001,21.019,7.119,4.078,12.351,0.475,0.724,0.0,38.6
-2027-01-01 03:15:00+01:00,37.1,37.1,12.6,surplus,calm,sync_gw,Grid calm: run any workload.,0.19,11.144,20.889,7.12,3.865,12.137,0.483,0.665,0.0,31.24
+2027-01-01 03:15:00+01:00,37.3,37.3,12.4,surplus,calm,sync_gw,Grid calm: run any workload.,0.191,11.217,20.807,7.118,3.865,12.133,0.485,0.82,0.0,31.24
+2027-01-01 03:30:00+01:00,37.8,37.8,11.7,surplus,calm,sync_gw,Grid calm: run any workload.,0.191,11.331,20.569,7.121,4.064,12.332,0.483,1.338,0.0,27.23
+2027-01-01 03:45:00+01:00,38.5,38.5,11.2,surplus,calm,sync_gw,Grid calm: run any workload.,0.19,11.439,20.291,7.121,3.887,12.155,0.489,1.488,0.0,24.82
+2027-01-01 04:00:00+01:00,38.6,38.6,11.0,surplus,calm,sync_gw,Grid calm: run any workload.,0.19,11.389,20.056,7.119,3.734,12.002,0.491,1.302,0.0,25.59
+2027-01-01 04:15:00+01:00,39.2,39.2,10.5,surplus,calm,sync_gw,Grid calm: run any workload.,0.19,11.619,19.882,7.121,3.685,11.952,0.497,1.602,0.0,24.0
+2027-01-01 04:30:00+01:00,39.9,39.9,9.5,surplus,calm,sync_gw,Grid calm: run any workload.,0.189,12.027,19.72,7.118,3.704,11.968,0.505,2.086,0.0,20.31
+2027-01-01 04:45:00+01:00,41.3,41.3,9.0,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.185,12.227,19.524,7.117,3.689,11.951,0.509,2.448,0.0,20.73
+2027-01-01 05:00:00+01:00,43.5,43.5,8.5,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.18,12.624,19.449,7.118,3.643,11.907,0.518,2.866,0.0,23.67
+2027-01-01 05:15:00+01:00,42.7,42.7,8.4,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,0.177,12.67,19.44,7.119,3.735,12.0,0.517,2.664,0.0,23.0
