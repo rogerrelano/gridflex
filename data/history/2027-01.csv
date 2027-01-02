@@ -156,4 +156,8 @@ datetime_utc,score,surplus_score,shortage_score,kind,level,top_driver,advice,sol
 2027-01-02 14:30:00+01:00,89.7,89.7,4.7,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",8.821,17.686,30.577,7.102,1.74,10.045,0.725,5.797,0.0,12.0
 2027-01-02 14:45:00+01:00,88.3,88.3,5.0,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",8.424,17.552,30.444,7.102,1.827,10.277,0.717,5.873,0.0,12.0
 2027-01-02 15:00:00+01:00,86.4,86.4,5.4,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",7.987,17.281,30.019,7.104,1.669,10.305,0.71,5.658,0.0,12.96
-2027-01-02 15:15:00+01:00,83.7,83.7,5.9,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",7.711,17.384,30.195,7.104,1.622,10.508,0.705,5.577,0.0,15.0
+2027-01-02 15:15:00+01:00,79.3,79.3,6.3,surplus,stressed,sync_gw,"Spare power, few spinning plants: run heavy AI jobs now to soak up the surplus.",7.3,17.301,29.948,7.106,1.607,10.816,0.695,5.626,0.0,15.0
+2027-01-02 15:30:00+01:00,68.4,68.4,7.3,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,6.658,17.202,29.658,7.104,1.652,11.241,0.68,5.589,0.0,19.79
+2027-01-02 15:45:00+01:00,61.3,61.3,7.9,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,6.089,17.112,29.422,7.106,1.647,11.648,0.666,5.56,0.0,22.57
+2027-01-02 16:00:00+01:00,59.3,59.3,8.2,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,5.619,17.297,29.298,7.107,1.67,11.743,0.661,5.485,0.0,24.0
+2027-01-02 16:15:00+01:00,55.4,55.4,9.0,surplus,busy,sync_gw,Spare power building up: good time for flexible jobs.,5.21,17.166,29.252,7.106,1.689,11.926,0.652,5.213,0.0,27.71
